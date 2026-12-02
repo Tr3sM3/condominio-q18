@@ -450,7 +450,11 @@ app.post(
             const existente = await auth.getUserByEmail(email).catch(() => null);
 
             if (existente) {
-                return respostaErro(res, 409, "Este email já está associado a uma conta.");
+                return respostaErro(
+                    res,
+                    409,
+                    "Este email já está associado a uma conta."
+                );
             }
 
             const password = gerarPasswordTemporaria();
@@ -475,6 +479,7 @@ app.post(
                 email,
                 role: "admin",
                 activo: true,
+                ativo: true,
                 deveAlterarPassword: true,
                 criadoPor: req.uid,
                 criadoEm: FieldValue.serverTimestamp(),
@@ -498,6 +503,7 @@ app.post(
                     nome,
                     email,
                     ativo: true,
+                    activo: true,
                     deveAlterarPassword: true
                 },
                 email,
@@ -507,12 +513,25 @@ app.post(
         } catch (erro) {
             console.error("Erro ao criar administrador:", erro);
 
+            // Reverter a criação se ocorrer uma falha.
             if (novoUid) {
-                await auth.deleteUser(novoUid).catch(() => {});
-                await db.collection("utilizadores").doc(novoUid).delete().catch(() => {});
+                await auth.deleteUser(novoUid).catch(err => {
+                    console.error("Erro ao remover conta Auth:", err);
+                });
+
+                await db.collection("utilizadores")
+                    .doc(novoUid)
+                    .delete()
+                    .catch(err => {
+                        console.error("Erro ao remover perfil Firestore:", err);
+                    });
             }
 
-            return respostaErro(res, 500, "Não foi possível criar o administrador.");
+            return respostaErro(
+                res,
+                500,
+                "Não foi possível criar o administrador."
+            );
         }
     }
 );
@@ -532,25 +551,33 @@ app.get(
             const administradores = await Promise.all(
                 snapshot.docs.map(async documento => {
                     const dados = documento.data();
-
                     let utilizadorAuth = null;
 
                     try {
                         utilizadorAuth = await auth.getUser(documento.id);
                     } catch (erro) {
-                        console.error("Conta Auth não encontrada:", documento.id);
+                        console.error(
+                            "Conta Auth não encontrada:",
+                            documento.id,
+                            erro.message
+                        );
                     }
+
+                    const ativo = utilizadorAuth
+                        ? !utilizadorAuth.disabled
+                        : (dados.ativo ?? dados.activo) === true;
+
+                    const deveAlterarPassword =
+                        utilizadorAuth?.customClaims?.mustChangePassword === true ||
+                        dados.deveAlterarPassword === true;
 
                     return {
                         uid: documento.id,
                         nome: dados.nome || utilizadorAuth?.displayName || "Sem nome",
                         email: dados.email || utilizadorAuth?.email || "",
-                        ativo: utilizadorAuth
-                            ? !utilizadorAuth.disabled
-                            : dados.activo === true,
-                        deveAlterarPassword:
-                            utilizadorAuth?.customClaims?.mustChangePassword === true ||
-                            dados.deveAlterarPassword === true
+                        ativo,
+                        activo: ativo,
+                        deveAlterarPassword
                     };
                 })
             );
@@ -563,7 +590,12 @@ app.get(
 
         } catch (erro) {
             console.error("Erro ao consultar administradores:", erro);
-            return respostaErro(res, 500, "Erro ao consultar administradores.");
+
+            return respostaErro(
+                res,
+                500,
+                "Erro ao consultar administradores."
+            );
         }
     }
 );
@@ -580,13 +612,21 @@ app.post(
             const uid = req.params.uid;
 
             if (uid === req.uid) {
-                return respostaErro(res, 400, "Não podes redefinir a tua própria palavra-passe.");
+                return respostaErro(
+                    res,
+                    400,
+                    "Não podes redefinir a tua própria palavra-passe por esta função."
+                );
             }
 
             const utilizador = await auth.getUser(uid);
 
             if (utilizador.customClaims?.role !== "admin") {
-                return respostaErro(res, 400, "A conta seleccionada não é de um administrador.");
+                return respostaErro(
+                    res,
+                    400,
+                    "A conta seleccionada não é de um administrador."
+                );
             }
 
             if (utilizador.disabled) {
@@ -595,7 +635,9 @@ app.post(
 
             const password = gerarPasswordTemporaria();
 
-            await auth.updateUser(uid, { password });
+            await auth.updateUser(uid, {
+                password
+            });
 
             await auth.setCustomUserClaims(uid, {
                 ...(utilizador.customClaims || {}),
@@ -625,7 +667,12 @@ app.post(
 
         } catch (erro) {
             console.error("Erro ao redefinir palavra-passe:", erro);
-            return respostaErro(res, 500, "Não foi possível redefinir a palavra-passe.");
+
+            return respostaErro(
+                res,
+                500,
+                "Não foi possível redefinir a palavra-passe."
+            );
         }
     }
 );
@@ -641,31 +688,39 @@ app.patch(
         try {
             const uid = req.params.uid;
 
-            // Aceitar ambos os nomes para compatibilidade.
-            const activo = typeof req.body.ativo === "boolean"
+            const ativo = typeof req.body.ativo === "boolean"
                 ? req.body.ativo
                 : req.body.activo;
 
             if (uid === req.uid) {
-                return respostaErro(res, 400, "Não podes desactivar a tua própria conta.");
+                return respostaErro(
+                    res,
+                    400,
+                    "Não podes desactivar a tua própria conta."
+                );
             }
 
-            if (typeof activo !== "boolean") {
+            if (typeof ativo !== "boolean") {
                 return respostaErro(res, 400, "Estado inválido.");
             }
 
             const utilizador = await auth.getUser(uid);
 
             if (utilizador.customClaims?.role !== "admin") {
-                return respostaErro(res, 400, "A conta não pertence a um administrador.");
+                return respostaErro(
+                    res,
+                    400,
+                    "A conta não pertence a um administrador."
+                );
             }
 
             await auth.updateUser(uid, {
-                disabled: !activo
+                disabled: !ativo
             });
 
             await db.collection("utilizadores").doc(uid).set({
-                activo,
+                ativo,
+                activo: ativo,
                 actualizadoEm: FieldValue.serverTimestamp()
             }, { merge: true });
 
@@ -673,19 +728,24 @@ app.patch(
                 uid: req.uid,
                 nome: req.utilizadorAuth.displayName,
                 role: req.role,
-                acao: activo ? "ACTIVAR_ADMIN" : "DESACTIVAR_ADMIN",
-                descricao: `Estado do administrador alterado para ${activo ? "activo" : "desactivado"}.`,
+                acao: ativo ? "ACTIVAR_ADMIN" : "DESACTIVAR_ADMIN",
+                descricao: `Estado do administrador alterado para ${ativo ? "activo" : "desactivado"}.`,
                 alvoUid: uid
             });
 
             return res.json({
                 sucesso: true,
-                mensagem: `Conta ${activo ? "activada" : "desactivada"} com sucesso.`
+                mensagem: `Conta ${ativo ? "activada" : "desactivada"} com sucesso.`
             });
 
         } catch (erro) {
             console.error("Erro ao alterar estado do administrador:", erro);
-            return respostaErro(res, 500, "Não foi possível actualizar o administrador.");
+
+            return respostaErro(
+                res,
+                500,
+                "Não foi possível actualizar o administrador."
+            );
         }
     }
 );
