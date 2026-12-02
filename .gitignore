@@ -1,7 +1,12 @@
-﻿node_modules/
+﻿# Dependências e builds
+node_modules/
 dist/
-.env
-.env.local
-.env.*.local
 
+# Credenciais e variáveis de ambiente
+.env
+.env.*
 serviceAccountKey.json
+
+# Logs e ficheiros temporários
+*.log
+.firebase/
