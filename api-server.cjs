@@ -421,113 +421,274 @@ app.delete("/api/moradores/:uid", verificarConta, verificarSuperAdministrador, v
     }
 });
 
+
 // ======================================================
 // ADMINISTRADORES
 // ======================================================
 
-app.post("/api/administradores", verificarConta, verificarSuperAdministrador, verificarContaComAlteracaoPendente, async (req, res) => {
-    try {
-        const nome = String(req.body.nome || "").trim();
-        const email = normalizarEmail(req.body.email);
-        if (!nomeValido(nome)) return respostaErro(res, 400, "Nome inválido.");
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return respostaErro(res, 400, "Email inválido.");
+// CRIAR ADMINISTRADOR
+app.post(
+    "/api/administradores",
+    verificarConta,
+    verificarSuperAdministrador,
+    verificarContaComAlteracaoPendente,
+    async (req, res) => {
+        let novoUid = null;
 
-        const existente = await auth.getUserByEmail(email).catch(() => null);
-        if (existente) return respostaErro(res, 409, "Este email já está associado a uma conta.");
+        try {
+            const nome = String(req.body.nome || "").trim();
+            const email = normalizarEmail(req.body.email);
 
-        const password = gerarPasswordTemporaria();
-        const novoAdmin = await auth.createUser({ email, password, displayName: nome, disabled: false });
-        await auth.setCustomUserClaims(novoAdmin.uid, { role: "admin", mustChangePassword: true });
-        await db.collection("utilizadores").doc(novoAdmin.uid).set({
-            uid: novoAdmin.uid, nome, email, role: "admin", activo: true,
-            deveAlterarPassword: true, criadoPor: req.uid,
-            criadoEm: FieldValue.serverTimestamp(), actualizadoEm: FieldValue.serverTimestamp()
-        });
+            if (!nomeValido(nome)) {
+                return respostaErro(res, 400, "Nome inválido.");
+            }
 
-        await registarAtividade({
-            uid: req.uid, nome: req.utilizadorAuth.displayName, role: req.role,
-            acao: "CRIAR_ADMINISTRADOR", descricao: `Administrador ${nome} criado.`,
-            alvoUid: novoAdmin.uid
-        });
-        return res.status(201).json({
-            sucesso: true, mensagem: "Administrador criado.",
-            administrador: { uid: novoAdmin.uid, nome, email },
-            passwordTemporaria: password
-        });
-    } catch (erro) {
-        console.error(erro);
-        return respostaErro(res, 500, "Não foi possível criar o administrador.");
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                return respostaErro(res, 400, "Email inválido.");
+            }
+
+            const existente = await auth.getUserByEmail(email).catch(() => null);
+
+            if (existente) {
+                return respostaErro(res, 409, "Este email já está associado a uma conta.");
+            }
+
+            const password = gerarPasswordTemporaria();
+
+            const novoAdmin = await auth.createUser({
+                email,
+                password,
+                displayName: nome,
+                disabled: false
+            });
+
+            novoUid = novoAdmin.uid;
+
+            await auth.setCustomUserClaims(novoUid, {
+                role: "admin",
+                mustChangePassword: true
+            });
+
+            await db.collection("utilizadores").doc(novoUid).set({
+                uid: novoUid,
+                nome,
+                email,
+                role: "admin",
+                activo: true,
+                deveAlterarPassword: true,
+                criadoPor: req.uid,
+                criadoEm: FieldValue.serverTimestamp(),
+                actualizadoEm: FieldValue.serverTimestamp()
+            });
+
+            await registarAtividade({
+                uid: req.uid,
+                nome: req.utilizadorAuth.displayName,
+                role: req.role,
+                acao: "CRIAR_ADMINISTRADOR",
+                descricao: `Administrador ${nome} criado.`,
+                alvoUid: novoUid
+            });
+
+            return res.status(201).json({
+                sucesso: true,
+                mensagem: "Administrador criado com sucesso.",
+                administrador: {
+                    uid: novoUid,
+                    nome,
+                    email,
+                    ativo: true,
+                    deveAlterarPassword: true
+                },
+                email,
+                palavraPasseTemporaria: password
+            });
+
+        } catch (erro) {
+            console.error("Erro ao criar administrador:", erro);
+
+            if (novoUid) {
+                await auth.deleteUser(novoUid).catch(() => {});
+                await db.collection("utilizadores").doc(novoUid).delete().catch(() => {});
+            }
+
+            return respostaErro(res, 500, "Não foi possível criar o administrador.");
+        }
     }
-});
+);
 
-app.get("/api/administradores", verificarConta, verificarSuperAdministrador, async (req, res) => {
-    try {
-        const snapshot = await db.collection("utilizadores").where("role", "==", "admin").get();
-        const administradores = snapshot.docs.map(doc => ({ uid: doc.id, ...doc.data() }));
-        return res.json({ sucesso: true, total: administradores.length, administradores });
-    } catch (erro) {
-        console.error(erro);
-        return respostaErro(res, 500, "Erro ao consultar administradores.");
+
+// LISTAR ADMINISTRADORES
+app.get(
+    "/api/administradores",
+    verificarConta,
+    verificarSuperAdministrador,
+    async (req, res) => {
+        try {
+            const snapshot = await db.collection("utilizadores")
+                .where("role", "==", "admin")
+                .get();
+
+            const administradores = await Promise.all(
+                snapshot.docs.map(async documento => {
+                    const dados = documento.data();
+
+                    let utilizadorAuth = null;
+
+                    try {
+                        utilizadorAuth = await auth.getUser(documento.id);
+                    } catch (erro) {
+                        console.error("Conta Auth não encontrada:", documento.id);
+                    }
+
+                    return {
+                        uid: documento.id,
+                        nome: dados.nome || utilizadorAuth?.displayName || "Sem nome",
+                        email: dados.email || utilizadorAuth?.email || "",
+                        ativo: utilizadorAuth
+                            ? !utilizadorAuth.disabled
+                            : dados.activo === true,
+                        deveAlterarPassword:
+                            utilizadorAuth?.customClaims?.mustChangePassword === true ||
+                            dados.deveAlterarPassword === true
+                    };
+                })
+            );
+
+            return res.json({
+                sucesso: true,
+                total: administradores.length,
+                administradores
+            });
+
+        } catch (erro) {
+            console.error("Erro ao consultar administradores:", erro);
+            return respostaErro(res, 500, "Erro ao consultar administradores.");
+        }
     }
-});
+);
 
-app.post("/api/administradores/:uid/redefinir-password", verificarConta, verificarSuperAdministrador, verificarContaComAlteracaoPendente, async (req, res) => {
-    try {
-        const uid = req.params.uid;
-        if (uid === req.uid) return respostaErro(res, 400, "Não podes redefinir a tua própria palavra-passe por esta função.");
 
-        const utilizador = await auth.getUser(uid);
-        if (utilizador.customClaims?.role !== "admin") return respostaErro(res, 400, "A conta seleccionada não é de um administrador.");
-        if (utilizador.disabled) return respostaErro(res, 400, "A conta está desactivada.");
+// REDEFINIR PALAVRA-PASSE
+app.post(
+    "/api/administradores/:uid/redefinir-password",
+    verificarConta,
+    verificarSuperAdministrador,
+    verificarContaComAlteracaoPendente,
+    async (req, res) => {
+        try {
+            const uid = req.params.uid;
 
-        const password = gerarPasswordTemporaria();
-        await auth.updateUser(uid, { password });
-        await auth.setCustomUserClaims(uid, {
-            ...(utilizador.customClaims || {}), role: "admin", mustChangePassword: true
-        });
-        await db.collection("utilizadores").doc(uid).set({
-            deveAlterarPassword: true, actualizadoEm: FieldValue.serverTimestamp()
-        }, { merge: true });
+            if (uid === req.uid) {
+                return respostaErro(res, 400, "Não podes redefinir a tua própria palavra-passe.");
+            }
 
-        await registarAtividade({
-            uid: req.uid, nome: req.utilizadorAuth.displayName, role: req.role,
-            acao: "REDEFINIR_PASSWORD_ADMIN",
-            descricao: "Palavra-passe de administrador redefinida.", alvoUid: uid
-        });
-        return res.json({ sucesso: true, mensagem: "Palavra-passe redefinida.", passwordTemporaria: password });
-    } catch (erro) {
-        console.error(erro);
-        return respostaErro(res, 500, "Não foi possível redefinir a palavra-passe.");
+            const utilizador = await auth.getUser(uid);
+
+            if (utilizador.customClaims?.role !== "admin") {
+                return respostaErro(res, 400, "A conta seleccionada não é de um administrador.");
+            }
+
+            if (utilizador.disabled) {
+                return respostaErro(res, 400, "A conta está desactivada.");
+            }
+
+            const password = gerarPasswordTemporaria();
+
+            await auth.updateUser(uid, { password });
+
+            await auth.setCustomUserClaims(uid, {
+                ...(utilizador.customClaims || {}),
+                role: "admin",
+                mustChangePassword: true
+            });
+
+            await db.collection("utilizadores").doc(uid).set({
+                deveAlterarPassword: true,
+                actualizadoEm: FieldValue.serverTimestamp()
+            }, { merge: true });
+
+            await registarAtividade({
+                uid: req.uid,
+                nome: req.utilizadorAuth.displayName,
+                role: req.role,
+                acao: "REDEFINIR_PASSWORD_ADMIN",
+                descricao: "Palavra-passe de administrador redefinida.",
+                alvoUid: uid
+            });
+
+            return res.json({
+                sucesso: true,
+                mensagem: "Palavra-passe redefinida com sucesso.",
+                palavraPasseTemporaria: password
+            });
+
+        } catch (erro) {
+            console.error("Erro ao redefinir palavra-passe:", erro);
+            return respostaErro(res, 500, "Não foi possível redefinir a palavra-passe.");
+        }
     }
-});
+);
 
-app.patch("/api/administradores/:uid/estado", verificarConta, verificarSuperAdministrador, verificarContaComAlteracaoPendente, async (req, res) => {
-    try {
-        const uid = req.params.uid;
-        const activo = req.body.activo;
-        if (uid === req.uid) return respostaErro(res, 400, "Não podes desactivar a tua própria conta.");
-        if (typeof activo !== "boolean") return respostaErro(res, 400, "Estado inválido.");
 
-        const utilizador = await auth.getUser(uid);
-        if (utilizador.customClaims?.role !== "admin") return respostaErro(res, 400, "A conta não pertence a um administrador.");
+// ACTIVAR / DESACTIVAR ADMINISTRADOR
+app.patch(
+    "/api/administradores/:uid/estado",
+    verificarConta,
+    verificarSuperAdministrador,
+    verificarContaComAlteracaoPendente,
+    async (req, res) => {
+        try {
+            const uid = req.params.uid;
 
-        await auth.updateUser(uid, { disabled: !activo });
-        await db.collection("utilizadores").doc(uid).set({
-            activo, actualizadoEm: FieldValue.serverTimestamp()
-        }, { merge: true });
+            // Aceitar ambos os nomes para compatibilidade.
+            const activo = typeof req.body.ativo === "boolean"
+                ? req.body.ativo
+                : req.body.activo;
 
-        await registarAtividade({
-            uid: req.uid, nome: req.utilizadorAuth.displayName, role: req.role,
-            acao: activo ? "ACTIVAR_ADMIN" : "DESACTIVAR_ADMIN",
-            descricao: `Estado do administrador alterado para ${activo ? "activo" : "desactivado"}.`,
-            alvoUid: uid
-        });
-        return res.json({ sucesso: true, mensagem: "Estado actualizado." });
-    } catch (erro) {
-        console.error(erro);
-        return respostaErro(res, 500, "Não foi possível actualizar o administrador.");
+            if (uid === req.uid) {
+                return respostaErro(res, 400, "Não podes desactivar a tua própria conta.");
+            }
+
+            if (typeof activo !== "boolean") {
+                return respostaErro(res, 400, "Estado inválido.");
+            }
+
+            const utilizador = await auth.getUser(uid);
+
+            if (utilizador.customClaims?.role !== "admin") {
+                return respostaErro(res, 400, "A conta não pertence a um administrador.");
+            }
+
+            await auth.updateUser(uid, {
+                disabled: !activo
+            });
+
+            await db.collection("utilizadores").doc(uid).set({
+                activo,
+                actualizadoEm: FieldValue.serverTimestamp()
+            }, { merge: true });
+
+            await registarAtividade({
+                uid: req.uid,
+                nome: req.utilizadorAuth.displayName,
+                role: req.role,
+                acao: activo ? "ACTIVAR_ADMIN" : "DESACTIVAR_ADMIN",
+                descricao: `Estado do administrador alterado para ${activo ? "activo" : "desactivado"}.`,
+                alvoUid: uid
+            });
+
+            return res.json({
+                sucesso: true,
+                mensagem: `Conta ${activo ? "activada" : "desactivada"} com sucesso.`
+            });
+
+        } catch (erro) {
+            console.error("Erro ao alterar estado do administrador:", erro);
+            return respostaErro(res, 500, "Não foi possível actualizar o administrador.");
+        }
     }
-});
+);
 
 // ======================================================
 // ALTERAR PALAVRA-PASSE
