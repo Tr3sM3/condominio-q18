@@ -1,0 +1,618 @@
+
+:root {
+    --q-primary: #2563eb;
+    --q-primary-dark: #1d4ed8;
+    --q-dark: #0f172a;
+    --q-muted: #64748b;
+    --q-border: #e5eaf1;
+    --q-bg: #f5f7fb;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    background: var(--q-bg);
+}
+
+/* CONTEÚDO PRINCIPAL */
+
+.main-content {
+    margin-left: 250px;
+    width: calc(100% - 250px);
+    min-height: 100vh;
+    box-sizing: border-box;
+}
+
+.quotas-page {
+    max-width: 1600px;
+    margin: auto;
+    padding: 30px;
+    box-sizing: border-box;
+}
+
+/* CABEÇALHO */
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 25px 32px;
+    background: #fff;
+    border-bottom: 1px solid var(--q-border);
+}
+
+.topbar h1 {
+    margin: 5px 0;
+    color: var(--q-dark);
+    font-size: 25px;
+}
+
+.topbar p {
+    margin: 0;
+    color: var(--q-muted);
+    font-size: 13px;
+}
+
+.admin-info {
+    color: var(--q-dark);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* TÍTULO E ACÇÕES */
+
+.page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.page-heading h2 {
+    margin: 0 0 6px;
+    color: var(--q-dark);
+    font-size: 20px;
+}
+
+.page-heading p {
+    margin: 0;
+    color: var(--q-muted);
+    font-size: 13px;
+}
+
+.page-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* BOTÕES */
+
+.btn-primary,
+.btn-secondary {
+    min-height: 42px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    transition: .2s ease;
+}
+
+.btn-primary {
+    color: #fff;
+    background: var(--q-primary);
+}
+
+.btn-primary:hover {
+    background: var(--q-primary-dark);
+}
+
+.btn-secondary {
+    color: #334155;
+    background: #fff;
+    border: 1px solid var(--q-border);
+}
+
+.btn-secondary:hover {
+    background: #f1f5f9;
+}
+
+.btn-primary:disabled,
+.btn-secondary:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+/* INDICADORES FINANCEIROS */
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.summary-card {
+    min-width: 0;
+    padding: 21px;
+    background: #fff;
+    border: 1px solid var(--q-border);
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, .025);
+}
+
+.summary-card span,
+.summary-card strong,
+.summary-card small {
+    display: block;
+}
+
+.summary-card span {
+    color: var(--q-muted);
+    font-size: 12px;
+}
+
+.summary-card strong {
+    margin: 9px 0 5px;
+    color: var(--q-dark);
+    font-size: 22px;
+    overflow-wrap: anywhere;
+}
+
+.summary-card small {
+    color: #94a3b8;
+    font-size: 10px;
+}
+
+/* AVISOS */
+
+.notice {
+    margin: 0 0 20px;
+    padding: 13px 16px;
+    color: #475569;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 9px;
+    font-size: 12px;
+}
+
+.notice-info {
+    color: #1d4ed8;
+    background: #eff6ff;
+    border-color: #dbeafe;
+}
+
+.notice-erro {
+    color: #b91c1c;
+    background: #fef2f2;
+    border-color: #fecaca;
+}
+
+.notice-sucesso {
+    color: #047857;
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+}
+
+/* PAINEL DA TABELA */
+
+.quotas-panel {
+    padding: 23px;
+    background: #fff;
+    border: 1px solid var(--q-border);
+    border-radius: 12px;
+}
+
+.filters-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.filters-header h3 {
+    margin: 0 0 6px;
+    color: var(--q-dark);
+    font-size: 17px;
+}
+
+.filters-header p {
+    margin: 0;
+    color: var(--q-muted);
+    font-size: 12px;
+}
+
+/* FILTROS */
+
+.filters {
+    display: grid;
+    grid-template-columns: 180px minmax(180px, 1fr) 190px;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.filter-group {
+    display: grid;
+    gap: 7px;
+}
+
+.filter-group label {
+    color: var(--q-muted);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.filter-group input,
+.filter-group select {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    color: #334155;
+    background: #fff;
+    border: 1px solid var(--q-border);
+    border-radius: 8px;
+    outline: none;
+    font-size: 12px;
+}
+
+.filter-group input:focus,
+.filter-group select:focus {
+    border-color: var(--q-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .08);
+}
+
+/* TABELA */
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.quotas-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+.quotas-table th {
+    padding: 14px 16px;
+    color: #64748b;
+    background: #f8fafc;
+    text-align: left;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.quotas-table td {
+    padding: 16px;
+    color: #334155;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 12px;
+}
+
+.quotas-table tbody tr {
+    transition: background .2s ease;
+}
+
+.quotas-table tbody tr:hover {
+    background: #fafcff;
+}
+
+.quotas-table td:first-child strong {
+    color: var(--q-dark);
+    font-weight: 800;
+}
+
+.quotas-table .valor-coluna {
+    color: var(--q-dark);
+    font-weight: 700;
+}
+
+.table-message {
+    padding: 35px !important;
+    color: #94a3b8 !important;
+    text-align: center;
+    white-space: normal;
+}
+
+/* ESTADOS DAS QUOTAS */
+
+.estado-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.estado-paga {
+    color: #047857;
+    background: #ecfdf5;
+}
+
+.estado-parcial {
+    color: #1d4ed8;
+    background: #eff6ff;
+}
+
+.estado-pendente {
+    color: #b45309;
+    background: #fffbeb;
+}
+
+.estado-atraso {
+    color: #b91c1c;
+    background: #fef2f2;
+}
+
+.estado-validacao {
+    color: #7c3aed;
+    background: #f5f3ff;
+}
+
+/* MODAL */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(15, 23, 42, .55);
+}
+
+.modal {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    padding: 26px;
+    box-sizing: border-box;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .2);
+}
+
+.modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 23px;
+}
+
+.modal-header h2 {
+    margin: 0 0 8px;
+    color: var(--q-dark);
+    font-size: 20px;
+}
+
+.modal-header p {
+    margin: 0;
+    color: var(--q-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.modal-close {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    color: #64748b;
+    background: #f1f5f9;
+    border: 0;
+    border-radius: 8px;
+    font-size: 21px;
+    cursor: pointer;
+}
+
+.modal-body label {
+    display: block;
+    margin-bottom: 8px;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.modal-body input {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    color: #334155;
+    border: 1px solid var(--q-border);
+    border-radius: 8px;
+    outline: none;
+}
+
+.modal-body input:focus {
+    border-color: var(--q-primary);
+}
+
+.modal-help {
+    margin: 12px 0 0;
+    color: var(--q-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 1100px) {
+    .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .quotas-page {
+        padding: 22px;
+    }
+
+    .filters {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .filter-group:last-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 900px) {
+    .main-content {
+        margin-left: 190px;
+        width: calc(100% - 190px);
+    }
+
+    .topbar {
+        padding: 20px;
+    }
+
+    .topbar h1 {
+        font-size: 21px;
+    }
+
+    .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .page-actions {
+        width: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: -260px;
+        z-index: 1500;
+        width: 250px;
+        height: 100vh;
+        transition: left .25s ease;
+    }
+
+    .sidebar.active {
+        left: 0;
+    }
+
+    .main-content {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .topbar {
+        padding: 16px;
+    }
+
+    .topbar h1 {
+        font-size: 19px;
+    }
+
+    .admin-info {
+        display: none;
+    }
+
+    .quotas-page {
+        padding: 18px 13px;
+    }
+
+    .summary-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+    }
+
+    .summary-card {
+        padding: 14px 12px;
+    }
+
+    .summary-card strong {
+        font-size: 16px;
+    }
+
+    .summary-card span {
+        font-size: 10px;
+    }
+
+    .summary-card small {
+        font-size: 9px;
+    }
+
+    .page-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .page-actions button {
+        padding: 0 8px;
+        font-size: 11px;
+    }
+
+    .page-actions #gerarQuotasBtn {
+        grid-column: 1 / -1;
+    }
+
+    .quotas-panel {
+        padding: 15px 11px;
+    }
+
+    .filters {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-group:last-child {
+        grid-column: auto;
+    }
+
+    .table-container {
+        overflow-x: auto;
+    }
+
+    .quotas-table {
+        min-width: 580px;
+    }
+
+    .quotas-table th,
+    .quotas-table td {
+        padding: 13px 11px;
+    }
+
+    .modal {
+        padding: 21px;
+    }
+
+    .modal-actions {
+        flex-direction: column-reverse;
+    }
+
+    .modal-actions button {
+        width: 100%;
+    }
+}
+
+@media (max-width: 360px) {
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+}

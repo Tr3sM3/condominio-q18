@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actividades | Condomínio Q18</title>
+
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/actividades.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+  <aside class="sidebar">
+    <div class="brand">CONDOMÍNIO <span>Q18</span></div>
+
+    <p>MENU PRINCIPAL</p>
+
+    <a href="/src/pages/admin.html">
+        <i class="fas fa-chart-line"></i>
+        Painel inicial
+    </a>
+
+    <a href="/src/pages/apartamentos.html">
+        <i class="fas fa-building"></i>
+        Apartamentos
+    </a>
+
+    <a href="/src/pages/moradores.html">
+        <i class="fas fa-users"></i>
+        Moradores
+    </a>
+
+    <!-- ADMINISTRADORES E SUBMENU -->
+    <details class="sidebar-group">
+        <summary>
+            <i class="fa-solid fa-user-shield"></i>
+            <span>Administradores</span>
+            <i class="fas fa-chevron-down submenu-arrow"></i>
+        </summary>
+
+        <div class="submenu">
+            <a href="/src/pages/administradores.html">
+                <i class="fas fa-user-cog"></i>
+                Gestão de administradores
+            </a>
+
+            <a href="/src/pages/pagamentos.html">
+                <i class="fas fa-money-bill-wave"></i>
+                Pagamentos
+            </a>
+
+            <a href="/src/pages/validar-pagamentos.html">
+                <i class="fas fa-check-circle"></i>
+                Validar pagamentos
+            </a>
+  
+<a href="/src/pages/quotas.html">
+        <i class="fa-solid fa-file-invoice-dollar"></i>
+        Quotas e cobranças
+    </a>
+    <a href="/src/pages/despesas.html">
+        <i class="fas fa-wallet"></i>
+        Despesas
+    </a>
+
+ <a href="./actividades.html"  class="active" ><i class="fa-solid fa-clock-rotate-left"></i> Actividades</a>
+        </div>
+    </details>
+
+    <a href="/src/pages/comunicados.html">
+        <i class="fas fa-bullhorn"></i>
+        Comunicados
+    </a>
+
+    <a href="/src/pages/ocorrencias.html">
+        <i class="fas fa-clipboard-list"></i>
+        Ocorrências
+    </a>
+
+    <p style="margin-top:35px;">SISTEMA</p>
+
+    <button id="logoutBtn" type="button">
+        <i class="fas fa-sign-out-alt"></i>
+        Terminar sessão
+    </button>
+</aside>
+
+
+    <main class="main actividades-main">
+
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div class="topbar-title">
+                <h1>Registo de actividades</h1>
+                <p>Acompanhe as operações realizadas na plataforma.</p>
+            </div>
+
+            <div class="topbar-user">
+                <div class="user-avatar">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <div>
+                    <strong id="nomeAdministrador">Super Administrador</strong>
+                    <small>Super Admin</small>
+                </div>
+            </div>
+        </header>
+
+        <section class="actividades-content">
+
+            <div class="activity-heading">
+                <div>
+                    <span class="section-eyebrow">SEGURANÇA E CONTROLO</span>
+                    <h2>Histórico de actividades</h2>
+                    <p>Consulte as acções efectuadas pelos administradores e utilizadores.</p>
+                </div>
+
+                <button class="btn-refresh" id="actualizarBtn">
+                    <i class="fa-solid fa-rotate"></i>
+                    Actualizar
+                </button>
+            </div>
+
+            <div class="activity-stats">
+
+                <article class="activity-stat">
+                    <div class="stat-icon blue">
+                        <i class="fa-solid fa-list-check"></i>
+                    </div>
+                    <div>
+                        <span>Registos carregados</span>
+                        <strong id="totalActividades">0</strong>
+                    </div>
+                </article>
+
+                <article class="activity-stat">
+                    <div class="stat-icon green">
+                        <i class="fa-solid fa-calendar-day"></i>
+                    </div>
+                    <div>
+                        <span>Actividades de hoje</span>
+                        <strong id="actividadesHoje">0</strong>
+                    </div>
+                </article>
+
+                <article class="activity-stat">
+                    <div class="stat-icon gold">
+                        <i class="fa-solid fa-user-plus"></i>
+                    </div>
+                    <div>
+                        <span>Contas criadas</span>
+                        <strong id="contasCriadas">0</strong>
+                    </div>
+                </article>
+
+                <article class="activity-stat">
+                    <div class="stat-icon purple">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <div>
+                        <span>Palavras-passe alteradas</span>
+                        <strong id="passwordsAlteradas">0</strong>
+                    </div>
+                </article>
+
+            </div>
+
+            <section class="activity-panel">
+
+                <div class="activity-panel-header">
+                    <div>
+                        <h3>Histórico de operações</h3>
+                        <p id="contadorResultados">A carregar registos...</p>
+                    </div>
+
+                    <button class="btn-export" id="exportarBtn">
+                        <i class="fa-solid fa-file-csv"></i>
+                        Exportar CSV
+                    </button>
+                </div>
+
+                <div class="activity-filters">
+
+                    <div class="filter-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input
+                            type="search"
+                            id="pesquisaActividade"
+                            placeholder="Pesquisar utilizador, operação ou apartamento..."
+                        >
+                    </div>
+
+                    <select id="filtroAccao">
+                        <option value="">Todas as operações</option>
+                        <option value="MORADOR_CRIADO">Morador criado</option>
+                        <option value="ADMIN_CRIADO">Administrador criado</option>
+                        <option value="PASSWORD_REDEFINIDA">Palavra-passe redefinida</option>
+                        <option value="PASSWORD_ALTERADA">Palavra-passe alterada</option>
+                        <option value="MORADOR_ACTIVADO">Morador activado</option>
+                        <option value="MORADOR_DESACTIVADO">Morador desactivado</option>
+                        <option value="ADMIN_ACTIVADO">Administrador activado</option>
+                        <option value="ADMIN_DESACTIVADO">Administrador desactivado</option>
+                    </select>
+
+                    <input type="date" id="filtroData">
+
+                </div>
+
+                <div id="mensagemActividades" class="activity-message">
+                    A carregar histórico de actividades...
+                </div>
+
+                <div class="activity-table-wrapper">
+                    <table class="activity-table">
+                        <thead>
+                            <tr>
+                                <th>ACÇÃO</th>
+                                <th>RESPONSÁVEL</th>
+                                <th>UTILIZADOR AFECTADO</th>
+                                <th>APARTAMENTO</th>
+                                <th>DATA E HORA</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="listaActividades"></tbody>
+                    </table>
+                </div>
+
+                <div class="activity-empty" id="actividadesVazias" hidden>
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <h3>Nenhuma actividade encontrada</h3>
+                    <p>Não existem registos que correspondam aos filtros seleccionados.</p>
+                </div>
+
+            </section>
+
+            <footer class="activity-footer">
+                <span>Condomínio Q18</span>
+                <span>Área reservada ao Super Administrador</span>
+            </footer>
+
+        </section>
+
+    </main>
+
+    <script type="module" src="../js/actividades.js"></script>
+
+</body>
+</html>

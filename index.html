@@ -1,0 +1,79 @@
+﻿<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10243A">
+    <title>Condomínio Q18 | Acesso</title>
+    <link rel="stylesheet" href="/src/css/style.css">
+</head>
+<body>
+
+    <main class="login-container">
+
+        <section class="login-brand">
+            <div class="logo">Q18</div>
+            <h1>CONDOMÍNIO Q18</h1>
+            <p>GESTÃO RESIDENCIAL</p>
+            <div class="brand-line"></div>
+            <span>KILAMBA · LUANDA</span>
+        </section>
+
+        <section class="login-card">
+
+            <div class="welcome">
+                <span class="eyebrow">ÁREA RESERVADA</span>
+                <h2>Bem-vindo de volta</h2>
+                <p>Introduza os seus dados para aceder à plataforma.</p>
+            </div>
+
+            <form id="loginForm">
+
+                <div class="form-group">
+                 <label for="apartamento">E-mail ou número do apartamento</label>
+
+<input
+    type="text"
+    id="apartamento"
+    placeholder="E-mail ou exemplo: Q18A1"
+    autocomplete="username"
+    required
+>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Palavra-passe</label>
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Introduza a sua palavra-passe"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <div id="loginError" class="error-message" role="alert"></div>
+
+                <button type="submit" id="loginBtn">
+                    <span id="btnText">Entrar na plataforma</span>
+                </button>
+
+            </form>
+
+            <div class="security-note">
+                <span>🔒</span>
+                Acesso exclusivo para moradores e administração.
+            </div>
+
+        </section>
+
+        <footer>
+            © 2026 Condomínio Q18. Todos os direitos reservados.
+        </footer>
+
+    </main>
+
+    <script type="module" src="/src/js/main.js"></script>
+
+</body>
+</html>

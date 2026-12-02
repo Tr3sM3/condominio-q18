@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <title>Validar pagamentos | Condomínio Q18</title>
+  <link rel="stylesheet" href="../css/admin.css">
+  <link rel="stylesheet" href="../css/validar-pagamentos.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+  <div class="admin-layout">
+  <aside class="sidebar">
+    <div class="brand">CONDOMÍNIO <span>Q18</span></div>
+
+    <p>MENU PRINCIPAL</p>
+
+    <a href="/src/pages/admin.html" >
+        <i class="fas fa-chart-line"></i>
+        Painel inicial
+    </a>
+
+    <a href="/src/pages/apartamentos.html">
+        <i class="fas fa-building"></i>
+        Apartamentos
+    </a>
+
+    <a href="/src/pages/moradores.html">
+        <i class="fas fa-users"></i>
+        Moradores
+    </a>
+
+    <!-- ADMINISTRADORES E SUBMENU -->
+    <details class="sidebar-group">
+        <summary>
+            <i class="fa-solid fa-user-shield"></i>
+            <span>Administradores</span>
+            <i class="fas fa-chevron-down submenu-arrow"></i>
+        </summary>
+
+        <div class="submenu">
+            <a href="/src/pages/administradores.html">
+                <i class="fas fa-user-cog"></i>
+                Gestão de administradores
+            </a>
+
+            <a href="/src/pages/pagamentos.html">
+                <i class="fas fa-money-bill-wave"></i>
+                Pagamentos
+            </a>
+
+            <a href="/src/pages/validar-pagamentos.html"  class="active">
+                <i class="fas fa-check-circle"></i>
+                Validar pagamentos
+            </a>
+  
+<a href="/src/pages/quotas.html">
+        <i class="fa-solid fa-file-invoice-dollar"></i>
+        Quotas e cobranças
+    </a>
+    <a href="/src/pages/despesas.html">
+        <i class="fas fa-wallet"></i>
+        Despesas
+    </a>
+
+ <a href="./actividades.html"><i class="fa-solid fa-clock-rotate-left"></i> Actividades</a>
+        </div>
+    </details>
+
+    <a href="/src/pages/comunicados.html">
+        <i class="fas fa-bullhorn"></i>
+        Comunicados
+    </a>
+
+    <a href="/src/pages/ocorrencias.html">
+        <i class="fas fa-clipboard-list"></i>
+        Ocorrências
+    </a>
+
+    <p style="margin-top:35px;">SISTEMA</p>
+
+    <button id="logoutBtn" type="button">
+        <i class="fas fa-sign-out-alt"></i>
+        Terminar sessão
+    </button>
+</aside>
+
+
+
+    <main class="main-content">
+      <header class="vp-topbar">
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu"><i class="fa-solid fa-bars"></i></button>
+        <div>
+          <h1>Validar pagamentos</h1>
+          <p>Consulta, aprova ou rejeita os pagamentos submetidos pelos moradores.</p>
+        </div>
+        <button class="vp-refresh" id="actualizarBtn" type="button"><i class="fa-solid fa-rotate"></i><span>Actualizar</span></button>
+      </header>
+
+      <div id="avisoEstado" class="vp-notice" role="status" hidden></div>
+
+      <section class="vp-stats" aria-label="Resumo de pagamentos">
+        <article class="vp-stat"><span class="vp-stat-icon pending"><i class="fa-regular fa-clock"></i></span><div><small>Pendentes</small><strong id="totalPendentes">—</strong></div></article>
+        <article class="vp-stat"><span class="vp-stat-icon approved"><i class="fa-solid fa-circle-check"></i></span><div><small>Aprovados</small><strong id="totalAprovados">—</strong></div></article>
+        <article class="vp-stat"><span class="vp-stat-icon rejected"><i class="fa-solid fa-circle-xmark"></i></span><div><small>Rejeitados</small><strong id="totalRejeitados">—</strong></div></article>
+        <article class="vp-stat"><span class="vp-stat-icon money"><i class="fa-solid fa-wallet"></i></span><div><small>Valor aprovado</small><strong id="valorAprovado">—</strong></div></article>
+      </section>
+
+      <section class="vp-panel">
+        <div class="vp-panel-heading">
+          <div><h2>Pedidos de pagamento</h2><p>Os pedidos em validação aparecem primeiro.</p></div>
+          <div class="vp-filters">
+            <label class="sr-only" for="filtroEstado">Filtrar por estado</label>
+            <select id="filtroEstado">
+              <option value="todos">Todos os estados</option>
+              <option value="em_validacao">Em validação</option>
+              <option value="aprovado">Aprovados</option>
+              <option value="rejeitado">Rejeitados</option>
+            </select>
+            <input id="pesquisa" type="search" placeholder="Pesquisar apartamento ou referência" aria-label="Pesquisar pagamentos">
+          </div>
+        </div>
+        <div class="vp-table-wrap">
+          <table class="vp-table">
+            <thead><tr>
+              <th>Morador / Apartamento</th><th>Tipo / Período</th><th>Referência</th><th>Valor</th><th>Data</th><th>Estado</th><th>Acções</th>
+            </tr></thead>
+            <tbody id="listaPagamentos"><tr><td colspan="7" class="vp-empty">A carregar pagamentos...</td></tr></tbody>
+          </table>
+        </div>
+        <div class="vp-mobile-list" id="listaPagamentosMobile"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="dialogRejeitar" class="vp-dialog">
+    <form id="formRejeitar" method="dialog">
+      <div class="vp-dialog-head"><h2>Rejeitar pagamento</h2><button type="button" class="vp-close" id="fecharDialog" aria-label="Fechar">×</button></div>
+      <p>Indica o motivo da rejeição. A justificação ficará registada no histórico.</p>
+      <label for="justificacao">Justificação <span>*</span></label>
+      <textarea id="justificacao" rows="4" maxlength="500" required placeholder="Ex.: Referência não identificada no extracto bancário."></textarea>
+      <div class="vp-dialog-actions">
+        <button type="button" class="vp-btn secondary" id="cancelarRejeicao">Cancelar</button>
+        <button type="submit" class="vp-btn danger" id="confirmarRejeicao">Confirmar rejeição</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="../js/validar-pagamentos.js"></script>
+</body>
+</html>

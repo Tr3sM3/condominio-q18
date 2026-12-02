@@ -1,0 +1,393 @@
+[debug] [2026-12-02T11:13:10.879Z] ----------------------------------------------------------------------
+[debug] [2026-12-02T11:13:10.883Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\edson\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js deploy --only hosting --debug
+[debug] [2026-12-02T11:13:10.883Z] CLI Version:   15.37.0
+[debug] [2026-12-02T11:13:10.884Z] Platform:      win32
+[debug] [2026-12-02T11:13:10.884Z] Node Version:  v24.19.0
+[debug] [2026-12-02T11:13:10.884Z] Detected Agent: unknown
+[debug] [2026-12-02T11:13:10.884Z] Time:          Wed Dec 02 2026 12:13:10 GMT+0100 (West Africa Time)
+[debug] [2026-12-02T11:13:10.885Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-12-02T11:13:12.479Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-12-02T11:13:12.479Z] > authorizing via signed-in user (temjabaao@gmail.com)
+[debug] [2026-12-02T11:13:12.479Z] [iam] checking project condoq18 for permissions ["firebase.projects.get","firebasehosting.sites.update"]
+[debug] [2026-12-02T11:13:12.494Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:13:12.494Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:13:12.495Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/condoq18:testIamPermissions [none]
+[debug] [2026-12-02T11:13:12.496Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/condoq18:testIamPermissions  x-goog-user-project=condoq18
+[debug] [2026-12-02T11:13:12.496Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/condoq18:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2026-12-02T11:13:14.551Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/condoq18:testIamPermissions 200
+[debug] [2026-12-02T11:13:14.551Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/condoq18:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2026-12-02T11:13:14.553Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:13:14.553Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:13:14.553Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/condoq18 [none]
+[debug] [2026-12-02T11:13:15.339Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/condoq18 200
+[debug] [2026-12-02T11:13:15.340Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/condoq18 {"projectId":"condoq18","projectNumber":"928419305229","displayName":"condoQ18","name":"projects/condoq18","resources":{"hostingSite":"condoq18"},"state":"ACTIVE","labels":{"firebase":"enabled"},"etag":"1_6115ea75-da37-43d4-839a-e95054af3dc8"}
+[info] 
+[info] === Deploying to 'condoq18'...
+[info] 
+[info] i  deploying hosting 
+[debug] [2026-12-02T11:13:15.344Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:13:15.344Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:13:15.344Z] >>> [apiv2][query] GET https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18 [none]
+[debug] [2026-12-02T11:13:17.992Z] <<< [apiv2][status] GET https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18 200
+[debug] [2026-12-02T11:13:17.993Z] <<< [apiv2][body] GET https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18 {"name":"projects/condoq18/sites/condoq18","defaultUrl":"https://condoq18.web.app","appId":"1:928419305229:web:8161be39c2bab52de00244","type":"DEFAULT_SITE"}
+[debug] [2026-12-02T11:13:17.997Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:13:17.998Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:13:17.999Z] >>> [apiv2][query] POST https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/versions [none]
+[debug] [2026-12-02T11:13:17.999Z] >>> [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/versions {"status":"CREATED","labels":{"deployment-tool":"cli-firebase"}}
+[debug] [2026-12-02T11:13:21.034Z] <<< [apiv2][status] POST https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/versions 200
+[debug] [2026-12-02T11:13:21.034Z] <<< [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/versions {"name":"projects/condoq18/sites/condoq18/versions/292ee0bfc6db12e5","status":"CREATED","config":{},"labels":{"deployment-tool":"cli-firebase"}}
+[info] i  hosting[condoq18]: beginning deploy... 
+[info] i  hosting[condoq18]: found 2 files in dist 
+[debug] [2026-12-02T11:13:21.046Z] [hosting] uploading with 200 concurrency
+[debug] [2026-12-02T11:13:21.047Z] [hosting] hash cache [ZGlzdA] not populated
+[debug] [2026-12-02T11:13:21.052Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:13:21.052Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:13:21.054Z] [hosting] hash cache [ZGlzdA] stored for 2 files
+[debug] [2026-12-02T11:13:21.054Z] [hosting][hash queue][FINAL] {"max":4,"min":3,"avg":3.5,"active":0,"complete":2,"success":2,"errored":0,"retried":0,"total":2,"elapsed":6}
+[debug] [2026-12-02T11:13:21.055Z] >>> [apiv2][query] POST https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/versions/292ee0bfc6db12e5:populateFiles [none]
+[debug] [2026-12-02T11:13:21.055Z] >>> [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/versions/292ee0bfc6db12e5:populateFiles {"files":{"/index.html":"61cc7465d8d4c232b4e89fb06c0ce5a7a14627b64791972e9a40861627c4840a","/404.html":"762bf484ba67404bd1a3b181546ea28d60dfddf18e9dd4795d8d25bcf3c1a890"}}
+[debug] [2026-12-02T11:13:22.096Z] <<< [apiv2][status] POST https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/versions/292ee0bfc6db12e5:populateFiles 200
+[debug] [2026-12-02T11:13:22.097Z] <<< [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/versions/292ee0bfc6db12e5:populateFiles {"uploadRequiredHashes":["762bf484ba67404bd1a3b181546ea28d60dfddf18e9dd4795d8d25bcf3c1a890","61cc7465d8d4c232b4e89fb06c0ce5a7a14627b64791972e9a40861627c4840a"],"uploadUrl":"https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/292ee0bfc6db12e5/files"}
+[debug] [2026-12-02T11:13:22.097Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:13:22.098Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:13:22.098Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:13:22.098Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:13:22.098Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/292ee0bfc6db12e5/files/762bf484ba67404bd1a3b181546ea28d60dfddf18e9dd4795d8d25bcf3c1a890 [none]
+[debug] [2026-12-02T11:13:22.099Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/292ee0bfc6db12e5/files/762bf484ba67404bd1a3b181546ea28d60dfddf18e9dd4795d8d25bcf3c1a890 [stream]
+[debug] [2026-12-02T11:13:22.100Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/292ee0bfc6db12e5/files/61cc7465d8d4c232b4e89fb06c0ce5a7a14627b64791972e9a40861627c4840a [none]
+[debug] [2026-12-02T11:13:22.100Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/292ee0bfc6db12e5/files/61cc7465d8d4c232b4e89fb06c0ce5a7a14627b64791972e9a40861627c4840a [stream]
+[debug] [2026-12-02T11:13:22.102Z] [hosting][populate queue][FINAL] {"max":1046,"min":1046,"avg":1046,"active":0,"complete":1,"success":1,"errored":0,"retried":0,"total":1,"elapsed":1050}
+[debug] [2026-12-02T11:13:22.102Z] [hosting] uploads queued: 2
+[info] i  hosting: uploading new files [0/2] (0%) 
+[debug] [2026-12-02T11:13:23.563Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/292ee0bfc6db12e5/files/762bf484ba67404bd1a3b181546ea28d60dfddf18e9dd4795d8d25bcf3c1a890 200
+[debug] [2026-12-02T11:13:23.563Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/292ee0bfc6db12e5/files/762bf484ba67404bd1a3b181546ea28d60dfddf18e9dd4795d8d25bcf3c1a890 [stream]
+[debug] [2026-12-02T11:13:23.566Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/292ee0bfc6db12e5/files/61cc7465d8d4c232b4e89fb06c0ce5a7a14627b64791972e9a40861627c4840a 200
+[debug] [2026-12-02T11:13:23.566Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/292ee0bfc6db12e5/files/61cc7465d8d4c232b4e89fb06c0ce5a7a14627b64791972e9a40861627c4840a [stream]
+[debug] [2026-12-02T11:13:23.566Z] [hosting][upload queue][FINAL] {"max":1468,"min":1466,"avg":1467,"active":0,"complete":2,"success":2,"errored":0,"retried":0,"total":2,"elapsed":1469}
+[info] i  hosting: upload complete 
+[info] +  hosting[condoq18]: file upload complete 
+[debug] [2026-12-02T11:13:23.567Z] [hosting] deploy completed after 2530ms
+[debug] [2026-12-02T11:13:23.567Z] [
+  {
+    "config": {
+      "public": "dist",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "site": "condoq18"
+    },
+    "version": "projects/condoq18/sites/condoq18/versions/292ee0bfc6db12e5"
+  }
+]
+[info] i  hosting[condoq18]: finalizing version... 
+[debug] [2026-12-02T11:13:23.568Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:13:23.568Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:13:23.569Z] >>> [apiv2][query] PATCH https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/versions/292ee0bfc6db12e5 updateMask=status%2Cconfig
+[debug] [2026-12-02T11:13:23.569Z] >>> [apiv2][body] PATCH https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/versions/292ee0bfc6db12e5 {"status":"FINALIZED","config":{}}
+[debug] [2026-12-02T11:13:25.102Z] <<< [apiv2][status] PATCH https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/versions/292ee0bfc6db12e5 200
+[debug] [2026-12-02T11:13:25.103Z] <<< [apiv2][body] PATCH https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/versions/292ee0bfc6db12e5 {"name":"projects/condoq18/sites/condoq18/versions/292ee0bfc6db12e5","status":"FINALIZED","config":{},"labels":{"deployment-tool":"cli-firebase"},"createTime":"2026-12-02T11:13:19.067067Z","createUser":{"email":"temjabaao@gmail.com"},"finalizeTime":"2026-12-02T11:13:25.168308Z","finalizeUser":{"email":"temjabaao@gmail.com"}}
+[debug] [2026-12-02T11:13:25.103Z] [hosting] finalized version for condoq18:[object Object]
+[info] +  hosting[condoq18]: version finalized 
+[info] i  hosting[condoq18]: releasing new version... 
+[debug] [2026-12-02T11:13:25.104Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:13:25.105Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:13:25.105Z] >>> [apiv2][query] POST https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/channels/live/releases versionName=projects%2Fcondoq18%2Fsites%2Fcondoq18%2Fversions%2F292ee0bfc6db12e5
+[debug] [2026-12-02T11:13:25.106Z] >>> [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/channels/live/releases {}
+[debug] [2026-12-02T11:13:26.469Z] <<< [apiv2][status] POST https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/channels/live/releases 200
+[debug] [2026-12-02T11:13:26.470Z] <<< [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/channels/live/releases {"name":"projects/condoq18/sites/condoq18/channels/live/releases/1796210005533000","version":{"name":"projects/condoq18/sites/condoq18/versions/292ee0bfc6db12e5","status":"FINALIZED","config":{},"labels":{"deployment-tool":"cli-firebase"},"createTime":"2026-12-02T11:13:19.067067Z","createUser":{"email":"temjabaao@gmail.com","imageUrl":"https://lh3.googleusercontent.com/a/ACg8ocJxgxOESFr-qllMOEciSLr33fR6d954eGcjdETD1QwMxBT4svI"},"finalizeTime":"2026-12-02T11:13:25.168308Z","finalizeUser":{"email":"temjabaao@gmail.com","imageUrl":"https://lh3.googleusercontent.com/a/ACg8ocJxgxOESFr-qllMOEciSLr33fR6d954eGcjdETD1QwMxBT4svI"}},"type":"DEPLOY","releaseTime":"2026-12-02T11:13:25.533Z","releaseUser":{"email":"temjabaao@gmail.com","imageUrl":"https://lh3.googleusercontent.com/a/ACg8ocJxgxOESFr-qllMOEciSLr33fR6d954eGcjdETD1QwMxBT4svI"}}
+[debug] [2026-12-02T11:13:26.470Z] [hosting] release: {"name":"projects/condoq18/sites/condoq18/channels/live/releases/1796210005533000","version":{"name":"projects/condoq18/sites/condoq18/versions/292ee0bfc6db12e5","status":"FINALIZED","config":{},"labels":{"deployment-tool":"cli-firebase"},"createTime":"2026-12-02T11:13:19.067067Z","createUser":{"email":"temjabaao@gmail.com","imageUrl":"https://lh3.googleusercontent.com/a/ACg8ocJxgxOESFr-qllMOEciSLr33fR6d954eGcjdETD1QwMxBT4svI"},"finalizeTime":"2026-12-02T11:13:25.168308Z","finalizeUser":{"email":"temjabaao@gmail.com","imageUrl":"https://lh3.googleusercontent.com/a/ACg8ocJxgxOESFr-qllMOEciSLr33fR6d954eGcjdETD1QwMxBT4svI"}},"type":"DEPLOY","releaseTime":"2026-12-02T11:13:25.533Z","releaseUser":{"email":"temjabaao@gmail.com","imageUrl":"https://lh3.googleusercontent.com/a/ACg8ocJxgxOESFr-qllMOEciSLr33fR6d954eGcjdETD1QwMxBT4svI"}}
+[info] +  hosting[condoq18]: release complete 
+[info] 
+[info] +  Deploy complete! 
+[info] 
+[info] Project Console: https://console.firebase.google.com/project/condoq18/overview
+[info] Hosting URL: https://condoq18.web.app
+[debug] [2026-12-02T11:22:08.333Z] ----------------------------------------------------------------------
+[debug] [2026-12-02T11:22:08.338Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\edson\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js deploy --only hosting --debug
+[debug] [2026-12-02T11:22:08.338Z] CLI Version:   15.37.0
+[debug] [2026-12-02T11:22:08.339Z] Platform:      win32
+[debug] [2026-12-02T11:22:08.339Z] Node Version:  v24.19.0
+[debug] [2026-12-02T11:22:08.339Z] Detected Agent: unknown
+[debug] [2026-12-02T11:22:08.339Z] Time:          Wed Dec 02 2026 12:22:08 GMT+0100 (West Africa Time)
+[debug] [2026-12-02T11:22:08.339Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-12-02T11:22:09.980Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-12-02T11:22:09.980Z] > authorizing via signed-in user (temjabaao@gmail.com)
+[debug] [2026-12-02T11:22:09.980Z] [iam] checking project condoq18 for permissions ["firebase.projects.get","firebasehosting.sites.update"]
+[debug] [2026-12-02T11:22:09.995Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:09.995Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:09.997Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/condoq18:testIamPermissions [none]
+[debug] [2026-12-02T11:22:09.998Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/condoq18:testIamPermissions  x-goog-user-project=condoq18
+[debug] [2026-12-02T11:22:09.998Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/condoq18:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2026-12-02T11:22:11.868Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/condoq18:testIamPermissions 200
+[debug] [2026-12-02T11:22:11.868Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/condoq18:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2026-12-02T11:22:11.870Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:11.870Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:11.870Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/condoq18 [none]
+[debug] [2026-12-02T11:22:12.666Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/condoq18 200
+[debug] [2026-12-02T11:22:12.667Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/condoq18 {"projectId":"condoq18","projectNumber":"928419305229","displayName":"condoQ18","name":"projects/condoq18","resources":{"hostingSite":"condoq18"},"state":"ACTIVE","labels":{"firebase":"enabled"},"etag":"1_6115ea75-da37-43d4-839a-e95054af3dc8"}
+[info] 
+[info] === Deploying to 'condoq18'...
+[info] 
+[info] i  deploying hosting 
+[debug] [2026-12-02T11:22:12.670Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:12.670Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:12.671Z] >>> [apiv2][query] GET https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18 [none]
+[debug] [2026-12-02T11:22:15.061Z] <<< [apiv2][status] GET https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18 200
+[debug] [2026-12-02T11:22:15.061Z] <<< [apiv2][body] GET https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18 {"name":"projects/condoq18/sites/condoq18","defaultUrl":"https://condoq18.web.app","appId":"1:928419305229:web:8161be39c2bab52de00244","type":"DEFAULT_SITE"}
+[debug] [2026-12-02T11:22:15.064Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:15.064Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:15.065Z] >>> [apiv2][query] POST https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/versions [none]
+[debug] [2026-12-02T11:22:15.065Z] >>> [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/versions {"status":"CREATED","labels":{"deployment-tool":"cli-firebase"}}
+[debug] [2026-12-02T11:22:17.138Z] <<< [apiv2][status] POST https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/versions 200
+[debug] [2026-12-02T11:22:17.139Z] <<< [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/versions {"name":"projects/condoq18/sites/condoq18/versions/21e15d47f5fa498e","status":"CREATED","config":{},"labels":{"deployment-tool":"cli-firebase"}}
+[info] i  hosting[condoq18]: beginning deploy... 
+[info] i  hosting[condoq18]: found 32 files in dist 
+[debug] [2026-12-02T11:22:17.167Z] [hosting] uploading with 200 concurrency
+[debug] [2026-12-02T11:22:17.220Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:17.221Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:17.222Z] [hosting] hash cache [ZGlzdA] stored for 32 files
+[debug] [2026-12-02T11:22:17.223Z] [hosting][hash queue][FINAL] {"max":47,"min":20,"avg":21.187500000000004,"active":0,"complete":32,"success":32,"errored":0,"retried":0,"total":32,"elapsed":55}
+[debug] [2026-12-02T11:22:17.223Z] >>> [apiv2][query] POST https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/versions/21e15d47f5fa498e:populateFiles [none]
+[debug] [2026-12-02T11:22:17.223Z] >>> [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/versions/21e15d47f5fa498e:populateFiles {"files":{"/index.html":"1f127b6906b096767259a98471872026b1f5a5a0ba76abc4162a7543b9101e7c","/src/pages/validar-pagamentos.html":"1779738defb7a11f02b3de3f4cbcdfab20cbbc6e382e0573331598715ee8f239","/src/pages/quotas.html":"04c2ccb7983d694b96575f0f3b2519007b9eb66a71834a8a0018ee080762883e","/src/pages/painel-morador.html":"4d8b7a10d98112fced13e62cd5fa5d1bee48afa209d59521b8eea6aec0d13bbc","/src/pages/apartamentos.html":"664dc02a0b5f8c4f00fec5056a6b1207e25a63b20150286767ff2b2d8f029afc","/src/pages/alterar-password.html":"9d4f535bac61f134e17f67991a4decb056cfdc8a977426c854d841cab7cb8142","/src/pages/pagamentos.html":"29a45cba231079f4734f1ef60610fddfbb05b863946416c47d99aa5c2dcb2e22","/src/pages/moradores.html":"64491c40ed6e4bdda177bf304f2d948f5668054313ebb0a921400b2ce79f7be0","/src/pages/admin.html":"adf95a647c4383888ec34164fdf2ade9f2965d323831b88b3d1af2e98104ee07","/src/pages/administradores.html":"36bc7761245f77a2038218175dd168b1cd05e126c2540aba849775a3797dce61","/assets/validar-pagamentos-DYYSA5Vc.css":"c5c9f2ccbc1049fcd8a72962713cafa6409b3be9f21388c25979b02bff85c5eb","/assets/validar-pagamentos-C8e3MmyW.js":"cd8a72e3c378ad836d38be210ed6acb547b660b9e39c654e7abf50e4eb678c13","/src/pages/actividades.html":"254817793a89ed0e8fc186bf8fc6df0b95d544fae0f9e6d941f9d8731d2d5cd2","/assets/quotas-DhG-TopJ.js":"d909c859716eb60ab037226ea1b8241fe872854255c0bc17dc2ff922227e43ce","/assets/painel-morador-C7tVXhh4.js":"876faee09c6582782512b90d5e1b3e7675dfa9bf6c9fef1efbfb17de57a02d62","/assets/quotas-BANh9BvI.css":"2541bcee82a159adcec5c24555e622642e9569fd794313b0740c4fef64d3e311","/assets/painel-morador-BU9QQAG7.css":"99bb0c2cbbdb9440f1000d49d667302d8f120979e7952a0441eac516d3caa668","/assets/pagamentos-BYJRSfeY.css":"81a127d563dcc8e8ecc61419ed2aacbc2fd33cf34a48b36f86b85eed7385e01c","/assets/moradores-DQN8VR6N.js":"9d0de80dc1b3ff643c06339ca2a9b0ca8c1cf6b81ef336c7241d81e23e55874c","/assets/pagamentos-2YeXKwyX.js":"26bff8c7f623f4c38aaa396058c83f075cec7575ba93dc16a055909a21c3b981","/assets/main-DUBqoqhr.js":"e10fb9a504463a76e41eb8daebfc5aecb062564a0faa361c8c8cfec2037a7152","/assets/main-C6cMCSYD.css":"a8e41fe62537be890da3387b6f3c50ba1ea0d68b362006a1aa7c1d821dc5878d","/assets/alterar-password-Cdzmyxi5.js":"a0bbb75644464fe4efa34b8a5bdb06ce357fb48a90c4c2a17e18f311767d925d","/assets/apartamentos-q8FbbX0m.js":"39f37ea54e3baa572f29bb0e89f29d54e584cd7b58d18871000d890d76f58e9d","/assets/alterar-password-B74p3N6f.css":"567a8015429389be5b98419fd577ced11d71551bb3b1187d1ed9fcbd0299fc73","/assets/administradores-DT10fMqA.css":"8ebf82ec2681c6fced665fb9e2523042181fb9652306f07b5ec14551f0e6162f","/assets/admin-CII3yXxS.css":"3fff9ccfbcb10552008ddfad89c4187e90c1da6c983f8a2850f75c86b0e470d9","/assets/administradores-Pzp5JEoz.js":"dc35a2bb4cfcf8c12733c30a2ba060259679cfe643615fa14934519e54a0fe6c","/assets/actividades-D5YBF0Nm.css":"7bc8e9b22e999626fdf4ff7b099864c7b47b7c14988b71ecc3510efc5ada845b","/assets/admin-B-o5a9Rw.js":"b2f9497d5432bd0ae65d9050d6d3fd65047b9fff45877267aa96f4e01ebe69bd","/assets/actividades-Byd-Qy_8.js":"ba0850a2ed581941283f7e0e3b4d597755c5ac059367325905ed7473360f5fc9","/assets/config-BYwoGfxB.js":"de6d428c0acc9f5bcdd47deaea146ba96099785457e022c4344e184711d42a5a"}}
+[debug] [2026-12-02T11:22:18.216Z] <<< [apiv2][status] POST https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/versions/21e15d47f5fa498e:populateFiles 200
+[debug] [2026-12-02T11:22:18.216Z] <<< [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/versions/21e15d47f5fa498e:populateFiles {"uploadRequiredHashes":["3fff9ccfbcb10552008ddfad89c4187e90c1da6c983f8a2850f75c86b0e470d9","de6d428c0acc9f5bcdd47deaea146ba96099785457e022c4344e184711d42a5a","adf95a647c4383888ec34164fdf2ade9f2965d323831b88b3d1af2e98104ee07","1779738defb7a11f02b3de3f4cbcdfab20cbbc6e382e0573331598715ee8f239","64491c40ed6e4bdda177bf304f2d948f5668054313ebb0a921400b2ce79f7be0","664dc02a0b5f8c4f00fec5056a6b1207e25a63b20150286767ff2b2d8f029afc","ba0850a2ed581941283f7e0e3b4d597755c5ac059367325905ed7473360f5fc9","29a45cba231079f4734f1ef60610fddfbb05b863946416c47d99aa5c2dcb2e22","567a8015429389be5b98419fd577ced11d71551bb3b1187d1ed9fcbd0299fc73","9d0de80dc1b3ff643c06339ca2a9b0ca8c1cf6b81ef336c7241d81e23e55874c","1f127b6906b096767259a98471872026b1f5a5a0ba76abc4162a7543b9101e7c","a8e41fe62537be890da3387b6f3c50ba1ea0d68b362006a1aa7c1d821dc5878d","cd8a72e3c378ad836d38be210ed6acb547b660b9e39c654e7abf50e4eb678c13","4d8b7a10d98112fced13e62cd5fa5d1bee48afa209d59521b8eea6aec0d13bbc","04c2ccb7983d694b96575f0f3b2519007b9eb66a71834a8a0018ee080762883e","c5c9f2ccbc1049fcd8a72962713cafa6409b3be9f21388c25979b02bff85c5eb","b2f9497d5432bd0ae65d9050d6d3fd65047b9fff45877267aa96f4e01ebe69bd","99bb0c2cbbdb9440f1000d49d667302d8f120979e7952a0441eac516d3caa668","81a127d563dcc8e8ecc61419ed2aacbc2fd33cf34a48b36f86b85eed7385e01c","9d4f535bac61f134e17f67991a4decb056cfdc8a977426c854d841cab7cb8142","2541bcee82a159adcec5c24555e622642e9569fd794313b0740c4fef64d3e311","e10fb9a504463a76e41eb8daebfc5aecb062564a0faa361c8c8cfec2037a7152","39f37ea54e3baa572f29bb0e89f29d54e584cd7b58d18871000d890d76f58e9d","26bff8c7f623f4c38aaa396058c83f075cec7575ba93dc16a055909a21c3b981","254817793a89ed0e8fc186bf8fc6df0b95d544fae0f9e6d941f9d8731d2d5cd2","d909c859716eb60ab037226ea1b8241fe872854255c0bc17dc2ff922227e43ce","7bc8e9b22e999626fdf4ff7b099864c7b47b7c14988b71ecc3510efc5ada845b","dc35a2bb4cfcf8c12733c30a2ba060259679cfe643615fa14934519e54a0fe6c","8ebf82ec2681c6fced665fb9e2523042181fb9652306f07b5ec14551f0e6162f","a0bbb75644464fe4efa34b8a5bdb06ce357fb48a90c4c2a17e18f311767d925d","876faee09c6582782512b90d5e1b3e7675dfa9bf6c9fef1efbfb17de57a02d62","36bc7761245f77a2038218175dd168b1cd05e126c2540aba849775a3797dce61"],"uploadUrl":"https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files"}
+[debug] [2026-12-02T11:22:18.217Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.218Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.218Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.218Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.218Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.219Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.219Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.219Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.219Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.219Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.220Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.220Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.220Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.220Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.220Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.221Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.221Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.221Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.221Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.221Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.222Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.222Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.222Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.222Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.223Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.223Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.223Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.224Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.224Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.224Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.225Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.225Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.225Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.226Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.226Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.227Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.227Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.228Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.228Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.228Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.229Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.229Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.229Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.230Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.230Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.230Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.231Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.231Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.231Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.231Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.232Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.232Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.232Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.233Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.233Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.233Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.234Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.234Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.234Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.234Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.235Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.235Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.235Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.235Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:18.236Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/3fff9ccfbcb10552008ddfad89c4187e90c1da6c983f8a2850f75c86b0e470d9 [none]
+[debug] [2026-12-02T11:22:18.236Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/3fff9ccfbcb10552008ddfad89c4187e90c1da6c983f8a2850f75c86b0e470d9 [stream]
+[debug] [2026-12-02T11:22:18.239Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/de6d428c0acc9f5bcdd47deaea146ba96099785457e022c4344e184711d42a5a [none]
+[debug] [2026-12-02T11:22:18.239Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/de6d428c0acc9f5bcdd47deaea146ba96099785457e022c4344e184711d42a5a [stream]
+[debug] [2026-12-02T11:22:18.240Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/adf95a647c4383888ec34164fdf2ade9f2965d323831b88b3d1af2e98104ee07 [none]
+[debug] [2026-12-02T11:22:18.240Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/adf95a647c4383888ec34164fdf2ade9f2965d323831b88b3d1af2e98104ee07 [stream]
+[debug] [2026-12-02T11:22:18.241Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/1779738defb7a11f02b3de3f4cbcdfab20cbbc6e382e0573331598715ee8f239 [none]
+[debug] [2026-12-02T11:22:18.241Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/1779738defb7a11f02b3de3f4cbcdfab20cbbc6e382e0573331598715ee8f239 [stream]
+[debug] [2026-12-02T11:22:18.242Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/64491c40ed6e4bdda177bf304f2d948f5668054313ebb0a921400b2ce79f7be0 [none]
+[debug] [2026-12-02T11:22:18.242Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/64491c40ed6e4bdda177bf304f2d948f5668054313ebb0a921400b2ce79f7be0 [stream]
+[debug] [2026-12-02T11:22:18.243Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/664dc02a0b5f8c4f00fec5056a6b1207e25a63b20150286767ff2b2d8f029afc [none]
+[debug] [2026-12-02T11:22:18.244Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/664dc02a0b5f8c4f00fec5056a6b1207e25a63b20150286767ff2b2d8f029afc [stream]
+[debug] [2026-12-02T11:22:18.245Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/ba0850a2ed581941283f7e0e3b4d597755c5ac059367325905ed7473360f5fc9 [none]
+[debug] [2026-12-02T11:22:18.245Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/ba0850a2ed581941283f7e0e3b4d597755c5ac059367325905ed7473360f5fc9 [stream]
+[debug] [2026-12-02T11:22:18.246Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/29a45cba231079f4734f1ef60610fddfbb05b863946416c47d99aa5c2dcb2e22 [none]
+[debug] [2026-12-02T11:22:18.246Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/29a45cba231079f4734f1ef60610fddfbb05b863946416c47d99aa5c2dcb2e22 [stream]
+[debug] [2026-12-02T11:22:18.247Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/567a8015429389be5b98419fd577ced11d71551bb3b1187d1ed9fcbd0299fc73 [none]
+[debug] [2026-12-02T11:22:18.248Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/567a8015429389be5b98419fd577ced11d71551bb3b1187d1ed9fcbd0299fc73 [stream]
+[debug] [2026-12-02T11:22:18.249Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/9d0de80dc1b3ff643c06339ca2a9b0ca8c1cf6b81ef336c7241d81e23e55874c [none]
+[debug] [2026-12-02T11:22:18.249Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/9d0de80dc1b3ff643c06339ca2a9b0ca8c1cf6b81ef336c7241d81e23e55874c [stream]
+[debug] [2026-12-02T11:22:18.250Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/1f127b6906b096767259a98471872026b1f5a5a0ba76abc4162a7543b9101e7c [none]
+[debug] [2026-12-02T11:22:18.250Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/1f127b6906b096767259a98471872026b1f5a5a0ba76abc4162a7543b9101e7c [stream]
+[debug] [2026-12-02T11:22:18.251Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/a8e41fe62537be890da3387b6f3c50ba1ea0d68b362006a1aa7c1d821dc5878d [none]
+[debug] [2026-12-02T11:22:18.251Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/a8e41fe62537be890da3387b6f3c50ba1ea0d68b362006a1aa7c1d821dc5878d [stream]
+[debug] [2026-12-02T11:22:18.252Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/cd8a72e3c378ad836d38be210ed6acb547b660b9e39c654e7abf50e4eb678c13 [none]
+[debug] [2026-12-02T11:22:18.252Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/cd8a72e3c378ad836d38be210ed6acb547b660b9e39c654e7abf50e4eb678c13 [stream]
+[debug] [2026-12-02T11:22:18.253Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/4d8b7a10d98112fced13e62cd5fa5d1bee48afa209d59521b8eea6aec0d13bbc [none]
+[debug] [2026-12-02T11:22:18.253Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/4d8b7a10d98112fced13e62cd5fa5d1bee48afa209d59521b8eea6aec0d13bbc [stream]
+[debug] [2026-12-02T11:22:18.254Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/04c2ccb7983d694b96575f0f3b2519007b9eb66a71834a8a0018ee080762883e [none]
+[debug] [2026-12-02T11:22:18.254Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/04c2ccb7983d694b96575f0f3b2519007b9eb66a71834a8a0018ee080762883e [stream]
+[debug] [2026-12-02T11:22:18.255Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/c5c9f2ccbc1049fcd8a72962713cafa6409b3be9f21388c25979b02bff85c5eb [none]
+[debug] [2026-12-02T11:22:18.255Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/c5c9f2ccbc1049fcd8a72962713cafa6409b3be9f21388c25979b02bff85c5eb [stream]
+[debug] [2026-12-02T11:22:18.256Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/b2f9497d5432bd0ae65d9050d6d3fd65047b9fff45877267aa96f4e01ebe69bd [none]
+[debug] [2026-12-02T11:22:18.256Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/b2f9497d5432bd0ae65d9050d6d3fd65047b9fff45877267aa96f4e01ebe69bd [stream]
+[debug] [2026-12-02T11:22:18.257Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/99bb0c2cbbdb9440f1000d49d667302d8f120979e7952a0441eac516d3caa668 [none]
+[debug] [2026-12-02T11:22:18.257Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/99bb0c2cbbdb9440f1000d49d667302d8f120979e7952a0441eac516d3caa668 [stream]
+[debug] [2026-12-02T11:22:18.258Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/81a127d563dcc8e8ecc61419ed2aacbc2fd33cf34a48b36f86b85eed7385e01c [none]
+[debug] [2026-12-02T11:22:18.258Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/81a127d563dcc8e8ecc61419ed2aacbc2fd33cf34a48b36f86b85eed7385e01c [stream]
+[debug] [2026-12-02T11:22:18.259Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/9d4f535bac61f134e17f67991a4decb056cfdc8a977426c854d841cab7cb8142 [none]
+[debug] [2026-12-02T11:22:18.259Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/9d4f535bac61f134e17f67991a4decb056cfdc8a977426c854d841cab7cb8142 [stream]
+[debug] [2026-12-02T11:22:18.260Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/2541bcee82a159adcec5c24555e622642e9569fd794313b0740c4fef64d3e311 [none]
+[debug] [2026-12-02T11:22:18.260Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/2541bcee82a159adcec5c24555e622642e9569fd794313b0740c4fef64d3e311 [stream]
+[debug] [2026-12-02T11:22:18.261Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/e10fb9a504463a76e41eb8daebfc5aecb062564a0faa361c8c8cfec2037a7152 [none]
+[debug] [2026-12-02T11:22:18.261Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/e10fb9a504463a76e41eb8daebfc5aecb062564a0faa361c8c8cfec2037a7152 [stream]
+[debug] [2026-12-02T11:22:18.262Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/39f37ea54e3baa572f29bb0e89f29d54e584cd7b58d18871000d890d76f58e9d [none]
+[debug] [2026-12-02T11:22:18.262Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/39f37ea54e3baa572f29bb0e89f29d54e584cd7b58d18871000d890d76f58e9d [stream]
+[debug] [2026-12-02T11:22:18.263Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/26bff8c7f623f4c38aaa396058c83f075cec7575ba93dc16a055909a21c3b981 [none]
+[debug] [2026-12-02T11:22:18.263Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/26bff8c7f623f4c38aaa396058c83f075cec7575ba93dc16a055909a21c3b981 [stream]
+[debug] [2026-12-02T11:22:18.263Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/254817793a89ed0e8fc186bf8fc6df0b95d544fae0f9e6d941f9d8731d2d5cd2 [none]
+[debug] [2026-12-02T11:22:18.264Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/254817793a89ed0e8fc186bf8fc6df0b95d544fae0f9e6d941f9d8731d2d5cd2 [stream]
+[debug] [2026-12-02T11:22:18.264Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/d909c859716eb60ab037226ea1b8241fe872854255c0bc17dc2ff922227e43ce [none]
+[debug] [2026-12-02T11:22:18.264Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/d909c859716eb60ab037226ea1b8241fe872854255c0bc17dc2ff922227e43ce [stream]
+[debug] [2026-12-02T11:22:18.265Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/7bc8e9b22e999626fdf4ff7b099864c7b47b7c14988b71ecc3510efc5ada845b [none]
+[debug] [2026-12-02T11:22:18.265Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/7bc8e9b22e999626fdf4ff7b099864c7b47b7c14988b71ecc3510efc5ada845b [stream]
+[debug] [2026-12-02T11:22:18.266Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/dc35a2bb4cfcf8c12733c30a2ba060259679cfe643615fa14934519e54a0fe6c [none]
+[debug] [2026-12-02T11:22:18.266Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/dc35a2bb4cfcf8c12733c30a2ba060259679cfe643615fa14934519e54a0fe6c [stream]
+[debug] [2026-12-02T11:22:18.266Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/8ebf82ec2681c6fced665fb9e2523042181fb9652306f07b5ec14551f0e6162f [none]
+[debug] [2026-12-02T11:22:18.267Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/8ebf82ec2681c6fced665fb9e2523042181fb9652306f07b5ec14551f0e6162f [stream]
+[debug] [2026-12-02T11:22:18.267Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/a0bbb75644464fe4efa34b8a5bdb06ce357fb48a90c4c2a17e18f311767d925d [none]
+[debug] [2026-12-02T11:22:18.267Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/a0bbb75644464fe4efa34b8a5bdb06ce357fb48a90c4c2a17e18f311767d925d [stream]
+[debug] [2026-12-02T11:22:18.268Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/876faee09c6582782512b90d5e1b3e7675dfa9bf6c9fef1efbfb17de57a02d62 [none]
+[debug] [2026-12-02T11:22:18.268Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/876faee09c6582782512b90d5e1b3e7675dfa9bf6c9fef1efbfb17de57a02d62 [stream]
+[debug] [2026-12-02T11:22:18.269Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/36bc7761245f77a2038218175dd168b1cd05e126c2540aba849775a3797dce61 [none]
+[debug] [2026-12-02T11:22:18.269Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/36bc7761245f77a2038218175dd168b1cd05e126c2540aba849775a3797dce61 [stream]
+[debug] [2026-12-02T11:22:18.287Z] [hosting][populate queue][FINAL] {"max":1015,"min":1015,"avg":1015,"active":0,"complete":1,"success":1,"errored":0,"retried":0,"total":1,"elapsed":1067}
+[debug] [2026-12-02T11:22:18.288Z] [hosting] uploads queued: 32
+[info] i  hosting: uploading new files [0/32] (0%) 
+[debug] [2026-12-02T11:22:19.807Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/adf95a647c4383888ec34164fdf2ade9f2965d323831b88b3d1af2e98104ee07 200
+[debug] [2026-12-02T11:22:19.808Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/adf95a647c4383888ec34164fdf2ade9f2965d323831b88b3d1af2e98104ee07 [stream]
+[debug] [2026-12-02T11:22:19.829Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/64491c40ed6e4bdda177bf304f2d948f5668054313ebb0a921400b2ce79f7be0 200
+[debug] [2026-12-02T11:22:19.829Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/64491c40ed6e4bdda177bf304f2d948f5668054313ebb0a921400b2ce79f7be0 [stream]
+[debug] [2026-12-02T11:22:19.835Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/8ebf82ec2681c6fced665fb9e2523042181fb9652306f07b5ec14551f0e6162f 200
+[debug] [2026-12-02T11:22:19.835Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/8ebf82ec2681c6fced665fb9e2523042181fb9652306f07b5ec14551f0e6162f [stream]
+[debug] [2026-12-02T11:22:19.856Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/1f127b6906b096767259a98471872026b1f5a5a0ba76abc4162a7543b9101e7c 200
+[debug] [2026-12-02T11:22:19.856Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/1f127b6906b096767259a98471872026b1f5a5a0ba76abc4162a7543b9101e7c [stream]
+[debug] [2026-12-02T11:22:19.864Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/c5c9f2ccbc1049fcd8a72962713cafa6409b3be9f21388c25979b02bff85c5eb 200
+[debug] [2026-12-02T11:22:19.865Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/c5c9f2ccbc1049fcd8a72962713cafa6409b3be9f21388c25979b02bff85c5eb [stream]
+[debug] [2026-12-02T11:22:19.866Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/ba0850a2ed581941283f7e0e3b4d597755c5ac059367325905ed7473360f5fc9 200
+[debug] [2026-12-02T11:22:19.867Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/ba0850a2ed581941283f7e0e3b4d597755c5ac059367325905ed7473360f5fc9 [stream]
+[debug] [2026-12-02T11:22:19.870Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/cd8a72e3c378ad836d38be210ed6acb547b660b9e39c654e7abf50e4eb678c13 200
+[debug] [2026-12-02T11:22:19.870Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/cd8a72e3c378ad836d38be210ed6acb547b660b9e39c654e7abf50e4eb678c13 [stream]
+[debug] [2026-12-02T11:22:19.872Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/9d4f535bac61f134e17f67991a4decb056cfdc8a977426c854d841cab7cb8142 200
+[debug] [2026-12-02T11:22:19.872Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/9d4f535bac61f134e17f67991a4decb056cfdc8a977426c854d841cab7cb8142 [stream]
+[debug] [2026-12-02T11:22:19.873Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/3fff9ccfbcb10552008ddfad89c4187e90c1da6c983f8a2850f75c86b0e470d9 200
+[debug] [2026-12-02T11:22:19.873Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/3fff9ccfbcb10552008ddfad89c4187e90c1da6c983f8a2850f75c86b0e470d9 [stream]
+[debug] [2026-12-02T11:22:19.874Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/e10fb9a504463a76e41eb8daebfc5aecb062564a0faa361c8c8cfec2037a7152 200
+[debug] [2026-12-02T11:22:19.874Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/e10fb9a504463a76e41eb8daebfc5aecb062564a0faa361c8c8cfec2037a7152 [stream]
+[debug] [2026-12-02T11:22:19.875Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/664dc02a0b5f8c4f00fec5056a6b1207e25a63b20150286767ff2b2d8f029afc 200
+[debug] [2026-12-02T11:22:19.875Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/664dc02a0b5f8c4f00fec5056a6b1207e25a63b20150286767ff2b2d8f029afc [stream]
+[debug] [2026-12-02T11:22:19.881Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/99bb0c2cbbdb9440f1000d49d667302d8f120979e7952a0441eac516d3caa668 200
+[debug] [2026-12-02T11:22:19.881Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/99bb0c2cbbdb9440f1000d49d667302d8f120979e7952a0441eac516d3caa668 [stream]
+[debug] [2026-12-02T11:22:19.892Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/b2f9497d5432bd0ae65d9050d6d3fd65047b9fff45877267aa96f4e01ebe69bd 200
+[debug] [2026-12-02T11:22:19.892Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/b2f9497d5432bd0ae65d9050d6d3fd65047b9fff45877267aa96f4e01ebe69bd [stream]
+[debug] [2026-12-02T11:22:19.896Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/04c2ccb7983d694b96575f0f3b2519007b9eb66a71834a8a0018ee080762883e 200
+[debug] [2026-12-02T11:22:19.897Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/04c2ccb7983d694b96575f0f3b2519007b9eb66a71834a8a0018ee080762883e [stream]
+[debug] [2026-12-02T11:22:19.900Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/9d0de80dc1b3ff643c06339ca2a9b0ca8c1cf6b81ef336c7241d81e23e55874c 200
+[debug] [2026-12-02T11:22:19.901Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/9d0de80dc1b3ff643c06339ca2a9b0ca8c1cf6b81ef336c7241d81e23e55874c [stream]
+[debug] [2026-12-02T11:22:19.910Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/567a8015429389be5b98419fd577ced11d71551bb3b1187d1ed9fcbd0299fc73 200
+[debug] [2026-12-02T11:22:19.910Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/567a8015429389be5b98419fd577ced11d71551bb3b1187d1ed9fcbd0299fc73 [stream]
+[debug] [2026-12-02T11:22:19.920Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/a8e41fe62537be890da3387b6f3c50ba1ea0d68b362006a1aa7c1d821dc5878d 200
+[debug] [2026-12-02T11:22:19.920Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/a8e41fe62537be890da3387b6f3c50ba1ea0d68b362006a1aa7c1d821dc5878d [stream]
+[debug] [2026-12-02T11:22:19.941Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/39f37ea54e3baa572f29bb0e89f29d54e584cd7b58d18871000d890d76f58e9d 200
+[debug] [2026-12-02T11:22:19.942Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/39f37ea54e3baa572f29bb0e89f29d54e584cd7b58d18871000d890d76f58e9d [stream]
+[debug] [2026-12-02T11:22:19.946Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/1779738defb7a11f02b3de3f4cbcdfab20cbbc6e382e0573331598715ee8f239 200
+[debug] [2026-12-02T11:22:19.946Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/1779738defb7a11f02b3de3f4cbcdfab20cbbc6e382e0573331598715ee8f239 [stream]
+[debug] [2026-12-02T11:22:19.984Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/d909c859716eb60ab037226ea1b8241fe872854255c0bc17dc2ff922227e43ce 200
+[debug] [2026-12-02T11:22:19.984Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/d909c859716eb60ab037226ea1b8241fe872854255c0bc17dc2ff922227e43ce [stream]
+[debug] [2026-12-02T11:22:20.003Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/26bff8c7f623f4c38aaa396058c83f075cec7575ba93dc16a055909a21c3b981 200
+[debug] [2026-12-02T11:22:20.003Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/26bff8c7f623f4c38aaa396058c83f075cec7575ba93dc16a055909a21c3b981 [stream]
+[debug] [2026-12-02T11:22:20.009Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/81a127d563dcc8e8ecc61419ed2aacbc2fd33cf34a48b36f86b85eed7385e01c 200
+[debug] [2026-12-02T11:22:20.009Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/81a127d563dcc8e8ecc61419ed2aacbc2fd33cf34a48b36f86b85eed7385e01c [stream]
+[debug] [2026-12-02T11:22:20.059Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/29a45cba231079f4734f1ef60610fddfbb05b863946416c47d99aa5c2dcb2e22 200
+[debug] [2026-12-02T11:22:20.060Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/29a45cba231079f4734f1ef60610fddfbb05b863946416c47d99aa5c2dcb2e22 [stream]
+[debug] [2026-12-02T11:22:20.078Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/2541bcee82a159adcec5c24555e622642e9569fd794313b0740c4fef64d3e311 200
+[debug] [2026-12-02T11:22:20.078Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/2541bcee82a159adcec5c24555e622642e9569fd794313b0740c4fef64d3e311 [stream]
+[debug] [2026-12-02T11:22:20.139Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/7bc8e9b22e999626fdf4ff7b099864c7b47b7c14988b71ecc3510efc5ada845b 200
+[debug] [2026-12-02T11:22:20.140Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/7bc8e9b22e999626fdf4ff7b099864c7b47b7c14988b71ecc3510efc5ada845b [stream]
+[debug] [2026-12-02T11:22:20.159Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/4d8b7a10d98112fced13e62cd5fa5d1bee48afa209d59521b8eea6aec0d13bbc 200
+[debug] [2026-12-02T11:22:20.159Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/4d8b7a10d98112fced13e62cd5fa5d1bee48afa209d59521b8eea6aec0d13bbc [stream]
+[debug] [2026-12-02T11:22:20.241Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/a0bbb75644464fe4efa34b8a5bdb06ce357fb48a90c4c2a17e18f311767d925d 200
+[debug] [2026-12-02T11:22:20.241Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/a0bbb75644464fe4efa34b8a5bdb06ce357fb48a90c4c2a17e18f311767d925d [stream]
+[debug] [2026-12-02T11:22:20.275Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/de6d428c0acc9f5bcdd47deaea146ba96099785457e022c4344e184711d42a5a 200
+[debug] [2026-12-02T11:22:20.275Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/de6d428c0acc9f5bcdd47deaea146ba96099785457e022c4344e184711d42a5a [stream]
+[debug] [2026-12-02T11:22:20.751Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/dc35a2bb4cfcf8c12733c30a2ba060259679cfe643615fa14934519e54a0fe6c 200
+[debug] [2026-12-02T11:22:20.751Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/dc35a2bb4cfcf8c12733c30a2ba060259679cfe643615fa14934519e54a0fe6c [stream]
+[debug] [2026-12-02T11:22:21.077Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/36bc7761245f77a2038218175dd168b1cd05e126c2540aba849775a3797dce61 200
+[debug] [2026-12-02T11:22:21.077Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/36bc7761245f77a2038218175dd168b1cd05e126c2540aba849775a3797dce61 [stream]
+[debug] [2026-12-02T11:22:21.142Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/254817793a89ed0e8fc186bf8fc6df0b95d544fae0f9e6d941f9d8731d2d5cd2 200
+[debug] [2026-12-02T11:22:21.142Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/254817793a89ed0e8fc186bf8fc6df0b95d544fae0f9e6d941f9d8731d2d5cd2 [stream]
+[debug] [2026-12-02T11:22:21.172Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/876faee09c6582782512b90d5e1b3e7675dfa9bf6c9fef1efbfb17de57a02d62 200
+[debug] [2026-12-02T11:22:21.172Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/condoq18/versions/21e15d47f5fa498e/files/876faee09c6582782512b90d5e1b3e7675dfa9bf6c9fef1efbfb17de57a02d62 [stream]
+[debug] [2026-12-02T11:22:21.173Z] [hosting][upload queue][FINAL] {"max":2939,"min":1590,"avg":1862.28125,"active":0,"complete":32,"success":32,"errored":0,"retried":0,"total":32,"elapsed":2956}
+[info] i  hosting: upload complete 
+[info] +  hosting[condoq18]: file upload complete 
+[debug] [2026-12-02T11:22:21.173Z] [hosting] deploy completed after 4030ms
+[debug] [2026-12-02T11:22:21.174Z] [
+  {
+    "config": {
+      "public": "dist",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "site": "condoq18"
+    },
+    "version": "projects/condoq18/sites/condoq18/versions/21e15d47f5fa498e"
+  }
+]
+[info] i  hosting[condoq18]: finalizing version... 
+[debug] [2026-12-02T11:22:21.176Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:21.176Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:21.176Z] >>> [apiv2][query] PATCH https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/versions/21e15d47f5fa498e updateMask=status%2Cconfig
+[debug] [2026-12-02T11:22:21.177Z] >>> [apiv2][body] PATCH https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/versions/21e15d47f5fa498e {"status":"FINALIZED","config":{}}
+[debug] [2026-12-02T11:22:22.819Z] <<< [apiv2][status] PATCH https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/versions/21e15d47f5fa498e 200
+[debug] [2026-12-02T11:22:22.819Z] <<< [apiv2][body] PATCH https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/versions/21e15d47f5fa498e {"name":"projects/condoq18/sites/condoq18/versions/21e15d47f5fa498e","status":"FINALIZED","config":{},"labels":{"deployment-tool":"cli-firebase"},"createTime":"2026-12-02T11:22:15.917335Z","createUser":{"email":"temjabaao@gmail.com"},"finalizeTime":"2026-12-02T11:22:22.822530Z","finalizeUser":{"email":"temjabaao@gmail.com"}}
+[debug] [2026-12-02T11:22:22.820Z] [hosting] finalized version for condoq18:[object Object]
+[info] +  hosting[condoq18]: version finalized 
+[info] i  hosting[condoq18]: releasing new version... 
+[debug] [2026-12-02T11:22:22.821Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:22.821Z] Checked if tokens are valid: true, expires at: 1796213273384
+[debug] [2026-12-02T11:22:22.821Z] >>> [apiv2][query] POST https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/channels/live/releases versionName=projects%2Fcondoq18%2Fsites%2Fcondoq18%2Fversions%2F21e15d47f5fa498e
+[debug] [2026-12-02T11:22:22.822Z] >>> [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/channels/live/releases {}
+[debug] [2026-12-02T11:22:24.371Z] <<< [apiv2][status] POST https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/channels/live/releases 200
+[debug] [2026-12-02T11:22:24.371Z] <<< [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/condoq18/sites/condoq18/channels/live/releases {"name":"projects/condoq18/sites/condoq18/channels/live/releases/1796210543441000","version":{"name":"projects/condoq18/sites/condoq18/versions/21e15d47f5fa498e","status":"FINALIZED","config":{},"labels":{"deployment-tool":"cli-firebase"},"createTime":"2026-12-02T11:22:15.917335Z","createUser":{"email":"temjabaao@gmail.com","imageUrl":"https://lh3.googleusercontent.com/a/ACg8ocJxgxOESFr-qllMOEciSLr33fR6d954eGcjdETD1QwMxBT4svI"},"finalizeTime":"2026-12-02T11:22:22.822530Z","finalizeUser":{"email":"temjabaao@gmail.com","imageUrl":"https://lh3.googleusercontent.com/a/ACg8ocJxgxOESFr-qllMOEciSLr33fR6d954eGcjdETD1QwMxBT4svI"}},"type":"DEPLOY","releaseTime":"2026-12-02T11:22:23.441Z","releaseUser":{"email":"temjabaao@gmail.com","imageUrl":"https://lh3.googleusercontent.com/a/ACg8ocJxgxOESFr-qllMOEciSLr33fR6d954eGcjdETD1QwMxBT4svI"}}
+[debug] [2026-12-02T11:22:24.371Z] [hosting] release: {"name":"projects/condoq18/sites/condoq18/channels/live/releases/1796210543441000","version":{"name":"projects/condoq18/sites/condoq18/versions/21e15d47f5fa498e","status":"FINALIZED","config":{},"labels":{"deployment-tool":"cli-firebase"},"createTime":"2026-12-02T11:22:15.917335Z","createUser":{"email":"temjabaao@gmail.com","imageUrl":"https://lh3.googleusercontent.com/a/ACg8ocJxgxOESFr-qllMOEciSLr33fR6d954eGcjdETD1QwMxBT4svI"},"finalizeTime":"2026-12-02T11:22:22.822530Z","finalizeUser":{"email":"temjabaao@gmail.com","imageUrl":"https://lh3.googleusercontent.com/a/ACg8ocJxgxOESFr-qllMOEciSLr33fR6d954eGcjdETD1QwMxBT4svI"}},"type":"DEPLOY","releaseTime":"2026-12-02T11:22:23.441Z","releaseUser":{"email":"temjabaao@gmail.com","imageUrl":"https://lh3.googleusercontent.com/a/ACg8ocJxgxOESFr-qllMOEciSLr33fR6d954eGcjdETD1QwMxBT4svI"}}
+[info] +  hosting[condoq18]: release complete 
+[info] 
+[info] +  Deploy complete! 
+[info] 
+[info] Project Console: https://console.firebase.google.com/project/condoq18/overview
+[info] Hosting URL: https://condoq18.web.app

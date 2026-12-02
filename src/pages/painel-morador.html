@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10243A">
+
+    <title>Painel do Morador | Condomínio Q18</title>
+
+    <link rel="stylesheet" href="../css/morador.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            CONDOMÍNIO <span>Q18</span>
+        </div>
+
+        <p class="menu-label">ÁREA DO MORADOR</p>
+
+        <a href="painel-morador.html" class="nav-link active">
+            <i class="fa-solid fa-house"></i>
+            <span>Painel inicial</span>
+        </a>
+
+        <a href="#meu-apartamento" class="nav-link">
+            <i class="fa-solid fa-building"></i>
+            <span>Meu apartamento</span>
+        </a>
+
+<a href="pagamentos.html" class="nav-link">
+    <i class="fa-solid fa-money-bill-transfer"></i>
+    <span>Pagamentos</span>
+</a>
+
+        <a href="#comunicados" class="nav-link">
+            <i class="fa-solid fa-bullhorn"></i>
+            <span>Comunicados</span>
+        </a>
+
+        <a href="#ocorrencias" class="nav-link">
+            <i class="fa-solid fa-clipboard-list"></i>
+            <span>Ocorrências</span>
+        </a>
+
+        <a href="#contactos" class="nav-link">
+            <i class="fa-solid fa-phone"></i>
+            <span>Contactos</span>
+        </a>
+
+        <div class="sidebar-bottom">
+            <a href="alterar-password.html" class="nav-link">
+                <i class="fa-solid fa-lock"></i>
+                <span>Alterar palavra-passe</span>
+            </a>
+
+            <button id="logoutBtn" class="logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Terminar sessão</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle"
+                    aria-label="Abrir menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div>
+                <span class="topbar-caption">CONDOMÍNIO Q18</span>
+                <h1>Área do Morador</h1>
+            </div>
+
+            <div class="user-mini">
+                <div class="user-avatar">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div>
+                    <strong id="nomeTopo">A carregar...</strong>
+                    <small id="apartamentoTopo">---</small>
+                </div>
+            </div>
+        </header>
+
+        <section class="welcome-section">
+            <div>
+                <span class="eyebrow">BEM-VINDO AO TEU ESPAÇO</span>
+                <h2>Olá, <span id="nomeMorador">Morador</span>!</h2>
+                <p>
+                    Aqui podes consultar as informações da tua conta
+                    e acompanhar as novidades do Condomínio Q18.
+                </p>
+            </div>
+
+            <div class="welcome-icon">
+                <i class="fa-solid fa-house-chimney"></i>
+            </div>
+        </section>
+
+        <section class="summary-grid">
+            <article class="summary-card">
+                <div class="summary-icon blue">
+                    <i class="fa-solid fa-building"></i>
+                </div>
+                <div>
+                    <span>O meu apartamento</span>
+                    <strong id="numeroApartamento">---</strong>
+                </div>
+            </article>
+
+            <article class="summary-card">
+                <div class="summary-icon green">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div>
+                    <span>Estado da conta</span>
+                    <strong id="estadoConta">A verificar...</strong>
+                </div>
+            </article>
+
+            <article class="summary-card">
+                <div class="summary-icon gold">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <div>
+                    <span>Tipo de acesso</span>
+                    <strong>Morador</strong>
+                </div>
+            </article>
+        </section>
+
+        <section class="content-grid">
+            <article class="content-card" id="meu-apartamento">
+                <div class="section-heading">
+                    <div>
+                        <span class="section-kicker">INFORMAÇÃO PESSOAL</span>
+                        <h3>Meu apartamento</h3>
+                    </div>
+                    <i class="fa-solid fa-building section-icon"></i>
+                </div>
+
+                <div class="info-row">
+                    <span>Nome do morador</span>
+                    <strong id="dadosNome">A carregar...</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Número do apartamento</span>
+                    <strong id="dadosApartamento">A carregar...</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Estado da conta</span>
+                    <strong id="dadosEstado">A carregar...</strong>
+                </div>
+            </article>
+
+            <article class="content-card" id="comunicados">
+                <div class="section-heading">
+                    <div>
+                        <span class="section-kicker">INFORMAÇÕES</span>
+                        <h3>Comunicados</h3>
+                    </div>
+                    <i class="fa-solid fa-bullhorn section-icon"></i>
+                </div>
+
+                <div class="empty-state">
+                    <i class="fa-regular fa-bell"></i>
+                    <strong>Sem comunicados disponíveis</strong>
+                    <p>
+                        Quando a administração publicar avisos,
+                        eles aparecerão nesta área.
+                    </p>
+                </div>
+            </article>
+
+            <article class="content-card" id="ocorrencias">
+                <div class="section-heading">
+                    <div>
+                        <span class="section-kicker">APOIO AO MORADOR</span>
+                        <h3>Ocorrências</h3>
+                    </div>
+                    <i class="fa-solid fa-clipboard-list section-icon"></i>
+                </div>
+
+                <div class="empty-state">
+                    <i class="fa-solid fa-file-circle-plus"></i>
+                    <strong>Área em preparação</strong>
+                    <p>
+                        Em breve poderás comunicar ocorrências
+                        directamente à administração.
+                    </p>
+                </div>
+            </article>
+
+            <article class="content-card" id="contactos">
+                <div class="section-heading">
+                    <div>
+                        <span class="section-kicker">ADMINISTRAÇÃO</span>
+                        <h3>Contactos</h3>
+                    </div>
+                    <i class="fa-solid fa-headset section-icon"></i>
+                </div>
+
+                <div class="empty-state">
+                    <i class="fa-solid fa-phone-volume"></i>
+                    <strong>Contactos da administração</strong>
+                    <p>
+                        Os contactos oficiais do condomínio serão
+                        disponibilizados aqui.
+                    </p>
+                </div>
+            </article>
+        </section>
+
+        <footer class="footer">
+            © <span id="anoActual"></span> Condomínio Q18.
+            Todos os direitos reservados.
+        </footer>
+    </main>
+
+    <div id="mensagemErro" class="message-error" role="alert"></div>
+
+    <script type="module" src="../js/painel-morador.js"></script>
+</body>
+</html>

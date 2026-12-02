@@ -1,0 +1,325 @@
+
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10243A">
+
+    <title>Administradores | Condomínio Q18</title>
+
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/administradores.css">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+   
+<aside class="sidebar">
+    <div class="brand">CONDOMÍNIO <span>Q18</span></div>
+
+    <p>MENU PRINCIPAL</p>
+
+    <a href="/src/pages/admin.html">
+        <i class="fas fa-chart-line"></i>
+        Painel inicial
+    </a>
+
+    <a href="/src/pages/apartamentos.html">
+        <i class="fas fa-building"></i>
+        Apartamentos
+    </a>
+
+    <a href="/src/pages/moradores.html" >
+        <i class="fas fa-users"></i>
+        Moradores
+    </a>
+
+    <!-- ADMINISTRADORES E SUBMENU -->
+    <details class="sidebar-group">
+        <summary>
+            <i class="fa-solid fa-user-shield"></i>
+            <span>Administradores</span>
+            <i class="fas fa-chevron-down submenu-arrow"></i>
+        </summary>
+
+        <div class="submenu">
+            <a href="/src/pages/administradores.html"  class="active">
+                <i class="fas fa-user-cog"></i>
+                Gestão de administradores
+            </a>
+
+            <a href="/src/pages/pagamentos.html">
+                <i class="fas fa-money-bill-wave"></i>
+                Pagamentos
+            </a>
+
+            <a href="/src/pages/validar-pagamentos.html">
+                <i class="fas fa-check-circle"></i>
+                Validar pagamentos
+            </a>
+  
+<a href="/src/pages/quotas.html">
+        <i class="fa-solid fa-file-invoice-dollar"></i>
+        Quotas e cobranças
+    </a>
+    <a href="/src/pages/despesas.html">
+        <i class="fas fa-wallet"></i>
+        Despesas
+    </a>
+
+ <a href="./actividades.html"><i class="fa-solid fa-clock-rotate-left"></i> Actividades</a>
+        </div>
+    </details>
+
+    <a href="/src/pages/comunicados.html">
+        <i class="fas fa-bullhorn"></i>
+        Comunicados
+    </a>
+
+    <a href="/src/pages/ocorrencias.html">
+        <i class="fas fa-clipboard-list"></i>
+        Ocorrências
+    </a>
+
+    <p style="margin-top:35px;">SISTEMA</p>
+
+    <button id="logoutBtn" type="button">
+        <i class="fas fa-sign-out-alt"></i>
+        Terminar sessão
+    </button>
+</aside>
+
+
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <button class="menu-toggle" id="menuToggle"
+                    aria-label="Abrir menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <div>
+                    <h1>Gestão de Administradores</h1>
+                    <p>Controla os acessos administrativos do condomínio.</p>
+                </div>
+            </div>
+
+            <div class="topbar-user">
+                <span class="admin-avatar">
+                    <i class="fa-solid fa-user-shield"></i>
+                </span>
+                <div>
+                    <strong id="nomeAdministrador">Super Administrador</strong>
+                    <small>Super Administrador</small>
+                </div>
+            </div>
+        </header>
+
+        <section class="admin-page-content">
+
+            <div class="page-heading">
+                <div>
+                    <span class="section-label">CONTROLO DE ACESSOS</span>
+                    <h2>Administradores</h2>
+                    <p>Cria e gere as contas dos responsáveis pela administração.</p>
+                </div>
+            </div>
+
+            <div id="mensagemGeral" class="admin-message"
+                role="status" aria-live="polite"></div>
+
+            <!-- INDICADORES -->
+            <div class="admin-stats">
+
+                <article class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fa-solid fa-users-gear"></i>
+                    </div>
+                    <div>
+                        <span>Total de administradores</span>
+                        <strong id="totalAdministradores">0</strong>
+                    </div>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon active-icon">
+                        <i class="fa-solid fa-user-check"></i>
+                    </div>
+                    <div>
+                        <span>Contas activas</span>
+                        <strong id="administradoresActivos">0</strong>
+                    </div>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon pending-icon">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <div>
+                        <span>Alteração pendente</span>
+                        <strong id="alteracaoPendente">0</strong>
+                    </div>
+                </article>
+
+            </div>
+
+            <!-- CRIAR ADMINISTRADOR -->
+            <section class="admin-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>
+                            <i class="fa-solid fa-user-plus"></i>
+                            Criar administrador
+                        </h3>
+                        <p>Preenche os dados para criar uma nova conta.</p>
+                    </div>
+                </div>
+
+                <form id="formNovoAdministrador">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="nomeNovoAdministrador">
+                                Nome completo
+                            </label>
+
+                            <input
+                                type="text"
+                                id="nomeNovoAdministrador"
+                                placeholder="Ex.: João Manuel"
+                                minlength="3"
+                                maxlength="100"
+                                required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="emailNovoAdministrador">
+                                Endereço de e-mail
+                            </label>
+
+                            <input
+                                type="email"
+                                id="emailNovoAdministrador"
+                                placeholder="exemplo@email.com"
+                                maxlength="254"
+                                required>
+                        </div>
+
+                    </div>
+
+                    <div class="form-note">
+                        <i class="fa-solid fa-circle-info"></i>
+                        A palavra-passe temporária será gerada automaticamente.
+                        O administrador deverá alterá-la no primeiro acesso.
+                    </div>
+
+                    <button type="submit" id="criarAdministradorBtn"
+                        class="primary-btn">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span id="textoCriar">Criar administrador</span>
+                    </button>
+
+                </form>
+
+                <!-- CREDENCIAIS GERADAS -->
+                <div id="credenciaisGeradas" class="credentials-box"
+                    hidden>
+
+                    <div class="credentials-heading">
+                        <i class="fa-solid fa-circle-check"></i>
+                        Administrador criado com sucesso
+                    </div>
+
+                    <p>Guarda estas credenciais e entrega-as ao administrador.</p>
+
+                    <div class="credential-item">
+                        <span>E-mail de acesso</span>
+                        <strong id="credencialEmail"></strong>
+                    </div>
+
+                    <div class="credential-item">
+                        <span>Palavra-passe temporária</span>
+                        <strong id="credencialPassword"></strong>
+                    </div>
+
+                    <button type="button" id="copiarCredenciaisBtn"
+                        class="secondary-btn">
+                        <i class="fa-regular fa-copy"></i>
+                        Copiar credenciais
+                    </button>
+
+                </div>
+
+            </section>
+
+            <!-- LISTA DE ADMINISTRADORES -->
+            <section class="admin-panel">
+
+                <div class="panel-heading list-heading">
+                    <div>
+                        <h3>
+                            <i class="fa-solid fa-list"></i>
+                            Administradores registados
+                        </h3>
+                        <p>Consulta e gere as contas existentes.</p>
+                    </div>
+
+                    <button type="button" id="actualizarListaBtn"
+                        class="secondary-btn">
+                        <i class="fa-solid fa-rotate"></i>
+                        Actualizar
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="administrators-table">
+
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>E-mail</th>
+                                <th>Estado</th>
+                                <th>Palavra-passe</th>
+                                <th>Acções</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="listaAdministradores">
+                            <tr>
+                                <td colspan="5" class="table-empty">
+                                    A carregar administradores...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </section>
+
+        <footer class="admin-footer">
+            Condomínio Q18 © <span id="anoActual"></span>
+        </footer>
+
+    </main>
+
+</div>
+
+<script type="module" src="../js/administradores.js"></script>
+
+</body>
+</html>

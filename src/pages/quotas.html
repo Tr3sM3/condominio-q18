@@ -1,0 +1,262 @@
+
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quotas | Condomínio Q18</title>
+
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/quotas.css">
+<link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+>
+</head>
+<body>
+    <div class="admin-container">
+
+   
+<aside class="sidebar">
+    <div class="brand">CONDOMÍNIO <span>Q18</span></div>
+
+    <p>MENU PRINCIPAL</p>
+
+    <a href="/src/pages/admin.html">
+        <i class="fas fa-chart-line"></i>
+        Painel inicial
+    </a>
+
+    <a href="/src/pages/apartamentos.html">
+        <i class="fas fa-building"></i>
+        Apartamentos
+    </a>
+
+    <a href="/src/pages/moradores.html">
+        <i class="fas fa-users"></i>
+        Moradores
+    </a>
+
+    <details class="sidebar-group" open>
+        <summary>
+            <i class="fa-solid fa-user-shield"></i>
+            <span>Administradores</span>
+            <i class="fas fa-chevron-down submenu-arrow"></i>
+        </summary>
+
+        <div class="submenu">
+            <a href="/src/pages/administradores.html">
+                <i class="fas fa-user-cog"></i>
+                Gestão de administradores
+            </a>
+
+            <a href="/src/pages/pagamentos.html">
+                <i class="fas fa-money-bill-wave"></i>
+                Pagamentos
+            </a>
+
+            <a href="/src/pages/validar-pagamentos.html">
+                <i class="fas fa-check-circle"></i>
+                Validar pagamentos
+            </a>
+
+            <a href="/src/pages/quotas.html" class="active">
+                <i class="fa-solid fa-file-invoice-dollar"></i>
+                Quotas e cobranças
+            </a>
+
+            <a href="/src/pages/despesas.html">
+                <i class="fas fa-wallet"></i>
+                Despesas
+            </a>
+
+            <a href="/src/pages/actividades.html">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                Actividades
+            </a>
+        </div>
+    </details>
+
+    <a href="/src/pages/comunicados.html">
+        <i class="fas fa-bullhorn"></i>
+        Comunicados
+    </a>
+
+    <a href="/src/pages/ocorrencias.html">
+        <i class="fas fa-clipboard-list"></i>
+        Ocorrências
+    </a>
+
+    <p style="margin-top:35px;">SISTEMA</p>
+
+    <button id="logoutBtn" type="button">
+        <i class="fas fa-sign-out-alt"></i>
+        Terminar sessão
+    </button>
+</aside>
+
+
+
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <h1>Quotas e cobranças</h1>
+                    <p>Gestão das quotas mensais dos apartamentos.</p>
+                </div>
+
+                <div class="admin-info">
+                    <span id="nomeAdministrador">Administrador</span>
+                </div>
+            </header>
+
+            <section class="quotas-page">
+
+                <div class="page-heading">
+                    <div>
+                        <h2>Controlo de quotas</h2>
+                        <p id="periodoResumo">A carregar informação...</p>
+                    </div>
+
+                    <div class="page-actions">
+                        <button type="button" id="actualizarBtn" class="btn-secondary">
+                            Actualizar
+                        </button>
+                        <button type="button" id="exportarBtn" class="btn-secondary">
+                            Exportar CSV
+                        </button>
+                        <button type="button" id="gerarQuotasBtn" class="btn-primary">
+                            Gerar quotas
+                        </button>
+                    </div>
+                </div>
+
+                <div id="avisoEstado" class="notice" hidden></div>
+
+                <section class="summary-grid">
+                    <article class="summary-card">
+                        <span>Total de quotas</span>
+                        <strong id="totalQuotas">0</strong>
+                        <small>Registos do período seleccionado</small>
+                    </article>
+
+                    <article class="summary-card">
+                        <span>Valor total</span>
+                        <strong id="valorTotal">0 Kz</strong>
+                        <small>Valor emitido em quotas</small>
+                    </article>
+
+                    <article class="summary-card">
+                        <span>Valor recebido</span>
+                        <strong id="valorPago">0 Kz</strong>
+                        <small>Pagamentos aprovados</small>
+                    </article>
+
+                    <article class="summary-card">
+                        <span>Valor por receber</span>
+                        <strong id="valorPendente">0 Kz</strong>
+                        <small>Saldo ainda em aberto</small>
+                    </article>
+                </section>
+
+                <section class="quotas-panel">
+                    <div class="filters-header">
+                        <div>
+                            <h3>Lista de quotas</h3>
+                            <p id="contadorResultados">0 registos encontrados</p>
+                        </div>
+                    </div>
+
+                    <div class="filters">
+                        <div class="filter-group">
+                            <label for="filtroPeriodo">Período</label>
+                            <input type="month" id="filtroPeriodo" value="2027-01">
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="pesquisaApartamento">Pesquisar apartamento</label>
+                            <input
+                                type="search"
+                                id="pesquisaApartamento"
+                                placeholder="Ex.: Q18A52"
+                                autocomplete="off"
+                            >
+                        </div>
+
+                        <div class="filter-group">
+                            <label for="filtroEstado">Estado</label>
+                            <select id="filtroEstado">
+                                <option value="">Todos os estados</option>
+                                <option value="paga">Paga</option>
+                                <option value="parcialmente_paga">Parcialmente paga</option>
+                                <option value="pendente">Pendente</option>
+                                <option value="em_atraso">Em atraso</option>
+                                <option value="em_validacao">Em validação</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="quotas-table">
+                            <thead>
+                                <tr>
+                                    <th>Apartamento</th>
+                                    <th>Período</th>
+                                    <th>Valor</th>
+                                    <th>Vencimento</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="listaQuotas">
+                                <tr>
+                                    <td colspan="5" class="table-message">
+                                        A carregar quotas...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal para gerar quotas -->
+    <div class="modal-overlay" id="modalGerar" hidden>
+        <div class="modal">
+            <div class="modal-header">
+                <div>
+                    <h2>Gerar quotas</h2>
+                    <p>Selecciona o período para criar as quotas dos apartamentos.</p>
+                </div>
+
+                <button type="button" id="fecharModal" class="modal-close"
+                    aria-label="Fechar">×</button>
+            </div>
+
+            <div class="modal-body">
+                <label for="periodoGeracao">Período das quotas</label>
+                <input type="month" id="periodoGeracao" value="2027-01">
+
+                <p class="modal-help">
+                    Os registos já existentes não serão duplicados nem substituídos.
+                </p>
+
+                <div id="mensagemGeracao" class="notice" hidden></div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" id="cancelarGeracao" class="btn-secondary">
+                    Cancelar
+                </button>
+                <button type="button" id="confirmarGeracao" class="btn-primary">
+                    Confirmar geração
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="../js/quotas.js"></script>
+</body>
+</html>
