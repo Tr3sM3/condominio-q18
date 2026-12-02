@@ -7,7 +7,31 @@ const { initializeApp, cert, getApps } = require("firebase-admin/app");
 const { getAuth } = require("firebase-admin/auth");
 const { getFirestore, FieldValue, Timestamp } = require("firebase-admin/firestore");
 
-const serviceAccount = require(path.join(__dirname, "serviceAccountKey.json"));
+// Em produção (Render), guardar o JSON da conta de serviço em
+// Environment > FIREBASE_SERVICE_ACCOUNT. Nunca publicar a chave no GitHub.
+function obterCredenciaisFirebase() {
+    const credenciaisEnv = process.env.FIREBASE_SERVICE_ACCOUNT;
+
+    if (credenciaisEnv) {
+        try {
+            return JSON.parse(credenciaisEnv);
+        } catch (erro) {
+            console.error("FIREBASE_SERVICE_ACCOUNT não contém JSON válido.");
+            throw new Error("Configuração das credenciais Firebase inválida.");
+        }
+    }
+
+    // Fallback apenas para desenvolvimento local.
+    const ficheiroLocal = path.join(__dirname, "serviceAccountKey.json");
+    try {
+        return require(ficheiroLocal);
+    } catch (erro) {
+        console.error("Credenciais Firebase não encontradas.");
+        throw new Error("Define FIREBASE_SERVICE_ACCOUNT no Render ou disponibiliza serviceAccountKey.json localmente.");
+    }
+}
+
+const serviceAccount = obterCredenciaisFirebase();
 const firebaseApp = getApps().length
     ? getApps()[0]
     : initializeApp({ credential: cert(serviceAccount) });
@@ -16,11 +40,27 @@ const auth = getAuth(firebaseApp);
 const db = getFirestore(firebaseApp);
 
 const app = express();
-app.use(cors());
+
+const origensPermitidas = new Set([
+    "https://condoq18.web.app",
+    "https://condoq18.firebaseapp.com",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173"
+]);
+
+app.use(cors({
+    origin(origem, callback) {
+        // Permite chamadas sem Origin (ex.: health checks e ferramentas locais).
+        if (!origem || origensPermitidas.has(origem)) return callback(null, true);
+        return callback(new Error("Origem não autorizada pelo CORS."));
+    },
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+}));
 app.use(express.json({ limit: "1mb" }));
 
 const PORT = process.env.PORT || 3000;
-const HOST = "127.0.0.1";
+const HOST = "0.0.0.0";
 
 const TOTAL_APARTAMENTOS = 104;
 const QUOTA_MENSAL = 12000;
@@ -489,179 +529,44 @@ app.patch("/api/administradores/:uid/estado", verificarConta, verificarSuperAdmi
     }
 });
 
-
 // ======================================================
 // ALTERAR PALAVRA-PASSE
 // ======================================================
 
-app.post(
-    "/api/contas/alterar-password",
-    verificarConta,
-    async (req, res) => {
-        const uid = req.uid;
-        let passwordActualizada = false;
-        let claimsActualizados = false;
-        let firestoreActualizado = false;
-
-        try {
-            const novaPassword = req.body?.novaPassword;
-
-            if (!validarPassword(novaPassword)) {
-                return respostaErro(
-                    res,
-                    400,
-                    "A palavra-passe deve ter pelo menos 10 caracteres, uma maiúscula, uma minúscula e um número."
-                );
-            }
-
-            const utilizador = await auth.getUser(uid);
-            const role = utilizador.customClaims?.role;
-
-            if (!ROLES.includes(role)) {
-                return respostaErro(
-                    res,
-                    403,
-                    "Perfil não autorizado."
-                );
-            }
-
-            if (utilizador.disabled) {
-                return respostaErro(
-                    res,
-                    403,
-                    "Esta conta encontra-se desactivada."
-                );
-            }
-
-            const perfilRef = db
-                .collection("utilizadores")
-                .doc(uid);
-
-            const perfilSnapshot = await perfilRef.get();
-
-            if (!perfilSnapshot.exists) {
-                return respostaErro(
-                    res,
-                    404,
-                    "Perfil de utilizador não encontrado."
-                );
-            }
-
-            // 1. Actualizar a palavra-passe no Firebase Authentication.
-            await auth.updateUser(uid, {
-                password: novaPassword
-            });
-
-            passwordActualizada = true;
-
-            // 2. Actualizar os indicadores nos Custom Claims.
-            const claimsActuais = utilizador.customClaims || {};
-
-            await auth.setCustomUserClaims(uid, {
-                ...claimsActuais,
-                role,
-                mustChangePassword: false
-            });
-
-            claimsActualizados = true;
-
-            // 3. Actualizar o indicador no Firestore.
-            await perfilRef.set({
-                uid,
-                role,
-                deveAlterarPassword: false,
-                actualizadoEm: FieldValue.serverTimestamp()
-            }, {
-                merge: true
-            });
-
-            firestoreActualizado = true;
-
-            // 4. Confirmar os dados directamente no Firebase Admin.
-            const [utilizadorConfirmado, perfilConfirmado] =
-                await Promise.all([
-                    auth.getUser(uid),
-                    perfilRef.get()
-                ]);
-
-            const claimsConfirmadas =
-                utilizadorConfirmado.customClaims
-                    ?.mustChangePassword === false;
-
-            const firestoreConfirmado =
-                perfilConfirmado.exists &&
-                perfilConfirmado.data()
-                    ?.deveAlterarPassword === false;
-
-            if (!claimsConfirmadas || !firestoreConfirmado) {
-                console.error(
-                    "Falha na confirmação da alteração:",
-                    {
-                        uid,
-                        claimsConfirmadas,
-                        firestoreConfirmado
-                    }
-                );
-
-                return res.status(500).json({
-                    sucesso: false,
-                    passwordActualizada,
-                    claimsActualizados,
-                    firestoreActualizado,
-                    erro: "A palavra-passe foi actualizada, mas não foi possível confirmar todos os indicadores. Tenta novamente ou contacta a administração."
-                });
-            }
-
-            // 5. Registar a actividade.
-            await registarAtividade({
-                uid,
-                nome: utilizador.displayName,
-                role,
-                acao: "ALTERAR_PASSWORD",
-                descricao: "Palavra-passe alterada com sucesso."
-            });
-
-            console.log(
-                `Palavra-passe alterada e confirmada para UID: ${uid}`
-            );
-
-            return res.status(200).json({
-                sucesso: true,
-                mensagem: "Palavra-passe alterada com sucesso.",
-                uid,
-                role,
-                estado: {
-                    mustChangePassword: false,
-                    deveAlterarPassword: false
-                }
-            });
-
-        } catch (erro) {
-            console.error(
-                "Erro ao alterar palavra-passe:",
-                {
-                    uid,
-                    mensagem: erro.message,
-                    codigo: erro.code,
-                    passwordActualizada,
-                    claimsActualizados,
-                    firestoreActualizado,
-                    stack: erro.stack
-                }
-            );
-
-            return res.status(500).json({
-                sucesso: false,
-                passwordActualizada,
-                claimsActualizados,
-                firestoreActualizado,
-                erro: passwordActualizada
-                    ? "A palavra-passe foi alterada, mas ocorreu um erro na actualização dos indicadores. Contacta a administração."
-                    : "Não foi possível alterar a palavra-passe."
-            });
+app.post("/api/contas/alterar-password", verificarConta, async (req, res) => {
+    try {
+        const novaPassword = String(req.body.novaPassword || "");
+        if (!validarPassword(novaPassword)) {
+            return respostaErro(res, 400, "A palavra-passe deve ter pelo menos 10 caracteres, uma maiúscula, uma minúscula e um número.");
         }
+
+        const uid = req.uid;
+        const utilizador = await auth.getUser(uid);
+        const role = utilizador.customClaims?.role;
+        if (!ROLES.includes(role)) return respostaErro(res, 403, "Perfil não autorizado.");
+
+        const perfilRef = db.collection("utilizadores").doc(uid);
+        const perfilSnapshot = await perfilRef.get();
+        if (!perfilSnapshot.exists) return respostaErro(res, 404, "Perfil de utilizador não encontrado.");
+
+        await auth.updateUser(uid, { password: novaPassword });
+        await auth.setCustomUserClaims(uid, {
+            ...(utilizador.customClaims || {}), role, mustChangePassword: false
+        });
+        await perfilRef.update({
+            deveAlterarPassword: false, actualizadoEm: FieldValue.serverTimestamp()
+        });
+
+        await registarAtividade({
+            uid, nome: utilizador.displayName, role,
+            acao: "ALTERAR_PASSWORD", descricao: "Palavra-passe alterada com sucesso."
+        });
+        return res.json({ sucesso: true, mensagem: "Palavra-passe alterada com sucesso." });
+    } catch (erro) {
+        console.error("Erro ao alterar password:", erro);
+        return respostaErro(res, 500, "Não foi possível concluir a alteração da palavra-passe.");
     }
-);
+});
 
 // ======================================================
 // ACTIVIDADES
