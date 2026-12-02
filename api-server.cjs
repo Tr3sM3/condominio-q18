@@ -66,7 +66,7 @@ const TOTAL_APARTAMENTOS = 104;
 const QUOTA_MENSAL = 12000;
 const DIA_VENCIMENTO_QUOTA = 15;
 const PRIMEIRO_PERIODO = "2027-01";
-const SUPER_ADMIN_UID = "wVzVLF9wwnWxVVAyW3NO1xDXoCd2";
+const SUPER_ADMIN_UID = "hPgmdVDXJubddcRba5TriDhTfd22";
 const ROLES = ["super_admin", "admin", "resident"];
 
 // ======================================================
