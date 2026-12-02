@@ -1,16 +1,20 @@
+
 {
   "name": "condominio-q18",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "API de gestão do Condomínio Q18",
+  "main": "api-server.cjs",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "start": "node api-server.cjs"
+  },
+  "engines": {
+    "node": ">=20"
   },
   "keywords": [],
-  "author": "",
+  "author": "Edson Mateus",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {

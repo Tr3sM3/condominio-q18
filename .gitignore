@@ -1,12 +1,18 @@
-﻿# Dependências e builds
+﻿
 node_modules/
 dist/
 
-# Credenciais e variáveis de ambiente
+# Credenciais e configurações privadas
+serviceAccountKey.json
 .env
 .env.*
-serviceAccountKey.json
 
-# Logs e ficheiros temporários
-*.log
+# Firebase temporários
 .firebase/
+
+# Logs
+*.log
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

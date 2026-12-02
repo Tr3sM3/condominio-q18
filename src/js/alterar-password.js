@@ -10,20 +10,35 @@ import {
 
 import {
     doc,
-    getDoc
+    getDocFromServer
 } from "firebase/firestore";
+
+// ======================================================
+// CONFIGURAÇÕES
+// ======================================================
 
 const API_URL = "/api/contas/alterar-password";
 
 const form = document.getElementById("formAlterarPassword");
 const passwordInput = document.getElementById("novaPassword");
 const confirmarInput = document.getElementById("confirmarPassword");
+
 const mensagem = document.getElementById("mensagem");
-const botao = document.getElementById("alterarPasswordBtn");
+const botao = document.getElementById("btnAlterar");
+const textoBotao = document.getElementById("textoBotao");
+
+const regraTamanho = document.getElementById("regraTamanho");
+const regraMaiuscula = document.getElementById("regraMaiuscula");
+const regraMinuscula = document.getElementById("regraMinuscula");
+const regraNumero = document.getElementById("regraNumero");
 
 let utilizadorActual = null;
 let envioEmCurso = false;
 let sessaoVerificada = false;
+
+// ======================================================
+// DESTINOS PERMITIDOS
+// ======================================================
 
 const destinosPermitidos = {
     quotas: "./quotas.html",
@@ -36,7 +51,11 @@ const destinosPermitidos = {
 };
 
 function obterDestino(role) {
-    const parametros = new URLSearchParams(window.location.search);
+
+    const parametros = new URLSearchParams(
+        window.location.search
+    );
+
     const destino = parametros.get("returnTo");
 
     if (destino && destinosPermitidos[destino]) {
@@ -50,18 +69,122 @@ function obterDestino(role) {
     return "./admin.html";
 }
 
+function redireccionar(role) {
+    window.location.replace(obterDestino(role));
+}
+
+// ======================================================
+// MENSAGENS
+// ======================================================
+
 function mostrarMensagem(texto, tipo = "erro") {
+
     if (!mensagem) {
         alert(texto);
         return;
     }
 
     mensagem.textContent = texto;
-    mensagem.className = `mensagem ${tipo}`;
+    mensagem.className = `message ${tipo}`;
     mensagem.style.display = "block";
 }
 
+function limparMensagem() {
+
+    if (!mensagem) return;
+
+    mensagem.textContent = "";
+    mensagem.style.display = "none";
+}
+
+// ======================================================
+// MOSTRAR / OCULTAR PALAVRA-PASSE
+// ======================================================
+
+document.querySelectorAll(".toggle-password").forEach((botaoToggle) => {
+
+    botaoToggle.addEventListener("click", () => {
+
+        const target = document.getElementById(
+            botaoToggle.dataset.target
+        );
+
+        if (!target) return;
+
+        const mostrar = target.type === "password";
+
+        target.type = mostrar ? "text" : "password";
+
+        botaoToggle.innerHTML = mostrar
+            ? '<i class="fa-solid fa-eye-slash"></i>'
+            : '<i class="fa-solid fa-eye"></i>';
+
+        botaoToggle.setAttribute(
+            "aria-label",
+            mostrar
+                ? "Ocultar palavra-passe"
+                : "Mostrar palavra-passe"
+        );
+    });
+});
+
+// ======================================================
+// ACTUALIZAR INDICADORES VISUAIS
+// ======================================================
+
+function actualizarRegra(elemento, cumprida) {
+
+    if (!elemento) return;
+
+    const icone = elemento.querySelector("i");
+
+    elemento.classList.toggle("valid", cumprida);
+    elemento.classList.toggle("invalid", !cumprida);
+
+    if (icone) {
+
+        icone.className = cumprida
+            ? "fa-solid fa-circle-check"
+            : "fa-regular fa-circle";
+    }
+}
+
+function actualizarIndicadores() {
+
+    const password = passwordInput?.value || "";
+
+    actualizarRegra(
+        regraTamanho,
+        password.length >= 10 && password.length <= 128
+    );
+
+    actualizarRegra(
+        regraMaiuscula,
+        /[A-Z]/.test(password)
+    );
+
+    actualizarRegra(
+        regraMinuscula,
+        /[a-z]/.test(password)
+    );
+
+    actualizarRegra(
+        regraNumero,
+        /[0-9]/.test(password)
+    );
+}
+
+passwordInput?.addEventListener(
+    "input",
+    actualizarIndicadores
+);
+
+// ======================================================
+// VALIDAR PALAVRA-PASSE
+// ======================================================
+
 function validarPassword(password) {
+
     if (password.length < 10) {
         return "A palavra-passe deve ter pelo menos 10 caracteres.";
     }
@@ -85,23 +208,47 @@ function validarPassword(password) {
     return null;
 }
 
-// Verificar os dois indicadores de alteração obrigatória.
-async function verificarEstadoConta(utilizador, forcarToken = false) {
-    const tokenResult = await getIdTokenResult(utilizador, forcarToken);
+// ======================================================
+// VERIFICAR ESTADO DA CONTA
+// ======================================================
 
-    const perfilRef = doc(db, "utilizadores", utilizador.uid);
-    const perfilSnapshot = await getDoc(perfilRef);
+async function verificarEstadoConta(
+    utilizador,
+    forcarToken = false
+) {
+
+    if (!utilizador) {
+        throw new Error("Utilizador não autenticado.");
+    }
+
+    const tokenResult = await getIdTokenResult(
+        utilizador,
+        forcarToken
+    );
+
+    const perfilRef = doc(
+        db,
+        "utilizadores",
+        utilizador.uid
+    );
+
+    const perfilSnapshot = await getDocFromServer(
+        perfilRef
+    );
 
     if (!perfilSnapshot.exists()) {
-        throw new Error("O perfil desta conta não foi encontrado.");
+        throw new Error(
+            "O perfil desta conta não foi encontrado."
+        );
     }
 
     const perfil = perfilSnapshot.data();
+    const claims = tokenResult.claims || {};
 
-    const role = tokenResult.claims.role || perfil.role;
+    const role = claims.role || perfil.role;
 
     const firebasePendente =
-        tokenResult.claims.mustChangePassword === true;
+        claims.mustChangePassword === true;
 
     const firestorePendente =
         perfil.deveAlterarPassword === true;
@@ -110,17 +257,19 @@ async function verificarEstadoConta(utilizador, forcarToken = false) {
         role,
         firebasePendente,
         firestorePendente,
-        pendente: firebasePendente || firestorePendente
+        pendente:
+            firebasePendente || firestorePendente
     };
 }
 
-function redireccionar(role) {
-    window.location.replace(obterDestino(role));
-}
+// ======================================================
+// VERIFICAR SESSÃO
+// ======================================================
 
-// Verificar a sessão.
 onAuthStateChanged(auth, async (utilizador) => {
+
     if (!utilizador) {
+
         window.location.replace("../../index.html");
         return;
     }
@@ -130,52 +279,90 @@ onAuthStateChanged(auth, async (utilizador) => {
     utilizadorActual = utilizador;
 
     try {
-        const estado = await verificarEstadoConta(utilizador, true);
 
-        if (!["super_admin", "admin", "resident"].includes(estado.role)) {
-            throw new Error("Esta conta não tem autorização para continuar.");
+        const estado = await verificarEstadoConta(
+            utilizador,
+            true
+        );
+
+        const rolesPermitidas = [
+            "super_admin",
+            "admin",
+            "resident"
+        ];
+
+        if (!rolesPermitidas.includes(estado.role)) {
+
+            throw new Error(
+                "Esta conta não tem autorização para continuar."
+            );
         }
 
         sessaoVerificada = true;
 
-        // Só sair desta página quando os dois indicadores estiverem resolvidos.
         if (!estado.pendente) {
             redireccionar(estado.role);
             return;
         }
 
     } catch (erro) {
-        console.error("Erro ao verificar conta:", erro);
+
+        console.error(
+            "Erro ao verificar conta:",
+            erro
+        );
+
         mostrarMensagem(
-            erro.message || "Não foi possível validar a tua conta."
+            erro.message ||
+            "Não foi possível validar a tua conta."
         );
     }
 });
 
-// Submeter alteração.
+// ======================================================
+// SUBMETER ALTERAÇÃO
+// ======================================================
+
 if (form) {
+
     form.addEventListener("submit", async (evento) => {
+
         evento.preventDefault();
 
         if (envioEmCurso) return;
 
+        limparMensagem();
+
         if (!utilizadorActual || !sessaoVerificada) {
-            mostrarMensagem("Aguarda pela validação da tua sessão.");
+
+            mostrarMensagem(
+                "Aguarda pela validação da tua sessão."
+            );
+
             return;
         }
 
-        const novaPassword = passwordInput?.value || "";
-        const confirmarPassword = confirmarInput?.value || "";
+        const novaPassword =
+            passwordInput?.value || "";
 
-        const erroValidacao = validarPassword(novaPassword);
+        const confirmarPassword =
+            confirmarInput?.value || "";
+
+        const erroValidacao =
+            validarPassword(novaPassword);
 
         if (erroValidacao) {
+
             mostrarMensagem(erroValidacao);
             return;
         }
 
         if (novaPassword !== confirmarPassword) {
-            mostrarMensagem("As palavras-passe não coincidem.");
+
+            mostrarMensagem(
+                "As palavras-passe não coincidem."
+            );
+
             return;
         }
 
@@ -183,24 +370,46 @@ if (form) {
 
         if (botao) {
             botao.disabled = true;
-            botao.textContent = "A actualizar...";
+        }
+
+        if (textoBotao) {
+            textoBotao.textContent = "A actualizar...";
         }
 
         try {
-            const token = await getIdToken(utilizadorActual, true);
 
+            // 1. Obter token actualizado.
+            const token = await getIdToken(
+                utilizadorActual,
+                true
+            );
+
+            // 2. Enviar pedido para a API.
             const resposta = await fetch(API_URL, {
+
                 method: "POST",
+
                 headers: {
                     "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`
+                    "Authorization": `Bearer ${token}`
                 },
-                body: JSON.stringify({ novaPassword })
+
+                body: JSON.stringify({
+                    novaPassword
+                })
             });
 
-            const dados = await resposta.json().catch(() => ({}));
+            // 3. Interpretar resposta.
+            const dados = await resposta.json().catch(
+                () => ({})
+            );
 
-            if (!resposta.ok) {
+            // 4. Confirmar sucesso da API.
+            if (
+                !resposta.ok ||
+                dados.sucesso !== true
+            ) {
+
                 throw new Error(
                     dados.erro ||
                     dados.mensagem ||
@@ -208,46 +417,91 @@ if (form) {
                 );
             }
 
-            // Renovar token e confirmar o estado real das duas fontes.
-            const estadoActualizado = await verificarEstadoConta(
-                utilizadorActual,
-                true
-            );
+            // 5. Renovar token e confirmar os indicadores.
+            const estadoActualizado =
+                await verificarEstadoConta(
+                    utilizadorActual,
+                    true
+                );
 
-            if (estadoActualizado.pendente) {
+            // 6. Confirmar os dois indicadores.
+            if (
+                estadoActualizado.firebasePendente ||
+                estadoActualizado.firestorePendente
+            ) {
+
                 throw new Error(
                     "A palavra-passe foi processada, mas os indicadores de alteração obrigatória ainda não foram actualizados. Contacta a administração."
                 );
             }
 
-            if (passwordInput) passwordInput.value = "";
-            if (confirmarInput) confirmarInput.value = "";
+            // 7. Limpar campos.
+            if (passwordInput) {
+                passwordInput.value = "";
+            }
 
+            if (confirmarInput) {
+                confirmarInput.value = "";
+            }
+
+            actualizarIndicadores();
+
+            // 8. Mostrar sucesso.
             mostrarMensagem(
-                dados.mensagem || "Palavra-passe alterada com sucesso!",
+                dados.mensagem ||
+                "Palavra-passe alterada com sucesso!",
                 "sucesso"
             );
 
+            if (textoBotao) {
+                textoBotao.textContent = "Alteração concluída";
+            }
+
+            // 9. Redireccionar.
             setTimeout(() => {
-                redireccionar(estadoActualizado.role);
-            }, 900);
+
+                redireccionar(
+                    estadoActualizado.role
+                );
+
+            }, 1200);
 
         } catch (erro) {
-            console.error("Erro ao alterar palavra-passe:", erro);
-            mostrarMensagem(erro.message || "Ocorreu um erro inesperado.");
+
+            console.error(
+                "Erro ao alterar palavra-passe:",
+                erro
+            );
+
+            mostrarMensagem(
+                erro.message ||
+                "Ocorreu um erro inesperado."
+            );
+
+        } finally {
 
             envioEmCurso = false;
 
             if (botao) {
                 botao.disabled = false;
-                botao.textContent = "Alterar palavra-passe";
+            }
+
+            if (textoBotao) {
+                textoBotao.textContent =
+                    "Guardar nova palavra-passe";
             }
         }
     });
+
+} else {
+
+    console.error(
+        "Formulário #formAlterarPassword não encontrado."
+    );
 }
 
-// Terminar sessão.
-document.getElementById("logoutBtn")?.addEventListener("click", async () => {
-    await signOut(auth);
-    window.location.replace("../../index.html");
-});
+// ======================================================
+// ESTADO INICIAL DOS INDICADORES
+// ======================================================
+
+actualizarIndicadores();
