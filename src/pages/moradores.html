@@ -1,311 +1,755 @@
 
-<!DOCTYPE html>
-<html lang="pt-AO">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#10243A">
-    <title>Moradores | Condomínio Q18</title>
-    <link rel="stylesheet" href="/src/css/admin.css">
-<link rel="icon" type="image/png" href="/favicon.png">
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+import {
+    onAuthStateChanged,
+    getIdToken,
+    signOut
+} from "firebase/auth";
 
-    <style>
-        .management-panel {
-            background: #fff;
-            padding: 24px;
-            border-radius: 12px;
-            margin-bottom: 24px;
+import {
+    collection,
+    getDocs,
+    query,
+    where
+} from "firebase/firestore";
+
+import { auth, db } from "../firebase/config.js";
+
+const API_BASE_URL = "https://condominio-q18.onrender.com";
+
+// ======================================================
+// ELEMENTOS HTML
+// ======================================================
+
+const elemento = id => document.getElementById(id);
+
+const lista = elemento("listaMoradores");
+const mensagem = elemento("mensagemMoradores");
+const pesquisa = elemento("pesquisaMorador");
+const formulario = elemento("formNovoMorador");
+const botaoCriar = elemento("criarMoradorBtn");
+const mensagemCriacao = elemento("mensagemCriacao");
+const selectApartamento = elemento("apartamentoNovoMorador");
+const credenciais = elemento("credenciaisGeradas");
+
+let moradores = [];
+let utilizadorActual = null;
+
+// ======================================================
+// FUNÇÕES AUXILIARES
+// ======================================================
+
+function criarCelula(valor) {
+    const td = document.createElement("td");
+    td.textContent = valor;
+    return td;
+}
+
+function normalizarEstado(morador) {
+    if (typeof morador.ativo === "boolean") {
+        return morador.ativo;
+    }
+
+    if (typeof morador.activo === "boolean") {
+        return morador.activo;
+    }
+
+    return true;
+}
+
+function obterPassword(resultado) {
+    return (
+        resultado?.palavraPasseTemporaria ||
+        resultado?.passwordTemporaria ||
+        resultado?.credenciais?.password ||
+        resultado?.credenciais?.palavraPasseTemporaria ||
+        resultado?.morador?.palavraPasseTemporaria ||
+        null
+    );
+}
+
+function obterIdentificador(resultado, apartamento) {
+    return (
+        resultado?.identificador ||
+        resultado?.credenciais?.identificador ||
+        resultado?.morador?.apartamento ||
+        apartamento
+    );
+}
+
+// ======================================================
+// COMUNICAÇÃO COM A API
+// ======================================================
+
+async function chamarAPI(url, opcoes = {}) {
+    if (!utilizadorActual) {
+        throw new Error("Sessão administrativa não encontrada.");
+    }
+
+    const token = await getIdToken(utilizadorActual, true);
+
+    let resposta;
+
+    try {
+        resposta = await fetch(`${API_BASE_URL}${url}`, {
+            ...opcoes,
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`,
+                ...(opcoes.headers || {})
+            }
+        });
+    } catch (erro) {
+        console.error("Erro de comunicação com a API:", erro);
+
+        throw new Error(
+            "Não foi possível contactar o servidor. Verifica a ligação à internet."
+        );
+    }
+
+    const texto = await resposta.text();
+
+    let dados = {};
+
+    try {
+        dados = texto ? JSON.parse(texto) : {};
+    } catch {
+        console.error("Resposta inválida da API:", texto);
+
+        throw new Error(
+            `O servidor devolveu uma resposta inválida (HTTP ${resposta.status}).`
+        );
+    }
+
+    if (!resposta.ok) {
+        throw new Error(
+            dados.erro ||
+            dados.mensagem ||
+            `Erro do servidor (HTTP ${resposta.status}).`
+        );
+    }
+
+    return dados;
+}
+
+// ======================================================
+// INDICADORES
+// ======================================================
+
+function actualizarIndicadores() {
+    const total = moradores.length;
+
+    const activas = moradores.filter(
+        item => normalizarEstado(item)
+    ).length;
+
+    const desactivadas = total - activas;
+
+    const pendentes = moradores.filter(
+        item => item.deveAlterarPassword === true
+    ).length;
+
+    if (elemento("totalMoradores")) {
+        elemento("totalMoradores").textContent = total;
+    }
+
+    if (elemento("contasActivas")) {
+        elemento("contasActivas").textContent = activas;
+    }
+
+    if (elemento("contasDesactivadas")) {
+        elemento("contasDesactivadas").textContent = desactivadas;
+    }
+
+    if (elemento("alteracaoPendente")) {
+        elemento("alteracaoPendente").textContent = pendentes;
+    }
+}
+
+// ======================================================
+// LISTAGEM DE MORADORES
+// ======================================================
+
+function mostrarMoradores(filtro = "") {
+    if (!lista || !mensagem) return;
+
+    const termo = filtro.trim().toLowerCase();
+
+    const filtrados = moradores.filter(morador => {
+        const nome = (morador.nome || "").toLowerCase();
+
+        const apartamento = (
+            morador.apartamento || ""
+        ).toLowerCase();
+
+        return (
+            nome.includes(termo) ||
+            apartamento.includes(termo)
+        );
+    });
+
+    lista.replaceChildren();
+
+    if (filtrados.length === 0) {
+        mensagem.textContent = "Nenhum morador encontrado.";
+        return;
+    }
+
+    mensagem.textContent =
+        `${filtrados.length} morador(es) encontrado(s).`;
+
+    filtrados.forEach(morador => {
+        const linha = document.createElement("tr");
+
+        linha.appendChild(
+            criarCelula(morador.nome || "Nome não indicado")
+        );
+
+        linha.appendChild(
+            criarCelula(morador.apartamento || "Não associado")
+        );
+
+        // Estado da conta
+        const estado = document.createElement("td");
+        const badge = document.createElement("span");
+
+        const ativo = normalizarEstado(morador);
+
+        badge.className = ativo
+            ? "resident-status active"
+            : "resident-status inactive";
+
+        badge.textContent = ativo
+            ? "Activa"
+            : "Desactivada";
+
+        estado.appendChild(badge);
+
+        // Estado da palavra-passe
+        const password = document.createElement("td");
+
+        password.textContent =
+            morador.deveAlterarPassword === true
+                ? "Alteração pendente"
+                : "Actualizada";
+
+        // Acções
+        const acoes = document.createElement("td");
+
+        acoes.className = "table-actions";
+
+        const botaoReset = document.createElement("button");
+
+        botaoReset.type = "button";
+        botaoReset.className =
+            "action-button reset-button";
+
+        botaoReset.textContent = "Redefinir palavra-passe";
+
+        botaoReset.addEventListener("click", () => {
+            redefinirPassword(morador);
+        });
+
+        const botaoEstado = document.createElement("button");
+
+        botaoEstado.type = "button";
+        botaoEstado.className =
+            "action-button toggle-button";
+
+        botaoEstado.textContent = ativo
+            ? "Desactivar"
+            : "Activar";
+
+        botaoEstado.addEventListener("click", () => {
+            alterarEstado(morador);
+        });
+
+        acoes.append(botaoReset, botaoEstado);
+
+        linha.append(
+            estado,
+            password,
+            acoes
+        );
+
+        lista.appendChild(linha);
+    });
+}
+
+// ======================================================
+// CARREGAR MORADORES
+// ======================================================
+
+async function carregarMoradores() {
+    if (mensagem) {
+        mensagem.textContent = "A carregar moradores...";
+    }
+
+    try {
+        const consulta = query(
+            collection(db, "utilizadores"),
+            where("role", "==", "resident")
+        );
+
+        const resultado = await getDocs(consulta);
+
+        moradores = resultado.docs.map(documento => ({
+            id: documento.id,
+            ...documento.data()
+        }));
+
+        moradores.sort((a, b) =>
+            (a.apartamento || "").localeCompare(
+                b.apartamento || "",
+                undefined,
+                { numeric: true }
+            )
+        );
+
+        actualizarIndicadores();
+
+        mostrarMoradores(
+            pesquisa?.value || ""
+        );
+
+    } catch (error) {
+        console.error(
+            "Erro ao carregar moradores:",
+            error
+        );
+
+        if (mensagem) {
+            mensagem.textContent =
+                "Não foi possível consultar os moradores. Verifica as regras do Firestore.";
         }
+    }
+}
 
-        .resident-form {
-            display: grid;
-            grid-template-columns: 1fr 1fr auto;
-            gap: 14px;
-            align-items: end;
+// ======================================================
+// CARREGAR APARTAMENTOS DISPONÍVEIS
+// ======================================================
+
+async function carregarApartamentosDisponiveis() {
+    if (!selectApartamento) return;
+
+    try {
+        const resultado = await getDocs(
+            collection(db, "apartamentos")
+        );
+
+        const disponiveis = resultado.docs
+            .map(documento => ({
+                id: documento.id,
+                ...documento.data()
+            }))
+            .filter(apartamento =>
+                !apartamento.moradorUid &&
+                apartamento.estado === "disponivel"
+            )
+            .sort((a, b) =>
+                a.id.localeCompare(
+                    b.id,
+                    undefined,
+                    { numeric: true }
+                )
+            );
+
+        selectApartamento.replaceChildren();
+
+        const opcaoInicial =
+            document.createElement("option");
+
+        opcaoInicial.value = "";
+        opcaoInicial.textContent =
+            "Seleccionar apartamento";
+
+        selectApartamento.appendChild(opcaoInicial);
+
+        disponiveis.forEach(apartamento => {
+            const opcao = document.createElement("option");
+
+            opcao.value = apartamento.id;
+            opcao.textContent = apartamento.id;
+
+            selectApartamento.appendChild(opcao);
+        });
+
+    } catch (error) {
+        console.error(
+            "Erro ao carregar apartamentos:",
+            error
+        );
+
+        if (mensagemCriacao) {
+            mensagemCriacao.textContent =
+                "Não foi possível carregar os apartamentos disponíveis.";
         }
+    }
+}
 
-        .resident-form label {
-            display: block;
-            margin-bottom: 7px;
-            font-weight: 600;
-        }
+// ======================================================
+// APRESENTAR CREDENCIAIS
+// ======================================================
 
-        .resident-form input,
-        .resident-form select {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #d8dee7;
-            border-radius: 7px;
-            box-sizing: border-box;
-        }
+function mostrarCredenciais(identificador, password) {
+    const campoIdentificador =
+        elemento("credencialIdentificador");
 
-        .action-button {
-            border: 0;
-            border-radius: 6px;
-            padding: 9px 12px;
-            cursor: pointer;
-            margin: 3px;
-            font-weight: 600;
-        }
+    const campoPassword =
+        elemento("credencialPassword");
 
-        .create-button {
-            background: #10243A;
-            color: white;
-            padding: 12px 18px;
-        }
+    if (
+        !credenciais ||
+        !campoIdentificador ||
+        !campoPassword
+    ) {
+        throw new Error(
+            "Os elementos de apresentação das credenciais não foram encontrados no HTML."
+        );
+    }
 
-        .reset-button {
-            background: #f0b84b;
-            color: #172638;
-        }
+    if (!identificador || !password) {
+        throw new Error(
+            "Não foram recebidas todas as credenciais do servidor."
+        );
+    }
 
-        .toggle-button {
-            background: #e7edf3;
-            color: #10243A;
-        }
+    campoIdentificador.textContent = identificador;
+    campoPassword.textContent = password;
 
-        .action-button:disabled {
-            opacity: .55;
-            cursor: not-allowed;
-        }
+    credenciais.classList.add("show");
 
-        .credential-result {
-            display: none;
-            margin-top: 18px;
-            padding: 16px;
-            border: 1px solid #d8dee7;
-            border-radius: 8px;
-            background: #f5f8fb;
-            overflow-wrap: anywhere;
-        }
+    credenciais.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+}
 
-        .credential-result.show {
-            display: block;
-        }
+// ======================================================
+// CRIAR NOVO MORADOR
+// ======================================================
 
-        .credential-result code {
-            display: block;
-            margin: 10px 0;
-            font-size: 16px;
-            font-weight: bold;
-        }
+if (formulario) {
+    formulario.addEventListener("submit", async event => {
+        event.preventDefault();
 
-        .table-actions {
-            min-width: 210px;
-        }
+        const nome = elemento("nomeNovoMorador")
+            ?.value.trim();
 
-        .status-message {
-            margin: 14px 0;
-        }
+        const apartamento = selectApartamento?.value;
 
-        @media (max-width: 760px) {
-            .resident-form {
-                grid-template-columns: 1fr;
+        if (!nome || !apartamento) {
+            if (mensagemCriacao) {
+                mensagemCriacao.textContent =
+                    "Preenche o nome e selecciona um apartamento.";
             }
 
-            .table-container {
-                overflow-x: auto;
+            return;
+        }
+
+        if (botaoCriar) {
+            botaoCriar.disabled = true;
+            botaoCriar.textContent = "A criar conta...";
+        }
+
+        if (mensagemCriacao) {
+            mensagemCriacao.textContent = "";
+        }
+
+        credenciais?.classList.remove("show");
+
+        try {
+            const resultado = await chamarAPI(
+                "/api/moradores",
+                {
+                    method: "POST",
+                    body: JSON.stringify({
+                        nome,
+                        apartamento
+                    })
+                }
+            );
+
+            if (!resultado.sucesso) {
+                throw new Error(
+                    resultado.mensagem ||
+                    "Não foi possível criar a conta."
+                );
+            }
+
+            const identificador = obterIdentificador(
+                resultado,
+                apartamento
+            );
+
+            const password = obterPassword(resultado);
+
+            // Não esconder a falha de credenciais.
+            if (!password) {
+                console.error(
+                    "Resposta da API sem palavra-passe temporária:",
+                    resultado
+                );
+
+                if (mensagemCriacao) {
+                    mensagemCriacao.textContent =
+                        "A conta foi criada, mas o servidor não devolveu a palavra-passe. Não cries outra conta. Contacta o administrador do sistema.";
+                }
+
+                await carregarMoradores();
+
+                return;
+            }
+
+            mostrarCredenciais(
+                identificador,
+                password
+            );
+
+            if (mensagemCriacao) {
+                mensagemCriacao.textContent =
+                    resultado.mensagem ||
+                    "Morador criado com sucesso.";
+            }
+
+            formulario.reset();
+
+            await Promise.all([
+                carregarMoradores(),
+                carregarApartamentosDisponiveis()
+            ]);
+
+        } catch (error) {
+            console.error(
+                "Erro ao criar morador:",
+                error
+            );
+
+            if (mensagemCriacao) {
+                mensagemCriacao.textContent =
+                    error.message;
+            }
+
+        } finally {
+            if (botaoCriar) {
+                botaoCriar.disabled = false;
+
+                botaoCriar.innerHTML =
+                    '<i class="fas fa-user-plus"></i> Criar conta';
             }
         }
-    </style>
-</head>
+    });
+}
 
-<body>
-  <aside class="sidebar">
-    <div class="brand">CONDOMÍNIO <span>Q18</span></div>
+// ======================================================
+// COPIAR CREDENCIAIS
+// ======================================================
 
-    <p>MENU PRINCIPAL</p>
+const botaoCopiar = elemento("copiarCredenciaisBtn");
 
-    <a href="/src/pages/admin.html">
-        <i class="fas fa-chart-line"></i>
-        Painel inicial
-    </a>
+if (botaoCopiar) {
+    botaoCopiar.addEventListener("click", async () => {
+        const identificador =
+            elemento("credencialIdentificador")?.textContent || "";
 
-    <a href="/src/pages/apartamentos.html">
-        <i class="fas fa-building"></i>
-        Apartamentos
-    </a>
+        const password =
+            elemento("credencialPassword")?.textContent || "";
 
-    <a href="/src/pages/moradores.html" class="active">
-        <i class="fas fa-users"></i>
-        Moradores
-    </a>
+        if (!identificador || !password) {
+            alert("Não existem credenciais para copiar.");
+            return;
+        }
 
-    <!-- ADMINISTRADORES E SUBMENU -->
-    <details class="sidebar-group">
-        <summary>
-            <i class="fa-solid fa-user-shield"></i>
-            <span>Administradores</span>
-            <i class="fas fa-chevron-down submenu-arrow"></i>
-        </summary>
+        const texto =
+            `Identificador: ${identificador}\n` +
+            `Palavra-passe temporária: ${password}`;
 
-        <div class="submenu">
-            <a href="/src/pages/administradores.html">
-                <i class="fas fa-user-cog"></i>
-                Gestão de administradores
-            </a>
+        try {
+            await navigator.clipboard.writeText(texto);
 
-            <a href="/src/pages/pagamentos.html">
-                <i class="fas fa-money-bill-wave"></i>
-                Pagamentos
-            </a>
+            alert("Credenciais copiadas com sucesso.");
 
-            <a href="/src/pages/validar-pagamentos.html">
-                <i class="fas fa-check-circle"></i>
-                Validar pagamentos
-            </a>
-  
-<a href="/src/pages/quotas.html">
-        <i class="fa-solid fa-file-invoice-dollar"></i>
-        Quotas e cobranças
-    </a>
-    <a href="/src/pages/despesas.html">
-        <i class="fas fa-wallet"></i>
-        Despesas
-    </a>
+        } catch (error) {
+            console.error("Erro ao copiar:", error);
 
- <a href="./actividades.html"><i class="fa-solid fa-clock-rotate-left"></i> Actividades</a>
-        </div>
-    </details>
+            alert(
+                "Não foi possível copiar automaticamente. Selecciona e copia as credenciais."
+            );
+        }
+    });
+}
 
-    <a href="/src/pages/comunicados.html">
-        <i class="fas fa-bullhorn"></i>
-        Comunicados
-    </a>
+// ======================================================
+// REDEFINIR PALAVRA-PASSE
+// ======================================================
 
-    <a href="/src/pages/ocorrencias.html">
-        <i class="fas fa-clipboard-list"></i>
-        Ocorrências
-    </a>
+async function redefinirPassword(morador) {
+    const confirmar = window.confirm(
+        `Queres gerar uma nova palavra-passe temporária para ${morador.nome} (${morador.apartamento})?`
+    );
 
-    <p style="margin-top:35px;">SISTEMA</p>
+    if (!confirmar) return;
 
-    <button id="logoutBtn" type="button">
-        <i class="fas fa-sign-out-alt"></i>
-        Terminar sessão
-    </button>
-</aside>
+    try {
+        const resultado = await chamarAPI(
+            `/api/moradores/${encodeURIComponent(morador.id)}/redefinir-password`,
+            {
+                method: "POST",
+                body: JSON.stringify({})
+            }
+        );
 
+        const password = obterPassword(resultado);
 
+        if (!password) {
+            console.error(
+                "Resposta da redefinição sem palavra-passe:",
+                resultado
+            );
 
+            throw new Error(
+                "O servidor não devolveu a nova palavra-passe temporária."
+            );
+        }
 
+        mostrarCredenciais(
+            morador.apartamento,
+            password
+        );
 
-    <main class="main">
-        <header class="topbar">
-            <div>
-                <h1>Gestão de moradores</h1>
-                <p>Gestão das contas associadas aos apartamentos do Q18.</p>
-            </div>
-            <div class="admin-label" id="nomeAdministrador">
-                A verificar...
-            </div>
-        </header>
+        alert(
+            "Palavra-passe redefinida. Entrega a nova credencial ao morador por um canal seguro."
+        );
 
-        <section class="cards">
-            <div class="card">
-                <p>Total de moradores</p>
-                <h2 id="totalMoradores">...</h2>
-            </div>
-            <div class="card">
-                <p>Contas activas</p>
-                <h2 id="contasActivas">...</h2>
-            </div>
-            <div class="card">
-                <p>Contas desactivadas</p>
-                <h2 id="contasDesactivadas">...</h2>
-            </div>
-            <div class="card">
-                <p>Alteração de palavra-passe pendente</p>
-                <h2 id="alteracaoPendente">...</h2>
-            </div>
-        </section>
+        await carregarMoradores();
 
-        <section class="management-panel">
-            <h2>Registar novo morador</h2>
-            <p>O sistema gera uma palavra-passe temporária para a nova conta.</p>
+    } catch (error) {
+        console.error(
+            "Erro ao redefinir palavra-passe:",
+            error
+        );
 
-            <form id="formNovoMorador" class="resident-form">
-                <div>
-                    <label for="nomeNovoMorador">Nome completo</label>
-                    <input
-                        type="text"
-                        id="nomeNovoMorador"
-                        minlength="3"
-                        maxlength="100"
-                        placeholder="Nome completo do morador"
-                        required
-                    >
-                </div>
+        alert(error.message);
+    }
+}
 
-                <div>
-                    <label for="apartamentoNovoMorador">Apartamento</label>
-                    <select id="apartamentoNovoMorador" required>
-                        <option value="">Seleccionar apartamento</option>
-                    </select>
-                </div>
+// ======================================================
+// ACTIVAR / DESACTIVAR MORADOR
+// ======================================================
 
-                <button class="action-button create-button" type="submit"
-                        id="criarMoradorBtn">
-                    <i class="fas fa-user-plus"></i>
-                    Criar conta
-                </button>
-            </form>
+async function alterarEstado(morador) {
+    const novoEstado = !normalizarEstado(morador);
 
-            <p id="mensagemCriacao" class="status-message" aria-live="polite"></p>
+    const acao = novoEstado
+        ? "activar"
+        : "desactivar";
 
-            <div id="credenciaisGeradas" class="credential-result"
-                 aria-live="polite">
-                <strong>Conta criada — guarda estas credenciais.</strong>
-                <p>Identificador de acesso:</p>
-                <code id="credencialIdentificador"></code>
-                <p>Palavra-passe temporária:</p>
-                <code id="credencialPassword"></code>
-                <button type="button" class="action-button toggle-button"
-                        id="copiarCredenciaisBtn">
-                    <i class="fas fa-copy"></i>
-                    Copiar credenciais
-                </button>
-                <p>Entrega estas credenciais directamente ao morador. A palavra-passe só é apresentada nesta confirmação.</p>
-            </div>
-        </section>
+    const confirmar = window.confirm(
+        `Tens a certeza de que pretendes ${acao} a conta de ${morador.nome}?`
+    );
 
-        <section class="management-panel">
-            <div class="apartment-heading">
-                <div>
-                    <h2>Lista de moradores</h2>
-                    <p>Consulta e gestão das contas registadas.</p>
-                </div>
+    if (!confirmar) return;
 
-                <input
-                    type="search"
-                    id="pesquisaMorador"
-                    placeholder="Pesquisar nome ou apartamento..."
-                    aria-label="Pesquisar morador"
-                >
-            </div>
+    try {
+        const resultado = await chamarAPI(
+            `/api/moradores/${encodeURIComponent(morador.id)}/estado`,
+            {
+                method: "PATCH",
+                body: JSON.stringify({
+                    ativo: novoEstado
+                })
+            }
+        );
 
-            <p id="mensagemMoradores" class="status-message"
-               aria-live="polite">A carregar moradores...</p>
+        alert(
+            resultado.mensagem ||
+            "Estado da conta actualizado."
+        );
 
-            <div class="table-container">
-                <table class="apartment-table">
-                    <thead>
-                        <tr>
-                            <th>Nome</th>
-                            <th>Apartamento</th>
-                            <th>Estado da conta</th>
-                            <th>Palavra-passe</th>
-                            <th>Acções</th>
-                        </tr>
-                    </thead>
-                    <tbody id="listaMoradores"></tbody>
-                </table>
-            </div>
-        </section>
-    </main>
+        await carregarMoradores();
 
-    <script type="module" src="/src/js/moradores.js"></script>
-</body>
-</html>
+    } catch (error) {
+        console.error(
+            "Erro ao alterar estado:",
+            error
+        );
+
+        alert(error.message);
+    }
+}
+
+// ======================================================
+// PESQUISA
+// ======================================================
+
+if (pesquisa) {
+    pesquisa.addEventListener("input", () => {
+        mostrarMoradores(pesquisa.value);
+    });
+}
+
+// ======================================================
+// AUTENTICAÇÃO E INICIALIZAÇÃO
+// ======================================================
+
+onAuthStateChanged(auth, async user => {
+    if (!user) {
+        window.location.replace("/");
+        return;
+    }
+
+    try {
+        const token = await user.getIdTokenResult(true);
+
+        const role = token.claims.role;
+
+        if (!["super_admin", "admin"].includes(role)) {
+            await signOut(auth);
+            window.location.replace("/");
+            return;
+        }
+
+        utilizadorActual = user;
+
+        const nomeAdministrador =
+            elemento("nomeAdministrador");
+
+        if (nomeAdministrador) {
+            nomeAdministrador.textContent =
+                user.displayName ||
+                user.email ||
+                "Administrador";
+        }
+
+        await Promise.all([
+            carregarMoradores(),
+            carregarApartamentosDisponiveis()
+        ]);
+
+    } catch (error) {
+        console.error(
+            "Erro de autenticação:",
+            error
+        );
+
+        alert(
+            "Não foi possível validar a sessão administrativa."
+        );
+
+        await signOut(auth);
+
+        window.location.replace("/");
+    }
+});
+
+// ======================================================
+// TERMINAR SESSÃO
+// ======================================================
+
+const botaoLogout = elemento("logoutBtn");
+
+if (botaoLogout) {
+    botaoLogout.addEventListener("click", async () => {
+        await signOut(auth);
+        window.location.replace("/");
+    });
+}
