@@ -1,3 +1,4 @@
+
 import { auth, db } from "../firebase/config.js";
 
 import {
@@ -10,6 +11,9 @@ import {
     doc,
     getDoc
 } from "firebase/firestore";
+
+
+const API_URL = "https://condominio-q18.onrender.com/api";
 
 
 const elementos = {
@@ -31,6 +35,7 @@ const elementos = {
     sidebar: document.getElementById("sidebar")
 };
 
+
 let actividades = [];
 let actividadesFiltradas = [];
 
@@ -47,8 +52,29 @@ const nomesAccoes = {
 };
 
 
+// DATA
+
 function obterData(valor) {
     if (!valor) return null;
+
+    // Suporte para Timestamp do Firestore
+    if (typeof valor.toDate === "function") {
+        const data = valor.toDate();
+        return Number.isNaN(data.getTime()) ? null : data;
+    }
+
+    // Suporte para timestamp serializado
+    if (typeof valor === "object") {
+        if (valor.seconds !== undefined) {
+            const data = new Date(valor.seconds * 1000);
+            return Number.isNaN(data.getTime()) ? null : data;
+        }
+
+        if (valor._seconds !== undefined) {
+            const data = new Date(valor._seconds * 1000);
+            return Number.isNaN(data.getTime()) ? null : data;
+        }
+    }
 
     const data = new Date(valor);
 
@@ -86,7 +112,10 @@ function obterClasseAccao(acao) {
 
     if (acao?.includes("PASSWORD")) return "password";
 
-    if (acao?.includes("ACTIVADO") || acao?.includes("DESACTIVADO")) {
+    if (
+        acao?.includes("ACTIVADO") ||
+        acao?.includes("DESACTIVADO")
+    ) {
         return "status";
     }
 
@@ -94,11 +123,16 @@ function obterClasseAccao(acao) {
 }
 
 
+// ELEMENTOS DA TABELA
+
 function criarCelula(texto, classe = "") {
     const td = document.createElement("td");
+
     td.textContent = texto || "—";
 
-    if (classe) td.className = classe;
+    if (classe) {
+        td.className = classe;
+    }
 
     return td;
 }
@@ -122,7 +156,9 @@ function criarPessoa(nome, email) {
 
 function criarAccao(acao) {
     const span = document.createElement("span");
-    span.className = `activity-action ${obterClasseAccao(acao)}`;
+
+    span.className =
+        `activity-action ${obterClasseAccao(acao)}`;
 
     const icone = document.createElement("i");
 
@@ -139,6 +175,7 @@ function criarAccao(acao) {
     }
 
     const texto = document.createElement("span");
+
     texto.textContent = obterNomeAccao(acao);
 
     span.append(icone, texto);
@@ -147,13 +184,17 @@ function criarAccao(acao) {
 }
 
 
+// RENDERIZAR ACTIVIDADES
+
 function renderizarActividades(lista) {
     elementos.lista.replaceChildren();
 
     elementos.vazias.hidden = lista.length !== 0;
 
     if (lista.length === 0) {
-        elementos.contador.textContent = "0 registos encontrados.";
+        elementos.contador.textContent =
+            "0 registos encontrados.";
+
         return;
     }
 
@@ -165,10 +206,14 @@ function renderizarActividades(lista) {
 
         // Acção
         const tdAccao = document.createElement("td");
-        tdAccao.appendChild(criarAccao(atividade.acao));
+
+        tdAccao.appendChild(
+            criarAccao(atividade.acao)
+        );
 
         // Responsável
         const tdResponsavel = document.createElement("td");
+
         tdResponsavel.appendChild(
             criarPessoa(
                 atividade.actorNome,
@@ -178,6 +223,7 @@ function renderizarActividades(lista) {
 
         // Utilizador afectado
         const tdAlvo = document.createElement("td");
+
         tdAlvo.appendChild(
             criarPessoa(
                 atividade.alvoNome,
@@ -194,14 +240,19 @@ function renderizarActividades(lista) {
 
         // Data e hora
         const tdData = document.createElement("td");
+
         tdData.className = "activity-date";
 
-        const dataFormatada = formatarData(atividade.criadoEm);
+        const dataFormatada = formatarData(
+            atividade.criadoEm
+        );
 
         const dataStrong = document.createElement("strong");
+
         dataStrong.textContent = dataFormatada.dia;
 
         const horaSmall = document.createElement("small");
+
         horaSmall.textContent = dataFormatada.hora;
 
         tdData.append(dataStrong, horaSmall);
@@ -219,6 +270,8 @@ function renderizarActividades(lista) {
 }
 
 
+// ESTATÍSTICAS
+
 function actualizarEstatisticas(lista) {
     const hoje = new Date();
 
@@ -232,19 +285,30 @@ function actualizarEstatisticas(lista) {
     });
 
     const contasCriadas = lista.filter(atividade =>
-        ["MORADOR_CRIADO", "ADMIN_CRIADO"].includes(atividade.acao)
+        [
+            "MORADOR_CRIADO",
+            "ADMIN_CRIADO"
+        ].includes(atividade.acao)
     );
 
     const passwords = lista.filter(atividade =>
-        ["PASSWORD_REDEFINIDA", "PASSWORD_ALTERADA"].includes(atividade.acao)
+        [
+            "PASSWORD_REDEFINIDA",
+            "PASSWORD_ALTERADA"
+        ].includes(atividade.acao)
     );
 
     elementos.total.textContent = lista.length;
+
     elementos.hoje.textContent = actividadesHoje.length;
+
     elementos.criadas.textContent = contasCriadas.length;
+
     elementos.passwords.textContent = passwords.length;
 }
 
+
+// FILTROS
 
 function aplicarFiltros() {
     const pesquisa = elementos.pesquisa.value
@@ -252,6 +316,7 @@ function aplicarFiltros() {
         .toLowerCase();
 
     const accao = elementos.filtroAccao.value;
+
     const dataSelecionada = elementos.filtroData.value;
 
     actividadesFiltradas = actividades.filter(atividade => {
@@ -263,19 +328,31 @@ function aplicarFiltros() {
             atividade.alvoNome,
             atividade.alvoUid,
             atividade.apartamento
-        ].join(" ").toLowerCase();
+        ]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase();
 
         const correspondePesquisa =
-            !pesquisa || textoPesquisa.includes(pesquisa);
+            !pesquisa ||
+            textoPesquisa.includes(pesquisa);
 
         const correspondeAccao =
-            !accao || atividade.acao === accao;
+            !accao ||
+            atividade.acao === accao;
 
         const data = obterData(atividade.criadoEm);
 
         const correspondeData =
             !dataSelecionada ||
-            (data && data.toLocaleDateString("en-CA") === dataSelecionada);
+            (
+                data &&
+                [
+                    data.getFullYear(),
+                    String(data.getMonth() + 1).padStart(2, "0"),
+                    String(data.getDate()).padStart(2, "0")
+                ].join("-") === dataSelecionada
+            );
 
         return correspondePesquisa &&
             correspondeAccao &&
@@ -286,9 +363,14 @@ function aplicarFiltros() {
 }
 
 
+// CARREGAR ACTIVIDADES
+
 async function carregarActividades() {
     elementos.mensagem.className = "activity-message";
-    elementos.mensagem.textContent = "A carregar histórico de actividades...";
+
+    elementos.mensagem.textContent =
+        "A carregar histórico de actividades...";
+
     elementos.mensagem.hidden = false;
 
     elementos.actualizar.disabled = true;
@@ -297,30 +379,47 @@ async function carregarActividades() {
         const utilizador = auth.currentUser;
 
         if (!utilizador) {
-            throw new Error("Sessão não encontrada. Inicie sessão novamente.");
+            throw new Error(
+                "Sessão não encontrada. Inicie sessão novamente."
+            );
         }
 
-        const token = await utilizador.getIdToken();
+        const token = await utilizador.getIdToken(true);
 
-        const resposta = await fetch("/api/actividades?limite=200", {
-            method: "GET",
-            headers: {
-                Authorization: `Bearer ${token}`
+        const resposta = await fetch(
+            `${API_URL}/actividades?limite=200`,
+            {
+                method: "GET",
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    Accept: "application/json"
+                }
             }
-        });
+        );
 
-        const dados = await resposta.json();
+        const dados = await resposta.json().catch(() => ({}));
 
         if (!resposta.ok) {
             throw new Error(
-                dados.erro || dados.message ||
-                "Não foi possível carregar as actividades."
+                dados.erro ||
+                dados.message ||
+                `Erro HTTP ${resposta.status} ao carregar actividades.`
             );
         }
 
         actividades = Array.isArray(dados)
             ? dados
-            : dados.atividades || dados.actividades || dados.registos || [];
+            : (
+                dados.atividades ||
+                dados.registos ||
+                []
+            );
+
+        if (!Array.isArray(actividades)) {
+            throw new Error(
+                "O servidor devolveu um formato de actividades inválido."
+            );
+        }
 
         actualizarEstatisticas(actividades);
 
@@ -329,22 +428,34 @@ async function carregarActividades() {
         aplicarFiltros();
 
     } catch (erro) {
-        console.error("Erro ao carregar actividades:", erro);
+        console.error(
+            "Erro ao carregar actividades:",
+            erro
+        );
 
         elementos.lista.replaceChildren();
+
         elementos.vazias.hidden = true;
 
         elementos.mensagem.hidden = false;
-        elementos.mensagem.className = "activity-message error";
-        elementos.mensagem.textContent = erro.message ||
+
+        elementos.mensagem.className =
+            "activity-message error";
+
+        elementos.mensagem.textContent =
+            erro.message ||
             "Ocorreu um erro ao carregar o histórico.";
 
-        elementos.contador.textContent = "Não foi possível carregar os registos.";
+        elementos.contador.textContent =
+            "Não foi possível carregar os registos.";
+
     } finally {
         elementos.actualizar.disabled = false;
     }
 }
 
+
+// EXPORTAR CSV
 
 function exportarCSV() {
     if (actividadesFiltradas.length === 0) {
@@ -373,86 +484,159 @@ function exportarCSV() {
         atividade.alvoNome,
         atividade.alvoTipo,
         atividade.apartamento,
-        atividade.criadoEm
+        formatarData(atividade.criadoEm).dia +
+            " " +
+            formatarData(atividade.criadoEm).hora
     ]);
 
     function escaparCSV(valor) {
-        const texto = String(valor ?? "").replace(/"/g, '""');
+        const texto = String(valor ?? "")
+            .replace(/"/g, '""');
+
         return `"${texto}"`;
     }
 
     const conteudo = [
         cabecalho,
         ...linhas
-    ].map(linha => linha.map(escaparCSV).join(";")).join("\r\n");
+    ]
+        .map(linha =>
+            linha.map(escaparCSV).join(";")
+        )
+        .join("\r\n");
 
     const ficheiro = new Blob(
         ["\uFEFF" + conteudo],
-        { type: "text/csv;charset=utf-8;" }
+        {
+            type: "text/csv;charset=utf-8;"
+        }
     );
 
     const url = URL.createObjectURL(ficheiro);
+
     const link = document.createElement("a");
 
     link.href = url;
-    link.download = `actividades-condominio-q18-${new Date().toISOString().slice(0, 10)}.csv`;
+
+    link.download =
+        `actividades-condominio-q18-${new Date().toISOString().slice(0, 10)}.csv`;
 
     document.body.appendChild(link);
+
     link.click();
+
     link.remove();
 
     URL.revokeObjectURL(url);
 }
 
 
+// VERIFICAR ACESSO
+
 async function verificarAcesso(utilizador) {
     try {
-        const token = await getIdTokenResult(utilizador, true);
+        const token = await getIdTokenResult(
+            utilizador,
+            true
+        );
+
         const role = token.claims.role;
 
         if (role !== "super_admin") {
-            alert("Acesso reservado ao Super Administrador.");
+            alert(
+                "Acesso reservado ao Super Administrador."
+            );
+
             window.location.replace("/src/pages/admin.html");
+
             return false;
         }
 
-        const perfilRef = doc(db, "utilizadores", utilizador.uid);
+        const perfilRef = doc(
+            db,
+            "utilizadores",
+            utilizador.uid
+        );
+
         const perfilSnap = await getDoc(perfilRef);
 
-        if (!perfilSnap.exists() || perfilSnap.data().ativo !== true) {
+        if (!perfilSnap.exists()) {
             await signOut(auth);
+
             window.location.replace("/");
+
             return false;
         }
 
         const perfil = perfilSnap.data();
 
+        if (perfil.ativo !== true) {
+            await signOut(auth);
+
+            window.location.replace("/");
+
+            return false;
+        }
+
         elementos.nomeAdministrador.textContent =
-            perfil.nome || perfil.nomeCompleto || "Super Administrador";
+            perfil.nome ||
+            perfil.nomeCompleto ||
+            "Super Administrador";
 
         return true;
 
     } catch (erro) {
-        console.error("Erro ao verificar acesso:", erro);
+        console.error(
+            "Erro ao verificar acesso:",
+            erro
+        );
 
         await signOut(auth);
+
         window.location.replace("/");
+
         return false;
     }
 }
 
 
-elementos.pesquisa.addEventListener("input", aplicarFiltros);
-elementos.filtroAccao.addEventListener("change", aplicarFiltros);
-elementos.filtroData.addEventListener("change", aplicarFiltros);
+// EVENTOS
 
-elementos.actualizar.addEventListener("click", carregarActividades);
-elementos.exportar.addEventListener("click", exportarCSV);
+elementos.pesquisa.addEventListener(
+    "input",
+    aplicarFiltros
+);
 
-elementos.menuToggle?.addEventListener("click", () => {
-    elementos.sidebar?.classList.toggle("active");
-});
+elementos.filtroAccao.addEventListener(
+    "change",
+    aplicarFiltros
+);
 
+elementos.filtroData.addEventListener(
+    "change",
+    aplicarFiltros
+);
+
+elementos.actualizar.addEventListener(
+    "click",
+    carregarActividades
+);
+
+elementos.exportar.addEventListener(
+    "click",
+    exportarCSV
+);
+
+
+elementos.menuToggle?.addEventListener(
+    "click",
+    () => {
+        elementos.sidebar?.classList.toggle("active");
+    }
+);
+
+
+// AUTENTICAÇÃO
 
 onAuthStateChanged(auth, async utilizador => {
     if (!utilizador) {
@@ -460,7 +644,9 @@ onAuthStateChanged(auth, async utilizador => {
         return;
     }
 
-    const autorizado = await verificarAcesso(utilizador);
+    const autorizado = await verificarAcesso(
+        utilizador
+    );
 
     if (autorizado) {
         await carregarActividades();

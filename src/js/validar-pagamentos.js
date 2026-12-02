@@ -1,188 +1,594 @@
+
 import { auth } from "../firebase/config.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 
-const API_URL = "/api";
+const API_URL = "https://condominio-q18.onrender.com/api";
 const $ = (id) => document.getElementById(id);
+
 let pagamentos = [];
 let pagamentoParaRejeitar = null;
 
 function kz(valor) {
-  return new Intl.NumberFormat("pt-AO", { style: "currency", currency: "AOA", maximumFractionDigits: 0 }).format(Number(valor || 0));
+  return new Intl.NumberFormat("pt-AO", {
+    style: "currency",
+    currency: "AOA",
+    maximumFractionDigits: 0
+  }).format(Number(valor || 0));
 }
+
 function dataPt(valor) {
   if (!valor) return "—";
-  const d = new Date(valor);
-  return Number.isNaN(d.getTime()) ? String(valor) : d.toLocaleString("pt-AO");
+
+  let d;
+
+  if (valor?.seconds) {
+    d = new Date(valor.seconds * 1000);
+  } else if (valor?._seconds) {
+    d = new Date(valor._seconds * 1000);
+  } else {
+    d = new Date(valor);
+  }
+
+  return Number.isNaN(d.getTime())
+    ? String(valor)
+    : d.toLocaleString("pt-AO");
 }
+
 function escapar(v) {
-  return String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  return String(v ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
 }
+
 function estadoLabel(estado) {
-  return ({ em_validacao:"Em validação", aprovado:"Aprovado", rejeitado:"Rejeitado" })[estado] || estado || "Desconhecido";
+  return ({
+    em_validacao: "Em validação",
+    aprovado: "Aprovado",
+    rejeitado: "Rejeitado"
+  })[estado] || estado || "Desconhecido";
 }
+
 function tipoLabel(p) {
-  if (p.tipo === "anual") return `Anual · ${p.ano || (p.periodos || []).join(", ")}`;
-  if (p.tipo === "parcial") return `Parcial · ${p.periodo || ""}`;
+  if (p.tipo === "anual") {
+    return `Anual · ${p.ano || (p.periodos || []).join(", ")}`;
+  }
+
+  if (p.tipo === "parcial") {
+    return `Parcial · ${p.periodo || ""}`;
+  }
+
   return `Mensal · ${p.periodo || ""}`;
 }
+
 function aviso(mensagem, sucesso = false) {
   const el = $("avisoEstado");
+
+  if (!el) return;
+
   el.textContent = mensagem;
   el.className = `vp-notice${sucesso ? " success" : ""}`;
   el.hidden = false;
 }
-function esconderAviso() { $("avisoEstado").hidden = true; }
+
+function esconderAviso() {
+  const el = $("avisoEstado");
+
+  if (el) {
+    el.hidden = true;
+    el.textContent = "";
+  }
+}
+
+/* =====================================================
+   COMUNICAÇÃO COM A API
+===================================================== */
 
 async function pedido(caminho, opcoes = {}) {
   const user = auth.currentUser;
-  if (!user) throw new Error("A sessão terminou. Inicia sessão novamente.");
-  const token = await user.getIdToken();
-  const resposta = await fetch(`${API_URL}${caminho}`, {
-    ...opcoes,
-    headers: { "Content-Type":"application/json", Authorization:`Bearer ${token}`, ...(opcoes.headers || {}) }
-  });
-  const dados = await resposta.json().catch(() => ({}));
-  if (!resposta.ok || dados.sucesso === false) throw new Error(dados.erro || `Erro ${resposta.status} ao comunicar com o servidor.`);
+
+  if (!user) {
+    throw new Error("A sessão terminou. Inicia sessão novamente.");
+  }
+
+  const token = await user.getIdToken(true);
+
+  const url = `${API_URL}${caminho}`;
+
+  let resposta;
+
+  try {
+    resposta = await fetch(url, {
+      ...opcoes,
+
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+        ...(opcoes.headers || {})
+      }
+    });
+
+  } catch (erro) {
+    console.error("Erro de ligação à API:", erro);
+
+    throw new Error(
+      "Não foi possível contactar o servidor. Verifica a ligação à Internet ou a configuração CORS."
+    );
+  }
+
+  const texto = await resposta.text();
+
+  let dados = {};
+
+  try {
+    dados = texto ? JSON.parse(texto) : {};
+  } catch {
+    console.error("Resposta inválida da API:", texto);
+
+    throw new Error(
+      "O servidor devolveu uma resposta inválida."
+    );
+  }
+
+  console.log("API:", url);
+  console.log("HTTP:", resposta.status);
+  console.log("Resposta:", dados);
+
+  if (!resposta.ok || dados.sucesso === false) {
+    throw new Error(
+      dados.erro ||
+      dados.mensagem ||
+      dados.message ||
+      `Erro ${resposta.status} ao comunicar com o servidor.`
+    );
+  }
+
   return dados;
 }
+
+/* =====================================================
+   PROCESSAR RESPOSTAS
+===================================================== */
+
 function listaDe(dados) {
   if (Array.isArray(dados)) return dados;
-  if (Array.isArray(dados.pagamentos)) return dados.pagamentos;
-  if (Array.isArray(dados.dados)) return dados.dados;
+
+  if (Array.isArray(dados.pagamentos)) {
+    return dados.pagamentos;
+  }
+
+  if (Array.isArray(dados.dados)) {
+    return dados.dados;
+  }
+
   return [];
 }
+
+/* =====================================================
+   FILTRAGEM
+===================================================== */
+
 function filtrar() {
   const estado = $("filtroEstado").value;
-  const termo = $("pesquisa").value.trim().toLowerCase();
-  return pagamentos.filter(p => {
-    const passaEstado = estado === "todos" || p.estado === estado;
-    const alvo = [p.nome, p.moradorNome, p.apartamento, p.referencia, p.periodo, p.ano].join(" ").toLowerCase();
-    return passaEstado && alvo.includes(termo);
-  }).sort((a,b) => (a.estado === "em_validacao" ? 0 : 1) - (b.estado === "em_validacao" ? 0 : 1));
+
+  const termo = $("pesquisa")
+    .value
+    .trim()
+    .toLowerCase();
+
+  return pagamentos
+
+    .filter(p => {
+      const passaEstado =
+        estado === "todos" || p.estado === estado;
+
+      const alvo = [
+        p.nome,
+        p.moradorNome,
+        p.apartamento,
+        p.referencia,
+        p.periodo,
+        p.ano
+      ].join(" ").toLowerCase();
+
+      return passaEstado && alvo.includes(termo);
+    })
+
+    .sort((a, b) =>
+      (a.estado === "em_validacao" ? 0 : 1) -
+      (b.estado === "em_validacao" ? 0 : 1)
+    );
 }
+
+/* =====================================================
+   BOTÕES DE ACÇÃO
+===================================================== */
+
 function botoes(p) {
-  if (p.estado !== "em_validacao") return `<span class="vp-sub">Sem acções</span>`;
+  if (p.estado !== "em_validacao") {
+    return `<span class="vp-sub">Sem acções</span>`;
+  }
+
   const id = escapar(p.id);
-  return `<div class="vp-actions">
-    <button class="vp-btn approve" type="button" data-acao="aprovar" data-id="${id}"><i class="fa-solid fa-check"></i> Aprovar</button>
-    <button class="vp-btn danger" type="button" data-acao="rejeitar" data-id="${id}"><i class="fa-solid fa-xmark"></i> Rejeitar</button>
-  </div>`;
+
+  return `
+    <div class="vp-actions">
+
+      <button
+        class="vp-btn approve"
+        type="button"
+        data-acao="aprovar"
+        data-id="${id}"
+      >
+        <i class="fa-solid fa-check"></i>
+        Aprovar
+      </button>
+
+      <button
+        class="vp-btn danger"
+        type="button"
+        data-acao="rejeitar"
+        data-id="${id}"
+      >
+        <i class="fa-solid fa-xmark"></i>
+        Rejeitar
+      </button>
+
+    </div>
+  `;
 }
+
+/* =====================================================
+   RENDERIZAÇÃO
+===================================================== */
+
 function renderizar() {
-  const pendentes = pagamentos.filter(p => p.estado === "em_validacao");
-  const aprovados = pagamentos.filter(p => p.estado === "aprovado");
-  const rejeitados = pagamentos.filter(p => p.estado === "rejeitado");
+  const pendentes = pagamentos.filter(
+    p => p.estado === "em_validacao"
+  );
+
+  const aprovados = pagamentos.filter(
+    p => p.estado === "aprovado"
+  );
+
+  const rejeitados = pagamentos.filter(
+    p => p.estado === "rejeitado"
+  );
+
   $("totalPendentes").textContent = pendentes.length;
+
   $("totalAprovados").textContent = aprovados.length;
+
   $("totalRejeitados").textContent = rejeitados.length;
-  $("valorAprovado").textContent = kz(aprovados.reduce((s,p) => s + Number(p.valor || 0), 0));
+
+  $("valorAprovado").textContent = kz(
+    aprovados.reduce(
+      (s, p) => s + Number(p.valor || 0),
+      0
+    )
+  );
 
   const itens = filtrar();
+
   const tbody = $("listaPagamentos");
+
   const mobile = $("listaPagamentosMobile");
+
   if (!itens.length) {
-    tbody.innerHTML = `<tr><td colspan="7" class="vp-empty">Não existem pagamentos para apresentar.</td></tr>`;
-    mobile.innerHTML = `<div class="vp-empty">Não existem pagamentos para apresentar.</div>`;
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7" class="vp-empty">
+          Não existem pagamentos para apresentar.
+        </td>
+      </tr>
+    `;
+
+    mobile.innerHTML = `
+      <div class="vp-empty">
+        Não existem pagamentos para apresentar.
+      </div>
+    `;
+
     return;
   }
-  tbody.innerHTML = itens.map(p => `<tr>
-    <td><span class="vp-person">${escapar(p.nome || p.moradorNome || "Morador")}</span><span class="vp-sub">${escapar(p.apartamento || "Apartamento não indicado")}</span></td>
-    <td>${escapar(tipoLabel(p))}</td>
-    <td>${escapar(p.referencia || "—")}</td>
-    <td><strong>${kz(p.valor)}</strong></td>
-    <td>${escapar(dataPt(p.criadoEm))}</td>
-    <td><span class="vp-pill ${escapar(p.estado)}">${escapar(estadoLabel(p.estado))}</span></td>
-    <td>${botoes(p)}</td>
-  </tr>`).join("");
-  mobile.innerHTML = itens.map(p => `<article class="vp-mobile-card">
-    <div class="vp-mobile-top"><strong>${escapar(p.nome || p.moradorNome || "Morador")} · ${escapar(p.apartamento || "—")}</strong><span class="vp-pill ${escapar(p.estado)}">${escapar(estadoLabel(p.estado))}</span></div>
-    <p>${escapar(tipoLabel(p))}<br>Referência: ${escapar(p.referencia || "—")}<br>Data: ${escapar(dataPt(p.criadoEm))}</p>
-    <strong>${kz(p.valor)}</strong>${botoes(p)}
-  </article>`).join("");
+
+  tbody.innerHTML = itens.map(p => `
+    <tr>
+
+      <td>
+        <span class="vp-person">
+          ${escapar(p.nome || p.moradorNome || "Morador")}
+        </span>
+
+        <span class="vp-sub">
+          ${escapar(p.apartamento || "Apartamento não indicado")}
+        </span>
+      </td>
+
+      <td>${escapar(tipoLabel(p))}</td>
+
+      <td>${escapar(p.referencia || "—")}</td>
+
+      <td><strong>${kz(p.valor)}</strong></td>
+
+      <td>${escapar(dataPt(p.criadoEm))}</td>
+
+      <td>
+        <span class="vp-pill ${escapar(p.estado)}">
+          ${escapar(estadoLabel(p.estado))}
+        </span>
+      </td>
+
+      <td>${botoes(p)}</td>
+
+    </tr>
+  `).join("");
+
+  mobile.innerHTML = itens.map(p => `
+    <article class="vp-mobile-card">
+
+      <div class="vp-mobile-top">
+
+        <strong>
+          ${escapar(p.nome || p.moradorNome || "Morador")}
+          ·
+          ${escapar(p.apartamento || "—")}
+        </strong>
+
+        <span class="vp-pill ${escapar(p.estado)}">
+          ${escapar(estadoLabel(p.estado))}
+        </span>
+
+      </div>
+
+      <p>
+        ${escapar(tipoLabel(p))}<br>
+        Referência: ${escapar(p.referencia || "—")}<br>
+        Data: ${escapar(dataPt(p.criadoEm))}
+      </p>
+
+      <strong>${kz(p.valor)}</strong>
+
+      ${botoes(p)}
+
+    </article>
+  `).join("");
 }
+
+/* =====================================================
+   CARREGAR PAGAMENTOS
+===================================================== */
+
 async function carregar() {
   $("actualizarBtn").disabled = true;
+
   try {
     const dados = await pedido("/pagamentos");
+
     pagamentos = listaDe(dados);
+
     renderizar();
+
     esconderAviso();
+
   } catch (e) {
+    console.error("Erro ao carregar pagamentos:", e);
     aviso(e.message);
+
   } finally {
     $("actualizarBtn").disabled = false;
   }
 }
+
+/* =====================================================
+   APROVAR PAGAMENTO
+===================================================== */
+
 async function aprovar(id) {
   const p = pagamentos.find(x => x.id === id);
+
   if (!p || p.estado !== "em_validacao") return;
-  const confirma = window.confirm(`Confirmas a aprovação de ${kz(p.valor)} referente ao apartamento ${p.apartamento || "indicado"}? Esta acção actualizará as quotas.`);
+
+  const confirma = window.confirm(
+    `Confirmas a aprovação de ${kz(p.valor)} referente ao apartamento ${p.apartamento || "indicado"}? Esta acção actualizará as quotas.`
+  );
+
   if (!confirma) return;
+
   try {
-    await pedido(`/pagamentos/${encodeURIComponent(id)}/aprovar`, { method:"PATCH", body:JSON.stringify({}) });
-    aviso("Pagamento aprovado e quotas actualizadas.", true);
+    await pedido(
+      `/pagamentos/${encodeURIComponent(id)}/aprovar`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({})
+      }
+    );
+
+    aviso(
+      "Pagamento aprovado e quotas actualizadas.",
+      true
+    );
+
     await carregar();
-  } catch (e) { aviso(e.message); }
+
+  } catch (e) {
+    console.error("Erro ao aprovar pagamento:", e);
+    aviso(e.message);
+  }
 }
+
+/* =====================================================
+   REJEITAR PAGAMENTO
+===================================================== */
+
 function abrirRejeicao(id) {
   const p = pagamentos.find(x => x.id === id);
+
   if (!p || p.estado !== "em_validacao") return;
+
   pagamentoParaRejeitar = id;
+
   $("justificacao").value = "";
+
   $("dialogRejeitar").showModal();
 }
+
 async function rejeitar(evento) {
   evento.preventDefault();
+
   if (!pagamentoParaRejeitar) return;
-  const justificacao = $("justificacao").value.trim();
+
+  const justificacao = $("justificacao")
+    .value
+    .trim();
+
   if (!justificacao) return;
+
   const btn = $("confirmarRejeicao");
+
   btn.disabled = true;
+
   try {
-    await pedido(`/pagamentos/${encodeURIComponent(pagamentoParaRejeitar)}/rejeitar`, {
-      method:"PATCH", body:JSON.stringify({ justificacao })
-    });
+    await pedido(
+      `/pagamentos/${encodeURIComponent(pagamentoParaRejeitar)}/rejeitar`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({
+          justificacao
+        })
+      }
+    );
+
     $("dialogRejeitar").close();
+
     pagamentoParaRejeitar = null;
-    aviso("Pagamento rejeitado. A justificação ficou registada.", true);
+
+    aviso(
+      "Pagamento rejeitado. A justificação ficou registada.",
+      true
+    );
+
     await carregar();
-  } catch (e) { aviso(e.message); }
-  finally { btn.disabled = false; }
+
+  } catch (e) {
+    console.error("Erro ao rejeitar pagamento:", e);
+    aviso(e.message);
+
+  } finally {
+    btn.disabled = false;
+  }
 }
+
+/* =====================================================
+   EVENTOS
+===================================================== */
+
 function configurar() {
-  $("actualizarBtn").addEventListener("click", carregar);
-  $("filtroEstado").addEventListener("change", renderizar);
-  $("pesquisa").addEventListener("input", renderizar);
-  $("formRejeitar").addEventListener("submit", rejeitar);
-  $("fecharDialog").addEventListener("click", () => $("dialogRejeitar").close());
-  $("cancelarRejeicao").addEventListener("click", () => $("dialogRejeitar").close());
+  $("actualizarBtn").addEventListener(
+    "click",
+    carregar
+  );
+
+  $("filtroEstado").addEventListener(
+    "change",
+    renderizar
+  );
+
+  $("pesquisa").addEventListener(
+    "input",
+    renderizar
+  );
+
+  $("formRejeitar").addEventListener(
+    "submit",
+    rejeitar
+  );
+
+  $("fecharDialog").addEventListener(
+    "click",
+    () => $("dialogRejeitar").close()
+  );
+
+  $("cancelarRejeicao").addEventListener(
+    "click",
+    () => $("dialogRejeitar").close()
+  );
+
   document.addEventListener("click", e => {
     const btn = e.target.closest("button[data-acao]");
+
     if (!btn) return;
-    if (btn.dataset.acao === "aprovar") aprovar(btn.dataset.id);
-    if (btn.dataset.acao === "rejeitar") abrirRejeicao(btn.dataset.id);
+
+    if (btn.dataset.acao === "aprovar") {
+      aprovar(btn.dataset.id);
+    }
+
+    if (btn.dataset.acao === "rejeitar") {
+      abrirRejeicao(btn.dataset.id);
+    }
   });
-  $("logoutBtn")?.addEventListener("click", async () => {
-    await signOut(auth);
-    window.location.href = "login.html";
-  });
-  $("menuToggle")?.addEventListener("click", () => $("sidebar")?.classList.toggle("active"));
+
+  $("logoutBtn")?.addEventListener(
+    "click",
+    async () => {
+      try {
+        await signOut(auth);
+
+        window.location.href = "login.html";
+
+      } catch (e) {
+        aviso(`Não foi possível terminar a sessão: ${e.message}`);
+      }
+    }
+  );
+
+  $("menuToggle")?.addEventListener(
+    "click",
+    () => $("sidebar")?.classList.toggle("active")
+  );
 }
+
+/* =====================================================
+   AUTENTICAÇÃO E AUTORIZAÇÃO
+===================================================== */
+
 onAuthStateChanged(auth, async user => {
-  if (!user) { window.location.href = "login.html"; return; }
+  if (!user) {
+    window.location.href = "login.html";
+    return;
+  }
+
   try {
-    // O servidor valida a função do utilizador; a API não deve ser exposta a moradores.
+    // O servidor valida a função do utilizador.
     const estado = await pedido("/estado");
-    const perfil = estado.utilizador || estado.perfil || {};
-    const role = perfil.role || estado.role;
-    if (role && !["admin","super_admin"].includes(role)) {
+
+    const perfil =
+      estado.utilizador ||
+      estado.perfil ||
+      {};
+
+    // O token autenticado é a fonte principal da função.
+    const token = await user.getIdTokenResult(true);
+
+    const role = token.claims.role || perfil.role || estado.role;
+
+    if (!["admin", "super_admin"].includes(role)) {
       aviso("Acesso reservado à administração.");
+
       $("actualizarBtn").disabled = true;
+
       return;
     }
+
     configurar();
+
     await carregar();
+
   } catch (e) {
+    console.error("Erro na autenticação:", e);
     aviso(e.message);
   }
 });

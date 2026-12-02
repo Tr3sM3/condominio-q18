@@ -4,8 +4,7 @@ import { auth, db } from "../firebase/config.js";
 import {
     onAuthStateChanged,
     getIdToken,
-    getIdTokenResult,
-    signOut
+    getIdTokenResult
 } from "firebase/auth";
 
 import {
@@ -17,9 +16,13 @@ import {
 // CONFIGURAÇÕES
 // ======================================================
 
-const API_URL = "/api/contas/alterar-password";
+// API publicada no Render
+const API_URL =
+    "https://condominio-q18.onrender.com/api/contas/alterar-password";
 
+// Elementos HTML
 const form = document.getElementById("formAlterarPassword");
+
 const passwordInput = document.getElementById("novaPassword");
 const confirmarInput = document.getElementById("confirmarPassword");
 
@@ -70,7 +73,10 @@ function obterDestino(role) {
 }
 
 function redireccionar(role) {
-    window.location.replace(obterDestino(role));
+
+    window.location.replace(
+        obterDestino(role)
+    );
 }
 
 // ======================================================
@@ -101,35 +107,37 @@ function limparMensagem() {
 // MOSTRAR / OCULTAR PALAVRA-PASSE
 // ======================================================
 
-document.querySelectorAll(".toggle-password").forEach((botaoToggle) => {
+document.querySelectorAll(".toggle-password").forEach(
+    (botaoToggle) => {
 
-    botaoToggle.addEventListener("click", () => {
+        botaoToggle.addEventListener("click", () => {
 
-        const target = document.getElementById(
-            botaoToggle.dataset.target
-        );
+            const target = document.getElementById(
+                botaoToggle.dataset.target
+            );
 
-        if (!target) return;
+            if (!target) return;
 
-        const mostrar = target.type === "password";
+            const mostrar = target.type === "password";
 
-        target.type = mostrar ? "text" : "password";
+            target.type = mostrar ? "text" : "password";
 
-        botaoToggle.innerHTML = mostrar
-            ? '<i class="fa-solid fa-eye-slash"></i>'
-            : '<i class="fa-solid fa-eye"></i>';
+            botaoToggle.innerHTML = mostrar
+                ? '<i class="fa-solid fa-eye-slash"></i>'
+                : '<i class="fa-solid fa-eye"></i>';
 
-        botaoToggle.setAttribute(
-            "aria-label",
-            mostrar
-                ? "Ocultar palavra-passe"
-                : "Mostrar palavra-passe"
-        );
-    });
-});
+            botaoToggle.setAttribute(
+                "aria-label",
+                mostrar
+                    ? "Ocultar palavra-passe"
+                    : "Mostrar palavra-passe"
+            );
+        });
+    }
+);
 
 // ======================================================
-// ACTUALIZAR INDICADORES VISUAIS
+// INDICADORES VISUAIS
 // ======================================================
 
 function actualizarRegra(elemento, cumprida) {
@@ -237,6 +245,7 @@ async function verificarEstadoConta(
     );
 
     if (!perfilSnapshot.exists()) {
+
         throw new Error(
             "O perfil desta conta não foi encontrado."
         );
@@ -274,9 +283,9 @@ onAuthStateChanged(auth, async (utilizador) => {
         return;
     }
 
-    if (sessaoVerificada) return;
-
     utilizadorActual = utilizador;
+
+    if (sessaoVerificada) return;
 
     try {
 
@@ -301,6 +310,7 @@ onAuthStateChanged(auth, async (utilizador) => {
         sessaoVerificada = true;
 
         if (!estado.pendente) {
+
             redireccionar(estado.role);
             return;
         }
@@ -348,6 +358,7 @@ if (form) {
         const confirmarPassword =
             confirmarInput?.value || "";
 
+        // Validar palavra-passe
         const erroValidacao =
             validarPassword(novaPassword);
 
@@ -357,6 +368,7 @@ if (form) {
             return;
         }
 
+        // Confirmar palavra-passe
         if (novaPassword !== confirmarPassword) {
 
             mostrarMensagem(
@@ -378,13 +390,26 @@ if (form) {
 
         try {
 
-            // 1. Obter token actualizado.
+            // 1. Confirmar que a sessão continua activa
+            if (auth.currentUser?.uid !== utilizadorActual.uid) {
+                throw new Error(
+                    "A sessão expirou. Inicia sessão novamente."
+                );
+            }
+
+            // 2. Obter token Firebase actualizado
             const token = await getIdToken(
                 utilizadorActual,
                 true
             );
 
-            // 2. Enviar pedido para a API.
+            if (!token) {
+                throw new Error(
+                    "Não foi possível obter o token de autenticação."
+                );
+            }
+
+            // 3. Enviar pedido directamente para o Render
             const resposta = await fetch(API_URL, {
 
                 method: "POST",
@@ -395,47 +420,77 @@ if (form) {
                 },
 
                 body: JSON.stringify({
-                    novaPassword
+                    novaPassword: novaPassword
                 })
             });
 
-            // 3. Interpretar resposta.
-            const dados = await resposta.json().catch(
-                () => ({})
+            // 4. Ler resposta do servidor
+            const respostaTexto = await resposta.text();
+
+            let dados = {};
+
+            try {
+
+                dados = respostaTexto
+                    ? JSON.parse(respostaTexto)
+                    : {};
+
+            } catch {
+
+                console.error(
+                    "Resposta inválida da API:",
+                    respostaTexto
+                );
+
+                throw new Error(
+                    "O servidor devolveu uma resposta inválida."
+                );
+            }
+
+            console.log(
+                "Estado HTTP da API:",
+                resposta.status
             );
 
-            // 4. Confirmar sucesso da API.
-            if (
-                !resposta.ok ||
-                dados.sucesso !== true
-            ) {
+            console.log(
+                "Resposta da API:",
+                dados
+            );
+
+            // 5. Verificar resultado
+            if (!resposta.ok || dados.sucesso !== true) {
 
                 throw new Error(
                     dados.erro ||
                     dados.mensagem ||
-                    "Não foi possível alterar a palavra-passe."
+                    `Não foi possível alterar a palavra-passe. Erro HTTP ${resposta.status}.`
                 );
             }
 
-            // 5. Renovar token e confirmar os indicadores.
+            // 6. Actualizar token para receber os novos custom claims
+            await getIdToken(
+                utilizadorActual,
+                true
+            );
+
+            // 7. Confirmar actualização dos indicadores
             const estadoActualizado =
                 await verificarEstadoConta(
                     utilizadorActual,
                     true
                 );
 
-            // 6. Confirmar os dois indicadores.
             if (
                 estadoActualizado.firebasePendente ||
                 estadoActualizado.firestorePendente
             ) {
 
                 throw new Error(
-                    "A palavra-passe foi processada, mas os indicadores de alteração obrigatória ainda não foram actualizados. Contacta a administração."
+                    "A alteração foi processada, mas a confirmação dos indicadores ainda está pendente. Aguarda alguns instantes e tenta novamente."
                 );
             }
 
-            // 7. Limpar campos.
+            // 8. Limpar campos
             if (passwordInput) {
                 passwordInput.value = "";
             }
@@ -446,7 +501,7 @@ if (form) {
 
             actualizarIndicadores();
 
-            // 8. Mostrar sucesso.
+            // 9. Mostrar sucesso
             mostrarMensagem(
                 dados.mensagem ||
                 "Palavra-passe alterada com sucesso!",
@@ -457,14 +512,14 @@ if (form) {
                 textoBotao.textContent = "Alteração concluída";
             }
 
-            // 9. Redireccionar.
+            // 10. Encaminhar para o painel correspondente
             setTimeout(() => {
 
                 redireccionar(
                     estadoActualizado.role
                 );
 
-            }, 1200);
+            }, 1500);
 
         } catch (erro) {
 
@@ -482,11 +537,12 @@ if (form) {
 
             envioEmCurso = false;
 
-            if (botao) {
+            // Não reactivar o botão durante a navegação de sucesso
+            if (botao && textoBotao?.textContent !== "Alteração concluída") {
                 botao.disabled = false;
             }
 
-            if (textoBotao) {
+            if (textoBotao && textoBotao.textContent !== "Alteração concluída") {
                 textoBotao.textContent =
                     "Guardar nova palavra-passe";
             }
@@ -501,7 +557,7 @@ if (form) {
 }
 
 // ======================================================
-// ESTADO INICIAL DOS INDICADORES
+// ESTADO INICIAL
 // ======================================================
 
 actualizarIndicadores();
