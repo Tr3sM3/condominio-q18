@@ -62,7 +62,21 @@ app.use(express.json({ limit: "1mb" }));
 const PORT = process.env.PORT || 3000;
 const HOST = "0.0.0.0";
 
-const TOTAL_APARTAMENTOS = 104;
+const TOTAL_APARTAMENTOS = 44;
+
+const APARTAMENTOS_Q18 = [
+    "01", "02", "03", "04",
+    "11", "12", "13", "14",
+    "21", "22", "23", "24",
+    "31", "32", "33", "34",
+    "41", "42", "43", "44",
+    "51", "52", "53", "54",
+    "61", "62", "63", "64",
+    "71", "72", "73", "74",
+    "81", "82", "83", "84",
+    "91", "92", "93", "94",
+    "101", "102", "103", "104"
+];
 const QUOTA_MENSAL = 12000;
 const DIA_VENCIMENTO_QUOTA = 15;
 const PRIMEIRO_PERIODO = "2027-01";
@@ -85,8 +99,12 @@ function normalizarApartamento(valor) {
     return String(valor || "").trim().toUpperCase().replace(/\s+/g, "");
 }
 
+const IDS_APARTAMENTOS_Q18 = new Set(
+    APARTAMENTOS_Q18.map(numero => `Q18A${numero}`)
+);
+
 function apartamentoValido(valor) {
-    return /^Q18A([1-9]|[1-9][0-9]|10[0-4])$/.test(valor);
+    return IDS_APARTAMENTOS_Q18.has(normalizarApartamento(valor));
 }
 
 function normalizarEmail(valor) {
@@ -838,12 +856,26 @@ app.post("/api/quotas/gerar", verificarConta, verificarAdministrador, verificarC
             return respostaErro(res, 400, `O período deve ser igual ou posterior a ${PRIMEIRO_PERIODO}.`);
         }
 
-        const apartamentosSnapshot = await db.collection("apartamentos").get();
-        if (apartamentosSnapshot.size !== TOTAL_APARTAMENTOS) {
-            return respostaErro(res, 409, `Foram encontrados ${apartamentosSnapshot.size} apartamentos. São necessários ${TOTAL_APARTAMENTOS}.`);
+        // Consultar exclusivamente os 44 apartamentos oficiais do Q18.
+        // Documentos antigos ou extra no Firestore não interferem na geração.
+        const referenciasApartamentos = APARTAMENTOS_Q18.map(numero =>
+            db.collection("apartamentos").doc(`Q18A${numero}`)
+        );
+
+        const apartamentosSnapshot = await db.getAll(...referenciasApartamentos);
+        const apartamentosEmFalta = apartamentosSnapshot
+            .filter(documento => !documento.exists)
+            .map((documento, indice) => referenciasApartamentos[indice].id);
+
+        if (apartamentosEmFalta.length > 0) {
+            return respostaErro(
+                res,
+                409,
+                `Faltam ${apartamentosEmFalta.length} apartamentos no Firestore: ${apartamentosEmFalta.join(", ")}. Executa o seed-apartamentos.cjs.`
+            );
         }
 
-        const apartamentos = apartamentosSnapshot.docs;
+        const apartamentos = apartamentosSnapshot;
         const dataVencimento = Timestamp.fromDate(obterDataVencimento(periodo));
         let criadas = 0;
         let existentes = 0;
