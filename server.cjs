@@ -54,14 +54,29 @@ app.get("/api/estado", verificarConta, async (req, res) => {
 
     const perfil = perfilDoc.exists ? perfilDoc.data() : {};
 
+    const contaActiva =
+      !req.utilizadorAuth.disabled &&
+      perfil.activo !== false;
+
+    const deveAlterarPassword =
+      req.utilizadorAuth.customClaims?.mustChangePassword === true ||
+      perfil.deveAlterarPassword === true;
+
+    const utilizador = {
+      nome: perfil.nome || "",
+      apartamento: perfil.apartamento || "",
+      ativo: contaActiva,
+      activo: contaActiva,
+      deveAlterarPassword,
+    };
+
     return res.json({
       sucesso: true,
       uid: req.uid,
       role: req.role,
-      activo: !req.utilizadorAuth.disabled,
-      deveAlterarPassword:
-        req.utilizadorAuth.customClaims?.mustChangePassword === true ||
-        perfil.deveAlterarPassword === true,
+      activo: contaActiva,
+      deveAlterarPassword,
+      utilizador,
     });
   } catch (erro) {
     console.error("Erro ao consultar estado da sessão:", erro);
@@ -76,7 +91,6 @@ app.get("/api/estado", verificarConta, async (req, res) => {
 // --------------------------------------------------
 // ROTAS DA API
 // --------------------------------------------------
-
 app.use("/api/moradores", require("./api/routes/moradores.cjs"));
 
 app.use(
