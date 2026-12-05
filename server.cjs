@@ -111,6 +111,8 @@ app.use("/api/pagamentos", require("./api/routes/pagamentos.cjs"));
 
 app.use("/api/despesas", require("./api/routes/despesas.cjs"));
 
+app.use("/api/agregados", require("./api/routes/agregados.cjs"));
+
 // --------------------------------------------------
 // ROTA NÃO ENCONTRADA
 // --------------------------------------------------
