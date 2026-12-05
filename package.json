@@ -1,14 +1,13 @@
-
 {
   "name": "condominio-q18",
   "version": "1.0.0",
   "description": "API de gestão do Condomínio Q18",
-  "main": "api-server.cjs",
+  "main": "server.cjs",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "start": "node api-server.cjs"
+    "start": "node server.cjs"
   },
   "engines": {
     "node": ">=20"
@@ -21,7 +20,9 @@
     "cors": "^2.8.6",
     "express": "^5.3.0",
     "firebase": "^13.4.0",
-    "firebase-admin": "^14.5.1"
+    "firebase-admin": "^14.5.1",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9"
   },
   "devDependencies": {
     "firebase-tools": "^15.37.0",
