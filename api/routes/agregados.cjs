@@ -1,4 +1,4 @@
-﻿const express = require("express");
+const express = require("express");
 const { db, FieldValue } = require("../firebase-admin.cjs");
 
 const {
@@ -56,12 +56,6 @@ async function verificarMorador(req, res, next) {
     }
 }
 
-router.use(
-    verificarConta,
-    verificarContaComAlteracaoPendente,
-    verificarMorador
-);
-
 function validarDados(dados) {
     const nome = String(dados.nome || "").trim();
     const parentesco = String(dados.parentesco || "").trim();
@@ -104,37 +98,113 @@ function validarDados(dados) {
     };
 }
 
-// Listar apenas os membros do morador autenticado.
-router.get("/", async (req, res) => {
-    try {
-        const snapshot = await db
-            .collection(COLECCAO)
-            .where("moradorUid", "==", req.uid)
-            .get();
+// Listar agregados: administradores consultam todos; moradores apenas o seu.
+router.get(
+    "/",
+    verificarConta,
+    verificarContaComAlteracaoPendente,
+    async (req, res) => {
+        try {
+            // Administradores e super administradores podem consultar todos.
+            if (["admin", "super_admin"].includes(req.role)) {
+                const snapshot = await db.collection(COLECCAO).get();
 
-        const membros = snapshot.docs
-            .map(documento => ({
-                id: documento.id,
-                ...documento.data()
-            }))
-            .filter(membro =>
-                membro.apartamento === req.apartamentoMorador
-            )
-            .sort((a, b) => a.nome.localeCompare(b.nome, "pt"));
+                const membros = snapshot.docs
+                    .map(documento => ({
+                        id: documento.id,
+                        ...documento.data()
+                    }))
+                    .sort((a, b) => {
+                        const comparacaoApartamento =
+                            String(a.apartamento || "").localeCompare(
+                                String(b.apartamento || ""),
+                                "pt",
+                                { numeric: true }
+                            );
 
-        return res.json({
-            sucesso: true,
-            total: membros.length,
-            membros
-        });
-    } catch (erroInterno) {
-        console.error("Erro ao listar agregado familiar:", erroInterno);
-        return erro(res, 500, "Não foi possível carregar o agregado familiar.");
+                        if (comparacaoApartamento !== 0) {
+                            return comparacaoApartamento;
+                        }
+
+                        return String(a.nome || "").localeCompare(
+                            String(b.nome || ""),
+                            "pt"
+                        );
+                    });
+
+                return res.json({
+                    sucesso: true,
+                    total: membros.length,
+                    membros
+                });
+            }
+
+            // Os restantes utilizadores não podem consultar os agregados.
+            if (req.role !== "resident") {
+                return erro(
+                    res,
+                    403,
+                    "Não tens permissão para consultar os agregados."
+                );
+            }
+
+            // Consultar o perfil do morador.
+            const perfilDoc = await db
+                .collection("utilizadores")
+                .doc(req.uid)
+                .get();
+
+            if (!perfilDoc.exists) {
+                return erro(res, 404, "Perfil do morador não encontrado.");
+            }
+
+            const perfil = perfilDoc.data() || {};
+
+            if (perfil.activo === false || perfil.ativo === false) {
+                return erro(res, 403, "A conta do morador está desactivada.");
+            }
+
+            const apartamento = String(perfil.apartamento || "").trim();
+
+            if (!apartamento) {
+                return erro(res, 400, "Apartamento não identificado.");
+            }
+
+            const snapshot = await db
+                .collection(COLECCAO)
+                .where("moradorUid", "==", req.uid)
+                .get();
+
+            const membros = snapshot.docs
+                .map(documento => ({
+                    id: documento.id,
+                    ...documento.data()
+                }))
+                .filter(membro => membro.apartamento === apartamento)
+                .sort((a, b) =>
+                    String(a.nome || "").localeCompare(
+                        String(b.nome || ""),
+                        "pt"
+                    )
+                );
+
+            return res.json({
+                sucesso: true,
+                total: membros.length,
+                membros
+            });
+        } catch (erroInterno) {
+            console.error("Erro ao listar agregados:", erroInterno);
+            return erro(
+                res,
+                500,
+                "Não foi possível carregar os agregados familiares."
+            );
+        }
     }
-});
-
+);
 // Adicionar um membro ao agregado do morador autenticado.
-router.post("/", async (req, res) => {
+router.post("/", verificarConta, verificarContaComAlteracaoPendente, verificarMorador, async (req, res) => {
     try {
         const validacao = validarDados(req.body || {});
 
@@ -181,7 +251,7 @@ router.post("/", async (req, res) => {
 });
 
 // Actualizar um membro, verificando sempre a propriedade do registo.
-router.patch("/:id", async (req, res) => {
+router.patch("/:id", verificarConta, verificarContaComAlteracaoPendente, verificarMorador, async (req, res) => {
     try {
         const validacao = validarDados(req.body || {});
 
@@ -221,7 +291,7 @@ router.patch("/:id", async (req, res) => {
 });
 
 // Remover um membro, verificando sempre a propriedade do registo.
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", verificarConta, verificarContaComAlteracaoPendente, verificarMorador, async (req, res) => {
     try {
         const referencia = db.collection(COLECCAO).doc(req.params.id);
         const documento = await referencia.get();
