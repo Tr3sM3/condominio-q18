@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#293526">
   <title>Validar pagamentos | Condomínio Q18</title>
-  <link rel="stylesheet" href="../css/admin.css">
+  
   <link rel="stylesheet" href="../css/validar-pagamentos.css">
 <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
 </head>
 <body>
   <div class="admin-layout">
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar">
     <div class="brand">CONDOMÍNIO <span>Q18</span></div>
 
     <p>MENU PRINCIPAL</p>
@@ -31,6 +32,10 @@
         <i class="fas fa-users"></i>
         Moradores
     </a>
+    <a href="/src/pages/multas.html">
+        <i class="fas fa-gavel"></i>
+        <span>Multas</span>
+    </a>
 
     <!-- ADMINISTRADORES E SUBMENU -->
     <details class="sidebar-group">
@@ -44,11 +49,6 @@
             <a href="/src/pages/administradores.html">
                 <i class="fas fa-user-cog"></i>
                 Gestão de administradores
-            </a>
-
-            <a href="/src/pages/pagamentos.html">
-                <i class="fas fa-money-bill-wave"></i>
-                Pagamentos
             </a>
 
             <a href="/src/pages/validar-pagamentos.html"  class="active">
@@ -90,6 +90,7 @@
 
 
     <main class="main-content">
+      
       <header class="vp-topbar">
         <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu"><i class="fa-solid fa-bars"></i></button>
         <div>

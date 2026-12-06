@@ -10,17 +10,30 @@ const app = initializeApp({
 
 const db = getFirestore(app);
 
+// 44 apartamentos existentes no Condomínio Q18
+const APARTAMENTOS_Q18 = [
+    "01", "02", "03", "04",
+    "11", "12", "13", "14",
+    "21", "22", "23", "24",
+    "31", "32", "33", "34",
+    "41", "42", "43", "44",
+    "51", "52", "53", "54",
+    "61", "62", "63", "64",
+    "71", "72", "73", "74",
+    "81", "82", "83", "84",
+    "91", "92", "93", "94",
+    "101", "102", "103", "104"
+];
+
 async function criarApartamentos() {
-    const referencias = [];
+    const referencias = APARTAMENTOS_Q18.map(numero => {
+        const identificador = `Q18A${numero}`;
 
-    for (let i = 1; i <= 104; i++) {
-        const numero = `Q18A${i}`;
-
-        referencias.push({
-            numero,
-            referencia: db.collection("apartamentos").doc(numero)
-        });
-    }
+        return {
+            numero: identificador,
+            referencia: db.collection("apartamentos").doc(identificador)
+        };
+    });
 
     const documentos = await db.getAll(
         ...referencias.map(item => item.referencia)
@@ -58,7 +71,7 @@ async function criarApartamentos() {
     console.log("--------------------------------");
     console.log("CONDOMÍNIO Q18");
     console.log("--------------------------------");
-    console.log("Apartamentos previstos: 104");
+    console.log("Apartamentos previstos:", APARTAMENTOS_Q18.length);
     console.log("Novos apartamentos:", criados);
     console.log("Já existentes:", existentes);
     console.log("Operação concluída!");

@@ -1,0 +1,377 @@
+﻿.conteudo-estatisticas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin: 25px 0;
+}
+
+.conteudo-stat,
+.conteudo-painel {
+    background: #fff;
+    border: 1px solid #E2E6DC;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(41, 53, 38, .06);
+}
+
+.conteudo-stat {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.conteudo-stat span {
+    color: #788071;
+    font-size: 13px;
+}
+
+.conteudo-stat strong {
+    color: #293526;
+    font-size: 28px;
+}
+
+.conteudo-painel {
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+.conteudo-cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.conteudo-cabecalho h2 {
+    color: #293526;
+    font-size: 19px;
+    margin-bottom: 7px;
+}
+
+.conteudo-cabecalho p {
+    color: #788071;
+    font-size: 13px;
+}
+
+.conteudo-formulario {
+    display: grid;
+    gap: 18px;
+}
+
+.campos-extra {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.campos-extra[hidden],
+.campo-conteudo[hidden] {
+    display: none !important;
+}
+
+.campo-conteudo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.campo-conteudo label {
+    color: #30382D;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.campo-conteudo input,
+.campo-conteudo select,
+.campo-conteudo textarea,
+.conteudo-filtros input,
+.conteudo-filtros select {
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 13px;
+    color: #30382D;
+    background: #fff;
+    border: 1px solid #E2E6DC;
+    border-radius: 8px;
+    outline: none;
+}
+
+.campo-conteudo textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+.campo-conteudo input:focus,
+.campo-conteudo select:focus,
+.campo-conteudo textarea:focus,
+.conteudo-filtros input:focus,
+.conteudo-filtros select:focus {
+    border-color: #657653;
+    box-shadow: 0 0 0 3px rgba(101, 118, 83, .12);
+}
+
+.conteudo-acoes-formulario {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.botao-principal,
+.botao-secundario {
+    min-height: 43px;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.botao-principal {
+    color: #fff;
+    background: #3D4B32;
+}
+
+.botao-principal:hover {
+    background: #293526;
+}
+
+.botao-principal:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.botao-secundario {
+    color: #30382D;
+    background: #E9EDE5;
+}
+
+.conteudo-mensagem {
+    min-height: 20px;
+    margin-top: 10px;
+    color: #788071;
+    font-size: 13px;
+}
+
+.conteudo-mensagem[data-tipo="sucesso"] {
+    color: #27804A;
+}
+
+.conteudo-mensagem[data-tipo="erro"] {
+    color: #C94343;
+}
+
+.conteudo-filtros {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.lista-conteudos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.conteudo-cartao {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid #E2E6DC;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.conteudo-cartao-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.conteudo-cartao-topo h3 {
+    color: #293526;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.estado-conteudo,
+.prioridade-conteudo {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.estado-publicado,
+.estado-resolvida {
+    color: #216A3D;
+    background: #E5F4E9;
+}
+
+.estado-rascunho,
+.estado-aberta {
+    color: #8A641A;
+    background: #FFF3D8;
+}
+
+.estado-arquivado {
+    color: #5F6670;
+    background: #EEF0F2;
+}
+
+.estado-em_tratamento {
+    color: #245C91;
+    background: #E5F0FC;
+}
+
+.prioridade-normal {
+    color: #526044;
+    background: #EDF1E8;
+}
+
+.prioridade-alta {
+    color: #95630D;
+    background: #FFF1D3;
+}
+
+.prioridade-urgente {
+    color: #A52D2D;
+    background: #FCE8E8;
+}
+
+.conteudo-cartao-descricao {
+    color: #4D5748;
+    font-size: 14px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin-bottom: 14px;
+}
+
+.conteudo-cartao-destino,
+.conteudo-cartao-data {
+    display: block;
+    color: #788071;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+.conteudo-cartao-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 16px;
+    margin-top: 15px;
+    border-top: 1px solid #E9EDE5;
+}
+
+.botao-acao {
+    padding: 8px 11px;
+    border: 0;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.botao-acao.editar {
+    color: #34472C;
+    background: #E9EDE5;
+}
+
+.botao-acao.estado {
+    color: #245C91;
+    background: #E5F0FC;
+}
+
+.botao-acao.eliminar {
+    color: #A52D2D;
+    background: #FCE8E8;
+}
+
+.conteudo-vazio {
+    grid-column: 1 / -1;
+    padding: 35px 15px;
+    text-align: center;
+    color: #788071;
+    background: #F8F9F6;
+    border: 1px dashed #D5DCCF;
+    border-radius: 10px;
+}
+
+@media (max-width: 900px) {
+    .lista-conteudos {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    .conteudo-estatisticas {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .conteudo-stat {
+        padding: 16px;
+    }
+
+    .conteudo-stat strong {
+        font-size: 23px;
+    }
+
+    .conteudo-painel {
+        padding: 17px;
+    }
+
+    .campos-extra,
+    .conteudo-filtros {
+        grid-template-columns: 1fr;
+    }
+
+    .conteudo-cartao-topo {
+        flex-direction: column;
+    }
+
+    .conteudo-cartao-acoes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* =====================================================
+   SCROLL VERTICAL - LISTAS ADMINISTRATIVAS
+===================================================== */
+
+.lista-conteudos {
+    max-height: 480px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 2px 9px 12px 2px;
+    align-content: start;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #AAB49F #F0F2EC;
+}
+
+.lista-conteudos::-webkit-scrollbar {
+    width: 8px;
+}
+
+.lista-conteudos::-webkit-scrollbar-track {
+    background: #F0F2EC;
+    border-radius: 10px;
+}
+
+.lista-conteudos::-webkit-scrollbar-thumb {
+    background: #AAB49F;
+    border-radius: 10px;
+}
+
+.lista-conteudos::-webkit-scrollbar-thumb:hover {
+    background: #657653;
+}

@@ -1,170 +1,107 @@
+import { API_BASE } from "./api-config.js";
 
-import { auth } from "../firebase/config.js";
+import { auth, db } from "../firebase/config.js";
 
 import {
     onAuthStateChanged,
+    getIdToken,
+    getIdTokenResult,
     signOut
-} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+} from "firebase/auth";
 
-/* =========================================================
-   CONFIGURAÇÃO
-========================================================= */
+import {
+    doc,
+    getDoc
+} from "firebase/firestore";
 
-// API oficial publicada no Render
-const API_URL = "https://condominio-q18.onrender.com/api";
+import { jsPDF } from "jspdf";
+import autoTable from "jspdf-autotable";
 
-let todasQuotas = [];
-let periodoActual = "2027-01";
+/* ==========================================
+   CONFIGURAÇÕES
+========================================== */
 
-let configuracaoQuotas = {
-    valor: 12000,
-    diaVencimento: 15
-};
 
-let eventosConfigurados = false;
-let geracaoEmCurso = false;
+const MESES = [
+    "Janeiro", "Fevereiro", "Março", "Abril",
+    "Maio", "Junho", "Julho", "Agosto",
+    "Setembro", "Outubro", "Novembro", "Dezembro"
+];
+
+const QUOTA_MENSAL = 12000;
+const PRIMEIRO_PERIODO = "2027-01";
+
+let utilizadorActual = null;
+let quotasCarregadas = [];
+let configuracao = {};
+let envioEmCurso = false;
+let paginaInicializada = false;
+
+/* ==========================================
+   ELEMENTOS HTML
+========================================== */
 
 const elementos = {
     nomeAdministrador: document.getElementById("nomeAdministrador"),
-    avisoEstado: document.getElementById("avisoEstado"),
 
-    filtroPeriodo: document.getElementById("filtroPeriodo"),
-    pesquisaApartamento: document.getElementById("pesquisaApartamento"),
-    filtroEstado: document.getElementById("filtroEstado"),
-
-    listaQuotas: document.getElementById("listaQuotas"),
-    contadorResultados: document.getElementById("contadorResultados"),
     periodoResumo: document.getElementById("periodoResumo"),
+    avisoEstado: document.getElementById("avisoEstado"),
 
     totalQuotas: document.getElementById("totalQuotas"),
     valorTotal: document.getElementById("valorTotal"),
     valorPago: document.getElementById("valorPago"),
     valorPendente: document.getElementById("valorPendente"),
 
-    actualizarBtn: document.getElementById("actualizarBtn"),
-    gerarQuotasBtn: document.getElementById("gerarQuotasBtn"),
-    exportarBtn: document.getElementById("exportarBtn"),
+    filtroPeriodo: document.getElementById("filtroPeriodo"),
+    pesquisa: document.getElementById("pesquisaApartamento"),
+    filtroEstado: document.getElementById("filtroEstado"),
 
-    modalGerar: document.getElementById("modalGerar"),
+    tabela: document.getElementById("listaQuotas"),
+    contador: document.getElementById("contadorResultados"),
+
+    botaoActualizar: document.getElementById("actualizarBtn"),
+    botaoExportar: document.getElementById("exportarBtn"),
+    botaoGerar: document.getElementById("gerarQuotasBtn"),
+
+    modal: document.getElementById("modalGerar"),
     periodoGeracao: document.getElementById("periodoGeracao"),
-    fecharModal: document.getElementById("fecharModal"),
-    cancelarGeracao: document.getElementById("cancelarGeracao"),
     confirmarGeracao: document.getElementById("confirmarGeracao"),
+    cancelarGeracao: document.getElementById("cancelarGeracao"),
+    fecharModal: document.getElementById("fecharModal"),
     mensagemGeracao: document.getElementById("mensagemGeracao"),
 
-    logoutBtn: document.getElementById("logoutBtn")
+    logout: document.getElementById("logoutBtn")
 };
 
-/* =========================================================
-   VERIFICAR ELEMENTOS OBRIGATÓRIOS
-========================================================= */
-
-function verificarElementos() {
-
-    const obrigatorios = [
-        "filtroPeriodo",
-        "pesquisaApartamento",
-        "filtroEstado",
-        "listaQuotas",
-        "totalQuotas",
-        "valorTotal",
-        "valorPago",
-        "valorPendente",
-        "actualizarBtn",
-        "gerarQuotasBtn",
-        "exportarBtn",
-        "modalGerar",
-        "periodoGeracao",
-        "fecharModal",
-        "cancelarGeracao",
-        "confirmarGeracao",
-        "logoutBtn"
-    ];
-
-    const ausentes = obrigatorios.filter(
-        chave => !elementos[chave]
-    );
-
-    if (ausentes.length > 0) {
-
-        throw new Error(
-            `Elementos HTML não encontrados: ${ausentes.join(", ")}`
-        );
-    }
-}
-
-/* =========================================================
-   FUNÇÕES AUXILIARES
-========================================================= */
-
-function formatarValor(valor) {
-
-    const numero = Number(valor) || 0;
-
-    return new Intl.NumberFormat("pt-AO", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-    }).format(numero) + " Kz";
-}
-
-function escaparHTML(valor) {
-
-    return String(valor ?? "").replace(/[&<>"']/g, caracter => {
-
-        const entidades = {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        };
-
-        return entidades[caracter];
-    });
-}
+/* ==========================================
+   FUNÇÕES GERAIS
+========================================== */
 
 function obterNomeMes(periodo) {
-
     if (!periodo || !/^\d{4}-\d{2}$/.test(periodo)) {
         return periodo || "—";
     }
 
     const [ano, mes] = periodo.split("-").map(Number);
 
-    const data = new Date(ano, mes - 1, 1);
+    return `${MESES[mes - 1] || "Mês inválido"} ${ano}`;
+}
 
-    const nomeMes = new Intl.DateTimeFormat("pt-AO", {
-        month: "long"
-    }).format(data);
-
-    return `${nomeMes.charAt(0).toUpperCase()}${nomeMes.slice(1)} ${ano}`;
+function formatarValor(valor) {
+    return new Intl.NumberFormat("pt-AO", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }).format(Number(valor || 0)) + " Kz";
 }
 
 function formatarData(data) {
-
     if (!data) return "—";
 
     let dataConvertida;
 
-    if (
-        typeof data === "string" &&
-        /^\d{4}-\d{2}-\d{2}$/.test(data)
-    ) {
-
-        const [ano, mes, dia] = data.split("-").map(Number);
-
-        dataConvertida = new Date(ano, mes - 1, dia);
-
-    } else if (data?.seconds) {
-
+    if (typeof data === "object" && data.seconds) {
         dataConvertida = new Date(data.seconds * 1000);
-
-    } else if (data?._seconds) {
-
-        dataConvertida = new Date(data._seconds * 1000);
-
     } else {
-
         dataConvertida = new Date(data);
     }
 
@@ -172,275 +109,157 @@ function formatarData(data) {
         return "—";
     }
 
-    return new Intl.DateTimeFormat("pt-AO").format(dataConvertida);
+    return dataConvertida.toLocaleDateString("pt-AO");
+}
+
+function escaparHTML(valor) {
+    return String(valor ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
 }
 
 function normalizarEstado(estado) {
-
-    const valor = String(estado || "pendente")
+    return String(estado || "")
         .trim()
-        .toLowerCase()
-        .replaceAll(" ", "_")
-        .replaceAll("-", "_");
-
-    const estadosConhecidos = [
-        "paga",
-        "parcialmente_paga",
-        "pendente",
-        "em_atraso",
-        "em_validacao"
-    ];
-
-    return estadosConhecidos.includes(valor)
-        ? valor
-        : "pendente";
+        .toLowerCase();
 }
 
-function obterEstadoVisual(estado) {
-
-    const estados = {
-        paga: {
-            texto: "Paga",
-            classe: "estado-paga"
-        },
-
-        parcialmente_paga: {
-            texto: "Parcialmente paga",
-            classe: "estado-parcial"
-        },
-
-        pendente: {
-            texto: "Pendente",
-            classe: "estado-pendente"
-        },
-
-        em_atraso: {
-            texto: "Em atraso",
-            classe: "estado-atraso"
-        },
-
-        em_validacao: {
-            texto: "Em validação",
-            classe: "estado-validacao"
-        }
-    };
-
-    return estados[normalizarEstado(estado)];
-}
-
-function obterNumeroApartamento(apartamento) {
-
-    const correspondencia = String(apartamento || "").match(/(\d+)$/);
-
-    return correspondencia
-        ? Number(correspondencia[1])
-        : 0;
-}
-
-function mostrarAviso(
-    mensagem,
-    tipo = "info",
-    destino = elementos.avisoEstado
-) {
-
-    if (!destino) return;
-
-    destino.textContent = mensagem;
-    destino.className = `notice notice-${tipo}`;
-    destino.hidden = false;
-}
-
-function esconderAviso(destino = elementos.avisoEstado) {
-
-    if (!destino) return;
-
-    destino.hidden = true;
-    destino.textContent = "";
-}
-
-function obterValorQuota(quota) {
-
-    return Number(
-        quota.valor ??
-        quota.valorQuota ??
-        0
-    );
-}
-
-function obterValorPago(quota) {
-
-    if (
-        quota.valorPago !== undefined &&
-        quota.valorPago !== null
-    ) {
-
-        return Number(quota.valorPago) || 0;
-    }
-
-    if (normalizarEstado(quota.estado) === "paga") {
-        return obterValorQuota(quota);
-    }
-
-    return 0;
-}
-
-function obterSaldo(quota) {
+function calcularSaldo(quota) {
+    const valor = Number(quota.valor || 0);
+    const pago = Number(quota.valorPago || 0);
 
     if (quota.saldo !== undefined && quota.saldo !== null) {
-
-        return Math.max(
-            0,
-            Number(quota.saldo) || 0
-        );
+        return Math.max(0, Number(quota.saldo) || 0);
     }
 
-    return Math.max(
-        0,
-        obterValorQuota(quota) - obterValorPago(quota)
-    );
+    return Math.max(0, valor - pago);
 }
 
-function obterVencimento(quota) {
+function mostrarMensagem(texto, tipo = "info") {
+    if (!elementos.avisoEstado) return;
 
-    return quota.dataVencimento || quota.vencimento || null;
+    elementos.avisoEstado.textContent = texto;
+    elementos.avisoEstado.className = `notice notice-${tipo}`;
+    elementos.avisoEstado.hidden = false;
 }
 
-function obterPeriodo(quota) {
-
-    return quota.periodo || periodoActual;
+function esconderMensagem() {
+    if (elementos.avisoEstado) {
+        elementos.avisoEstado.hidden = true;
+    }
 }
 
-function extrairLista(dados) {
-
-    if (Array.isArray(dados)) return dados;
-
-    if (Array.isArray(dados?.quotas)) {
-        return dados.quotas;
+function definirCarregamento(estado) {
+    if (elementos.botaoGerar) {
+        elementos.botaoGerar.disabled = estado;
+        elementos.botaoGerar.textContent = estado
+            ? "A processar..."
+            : "Gerar quotas";
     }
 
-    if (Array.isArray(dados?.dados)) {
-        return dados.dados;
+    if (elementos.botaoActualizar) {
+        elementos.botaoActualizar.disabled = estado;
     }
 
-    if (Array.isArray(dados?.resultados)) {
-        return dados.resultados;
+    if (elementos.botaoExportar) {
+        elementos.botaoExportar.disabled = estado;
     }
 
-    return [];
+    if (elementos.confirmarGeracao) {
+        elementos.confirmarGeracao.disabled = estado;
+    }
 }
 
-/* =========================================================
+/* ==========================================
    COMUNICAÇÃO COM A API
-========================================================= */
+========================================== */
 
-async function chamarAPI(caminho, opcoes = {}) {
+async function chamarAPI(endpoint, opcoes = {}) {
+    if (!utilizadorActual) {
+        throw new Error("Sessão não autenticada.");
+    }
 
-    const utilizador = auth.currentUser;
+    const token = await getIdToken(utilizadorActual);
 
-    if (!utilizador) {
+    const resposta = await fetch(`${API_BASE}${endpoint}`, {
+        ...opcoes,
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            ...(opcoes.headers || {})
+        }
+    });
 
+    const dados = await resposta.json().catch(() => ({}));
+
+    if (resposta.status === 401) {
+        await signOut(auth);
+        window.location.replace("../../index.html");
+        throw new Error("Sessão expirada.");
+    }
+
+    if (resposta.status === 403) {
         throw new Error(
-            "A sessão expirou. Inicia sessão novamente."
+            dados.erro || "Não tens autorização para esta operação."
         );
     }
 
-    const token = await utilizador.getIdToken(true);
-
-    const url = `${API_URL}${caminho}`;
-
-    let resposta;
-
-    try {
-
-        resposta = await fetch(url, {
-
-            ...opcoes,
-
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${token}`,
-                ...(opcoes.headers || {})
-            }
-        });
-
-    } catch (erro) {
-
-        console.error("Erro de ligação à API:", erro);
-
-        throw new Error(
-            "Não foi possível contactar o servidor. Verifica a ligação ou a configuração CORS."
-        );
-    }
-
-    const texto = await resposta.text();
-
-    let dados = {};
-
-    try {
-
-        dados = texto ? JSON.parse(texto) : {};
-
-    } catch {
-
-        console.error(
-            "Resposta inválida da API:",
-            texto
-        );
-
-        throw new Error(
-            "O servidor devolveu uma resposta inválida."
-        );
-    }
-
-    console.log("API:", url);
-    console.log("Estado HTTP:", resposta.status);
-    console.log("Resposta:", dados);
-
-    if (!resposta.ok || dados.sucesso === false) {
-
+    if (!resposta.ok) {
         throw new Error(
             dados.erro ||
             dados.mensagem ||
-            dados.message ||
-            `Erro HTTP ${resposta.status}.`
+            "Erro ao comunicar com o servidor."
         );
     }
 
     return dados;
 }
 
-/* =========================================================
-   AUTORIZAÇÃO
-========================================================= */
+/* ==========================================
+   VALIDAR ADMINISTRADOR
+========================================== */
 
 async function validarAdministrador(utilizador) {
+    const resultadoToken = await getIdTokenResult(utilizador, true);
 
-    if (!utilizador) {
+    const perfilRef = doc(db, "utilizadores", utilizador.uid);
+    const perfilSnapshot = await getDoc(perfilRef);
 
-        window.location.href = "/src/pages/login.html";
+    if (!perfilSnapshot.exists()) {
+        throw new Error("Perfil do administrador não encontrado.");
+    }
 
+    const perfil = perfilSnapshot.data();
+    const role = resultadoToken.claims.role || perfil.role;
+
+    if (!["super_admin", "admin"].includes(role)) {
+        await signOut(auth);
+        window.location.replace("../../index.html");
         return false;
     }
 
-    const resultadoToken = await utilizador.getIdTokenResult(true);
+    if (perfil.ativo === false || perfil.activo === false) {
+        throw new Error("Esta conta está desactivada.");
+    }
 
-    const papel = resultadoToken.claims.role;
+    const deveAlterar =
+        resultadoToken.claims.mustChangePassword === true ||
+        perfil.deveAlterarPassword === true;
 
-    if (!["admin", "super_admin"].includes(papel)) {
-
-        alert(
-            "Não tens autorização para aceder à gestão de quotas."
+    if (deveAlterar) {
+        window.location.replace(
+            "./alterar-password.html?returnTo=quotas"
         );
-
-        window.location.href = "/src/pages/dashboard.html";
-
         return false;
     }
 
     if (elementos.nomeAdministrador) {
-
         elementos.nomeAdministrador.textContent =
-            utilizador.displayName ||
+            perfil.nome ||
+            perfil.nomeCompleto ||
             utilizador.email ||
             "Administrador";
     }
@@ -448,669 +267,802 @@ async function validarAdministrador(utilizador) {
     return true;
 }
 
-/* =========================================================
+/* ==========================================
    CONFIGURAÇÃO DAS QUOTAS
-========================================================= */
+========================================== */
 
 async function carregarConfiguracao() {
-
     try {
+        configuracao = await chamarAPI("/quotas/configuracao");
 
-        const dados = await chamarAPI(
-            "/quotas/configuracao"
-        );
-
-        const configuracao =
-            dados.configuracao ||
-            dados.dados ||
-            dados;
-
-        configuracaoQuotas = {
-
-            valor: Number(
-                configuracao.valor ??
-                configuracao.valorQuota ??
-                configuracao.valorMensal ??
-                12000
-            ),
-
-            diaVencimento: Number(
-                configuracao.diaVencimento ??
-                configuracao.dia_vencimento ??
-                15
-            )
-        };
-
-        console.log(
-            "Configuração das quotas:",
-            configuracaoQuotas
-        );
-
-    } catch (erro) {
-
-        console.warn(
-            "Não foi possível carregar a configuração:",
-            erro
-        );
-
-        mostrarAviso(
-            "Não foi possível actualizar a configuração das quotas. Os valores de referência estão a ser mantidos.",
-            "info"
-        );
-    }
-}
-
-/* =========================================================
-   CARREGAR QUOTAS
-========================================================= */
-
-async function carregarQuotas() {
-
-    periodoActual =
-        elementos.filtroPeriodo.value || periodoActual;
-
-    elementos.listaQuotas.innerHTML = `
-        <tr>
-            <td colspan="5" class="table-message">
-                A carregar quotas...
-            </td>
-        </tr>
-    `;
-
-    try {
-
-        const dados = await chamarAPI(
-            `/quotas?periodo=${encodeURIComponent(periodoActual)}`
-        );
-
-        todasQuotas = extrairLista(dados);
-
-        actualizarIndicadores();
-
-        apresentarQuotas();
-
-        if (elementos.periodoResumo) {
-
-            elementos.periodoResumo.textContent =
-                `Período seleccionado: ${obterNomeMes(periodoActual)}`;
+        if (configuracao.quotaMensal) {
+            console.info(
+                "Quota mensal:",
+                formatarValor(configuracao.quotaMensal)
+            );
         }
 
-        esconderAviso();
-
     } catch (erro) {
+        console.error("Erro ao carregar configuração:", erro);
 
-        console.error(
-            "Erro ao carregar quotas:",
-            erro
-        );
-
-        todasQuotas = [];
-
-        actualizarIndicadores();
-
-        elementos.listaQuotas.innerHTML = `
-            <tr>
-                <td colspan="5" class="table-message">
-                    Não foi possível carregar as quotas.
-                    ${escaparHTML(erro.message)}
-                </td>
-            </tr>
-        `;
-
-        mostrarAviso(
-            erro.message,
+        mostrarMensagem(
+            "Não foi possível carregar a configuração das quotas.",
             "erro"
         );
-
-        if (elementos.contadorResultados) {
-            elementos.contadorResultados.textContent =
-                "0 registos encontrados";
-        }
     }
 }
 
-/* =========================================================
-   INDICADORES FINANCEIROS
-========================================================= */
+/* ==========================================
+   CARREGAR QUOTAS
+========================================== */
 
-function actualizarIndicadores() {
+async function carregarQuotas() {
+    esconderMensagem();
 
-    const total = todasQuotas.length;
-
-    const valorTotal = todasQuotas.reduce(
-        (soma, quota) => soma + obterValorQuota(quota),
-        0
-    );
-
-    const recebido = todasQuotas.reduce(
-        (soma, quota) => soma + obterValorPago(quota),
-        0
-    );
-
-    const porReceber = todasQuotas.reduce(
-        (soma, quota) => soma + obterSaldo(quota),
-        0
-    );
-
-    elementos.totalQuotas.textContent = total;
-
-    elementos.valorTotal.textContent =
-        formatarValor(valorTotal);
-
-    elementos.valorPago.textContent =
-        formatarValor(recebido);
-
-    elementos.valorPendente.textContent =
-        formatarValor(porReceber);
-}
-
-/* =========================================================
-   FILTROS
-========================================================= */
-
-function obterQuotasFiltradas() {
-
-    const pesquisa =
-        elementos.pesquisaApartamento.value
-            .trim()
-            .toLowerCase();
-
-    const estadoSeleccionado =
-        elementos.filtroEstado.value;
-
-    return todasQuotas
-
-        .filter(quota => {
-
-            const apartamento = String(
-                quota.apartamento ||
-                quota.numeroApartamento ||
-                ""
-            ).toLowerCase();
-
-            const correspondeApartamento =
-                !pesquisa ||
-                apartamento.includes(pesquisa);
-
-            const correspondeEstado =
-                !estadoSeleccionado ||
-                normalizarEstado(quota.estado) === estadoSeleccionado;
-
-            return (
-                correspondeApartamento &&
-                correspondeEstado
-            );
-        })
-
-        .sort((a, b) => {
-
-            return obterNumeroApartamento(a.apartamento) -
-                obterNumeroApartamento(b.apartamento);
-        });
-}
-
-/* =========================================================
-   APRESENTAR QUOTAS
-========================================================= */
-
-function apresentarQuotas() {
-
-    const quotas = obterQuotasFiltradas();
-
-    elementos.contadorResultados.textContent =
-        `${quotas.length} ${
-            quotas.length === 1
-                ? "registo encontrado"
-                : "registos encontrados"
-        }`;
-
-    if (quotas.length === 0) {
-
-        elementos.listaQuotas.innerHTML = `
+    if (elementos.tabela) {
+        elementos.tabela.innerHTML = `
             <tr>
                 <td colspan="5" class="table-message">
-                    Não existem quotas para os filtros seleccionados.
+                    A carregar quotas...
                 </td>
             </tr>
         `;
+    }
 
+    try {
+        const periodo =
+            elementos.filtroPeriodo?.value || PRIMEIRO_PERIODO;
+
+        const dados = await chamarAPI(
+            `/quotas?periodo=${encodeURIComponent(periodo)}`
+        );
+
+        quotasCarregadas = Array.isArray(dados)
+            ? dados
+            : dados.quotas || [];
+
+        if (elementos.periodoResumo) {
+            elementos.periodoResumo.textContent =
+                obterNomeMes(periodo);
+        }
+
+        actualizarIndicadores();
+        apresentarQuotas();
+
+    } catch (erro) {
+        console.error("Erro ao carregar quotas:", erro);
+
+        if (elementos.tabela) {
+            elementos.tabela.innerHTML = `
+                <tr>
+                    <td colspan="5" class="table-message">
+                        Não foi possível carregar as quotas.
+                    </td>
+                </tr>
+            `;
+        }
+
+        mostrarMensagem(erro.message, "erro");
+    }
+}
+
+/* ==========================================
+   INDICADORES FINANCEIROS
+========================================== */
+
+function actualizarIndicadores() {
+    const total = quotasCarregadas.length;
+
+    const valorTotal = quotasCarregadas.reduce(
+        (soma, quota) => soma + Number(quota.valor || 0),
+        0
+    );
+
+    const valorPago = quotasCarregadas.reduce(
+        (soma, quota) => soma + Number(quota.valorPago || 0),
+        0
+    );
+
+    const valorPendente = quotasCarregadas.reduce(
+        (soma, quota) => soma + calcularSaldo(quota),
+        0
+    );
+
+    if (elementos.totalQuotas) {
+        elementos.totalQuotas.textContent = total;
+    }
+
+    if (elementos.valorTotal) {
+        elementos.valorTotal.textContent = formatarValor(valorTotal);
+    }
+
+    if (elementos.valorPago) {
+        elementos.valorPago.textContent = formatarValor(valorPago);
+    }
+
+    if (elementos.valorPendente) {
+        elementos.valorPendente.textContent =
+            formatarValor(valorPendente);
+    }
+}
+
+/* ==========================================
+   ESTADOS
+========================================== */
+
+function obterClasseEstado(estado) {
+    const classes = {
+        paga: "estado-paga",
+        parcialmente_paga: "estado-parcial",
+        pendente: "estado-pendente",
+        em_atraso: "estado-atraso",
+        em_validacao: "estado-validacao"
+    };
+
+    return classes[normalizarEstado(estado)] || "estado-pendente";
+}
+
+function obterTextoEstado(estado) {
+    const textos = {
+        paga: "Paga",
+        parcialmente_paga: "Parcialmente paga",
+        pendente: "Pendente",
+        em_atraso: "Em atraso",
+        em_validacao: "Em validação"
+    };
+
+    return textos[normalizarEstado(estado)] || estado || "Pendente";
+}
+
+/* ==========================================
+   APRESENTAR QUOTAS
+========================================== */
+
+function apresentarQuotas() {
+    if (!elementos.tabela) return;
+
+    const pesquisa = elementos.pesquisa?.value
+        .trim()
+        .toLowerCase() || "";
+
+    const estadoFiltro = normalizarEstado(
+        elementos.filtroEstado?.value || ""
+    );
+
+    const filtradas = quotasCarregadas.filter(quota => {
+        const apartamento = String(
+            quota.apartamento || ""
+        ).toLowerCase();
+
+        const estado = normalizarEstado(quota.estado);
+
+        return (
+            apartamento.includes(pesquisa) &&
+            (!estadoFiltro || estado === estadoFiltro)
+        );
+    });
+
+    if (elementos.contador) {
+        elementos.contador.textContent =
+            `${filtradas.length} registos encontrados`;
+    }
+
+    if (!filtradas.length) {
+        elementos.tabela.innerHTML = `
+            <tr>
+                <td colspan="5" class="table-message">
+                    Não existem quotas para apresentar.
+                </td>
+            </tr>
+        `;
         return;
     }
 
-    elementos.listaQuotas.innerHTML = quotas.map(quota => {
+    elementos.tabela.innerHTML = filtradas.map(quota => {
+        const apartamento = escaparHTML(quota.apartamento || "—");
+        const periodo = escaparHTML(obterNomeMes(quota.periodo));
+        const valor = formatarValor(quota.valor);
+        const vencimento = escaparHTML(formatarData(quota.dataVencimento));
 
-        const apartamento =
-            quota.apartamento ||
-            quota.numeroApartamento ||
-            "—";
-
-        const periodo = obterPeriodo(quota);
-
-        const valor = obterValorQuota(quota);
-
-        const vencimento = obterVencimento(quota);
-
-        const estado = obterEstadoVisual(quota.estado);
+        const classe = obterClasseEstado(quota.estado);
+        const estado = escaparHTML(obterTextoEstado(quota.estado));
 
         return `
             <tr>
+                <td><strong>${apartamento}</strong></td>
+                <td>${periodo}</td>
+                <td class="valor-coluna">${valor}</td>
+                <td>${vencimento}</td>
                 <td>
-                    <strong>
-                        ${escaparHTML(apartamento)}
-                    </strong>
-                </td>
-
-                <td>
-                    ${escaparHTML(obterNomeMes(periodo))}
-                </td>
-
-                <td class="valor-coluna">
-                    ${escaparHTML(formatarValor(valor))}
-                </td>
-
-                <td>
-                    ${escaparHTML(formatarData(vencimento))}
-                </td>
-
-                <td>
-                    <span class="estado-badge ${estado.classe}">
-                        ${escaparHTML(estado.texto)}
+                    <span class="estado-badge ${classe}">
+                        ${estado}
                     </span>
                 </td>
             </tr>
         `;
-
     }).join("");
 }
 
-/* =========================================================
-   MODAL DE GERAÇÃO
-========================================================= */
+/* ==========================================
+   MODAL
+========================================== */
 
 function abrirModal() {
+    if (!elementos.modal) return;
 
-    esconderAviso(elementos.mensagemGeracao);
+    if (elementos.periodoGeracao && elementos.filtroPeriodo) {
+        elementos.periodoGeracao.value =
+            elementos.filtroPeriodo.value || PRIMEIRO_PERIODO;
+    }
 
-    elementos.periodoGeracao.value =
-        elementos.filtroPeriodo.value ||
-        periodoActual;
+    if (elementos.mensagemGeracao) {
+        elementos.mensagemGeracao.hidden = true;
+    }
 
-    elementos.modalGerar.hidden = false;
-
-    document.body.classList.add("modal-open");
+    elementos.modal.hidden = false;
 }
 
 function fecharModal() {
-
-    if (geracaoEmCurso) return;
-
-    elementos.modalGerar.hidden = true;
-
-    document.body.classList.remove("modal-open");
-
-    esconderAviso(elementos.mensagemGeracao);
+    if (elementos.modal) {
+        elementos.modal.hidden = true;
+    }
 }
 
-/* =========================================================
+/* ==========================================
    GERAR QUOTAS
-========================================================= */
+========================================== */
 
 async function gerarQuotas() {
+    if (envioEmCurso) return;
 
-    if (geracaoEmCurso) return;
-
-    const periodo =
-        elementos.periodoGeracao.value;
+    const periodo = elementos.periodoGeracao?.value;
 
     if (!periodo || !/^\d{4}-(0[1-9]|1[0-2])$/.test(periodo)) {
-
-        mostrarAviso(
-            "Selecciona um período válido.",
-            "erro",
-            elementos.mensagemGeracao
-        );
-
-        return;
-    }
-
-    const [ano, mes] = periodo.split("-").map(Number);
-
-    if (ano < 2027) {
-
-        mostrarAviso(
-            "O período seleccionado não pode ser anterior a Janeiro de 2027.",
-            "erro",
-            elementos.mensagemGeracao
-        );
-
-        return;
-    }
-
-    geracaoEmCurso = true;
-
-    elementos.confirmarGeracao.disabled = true;
-
-    elementos.confirmarGeracao.textContent =
-        "A gerar...";
-
-    esconderAviso(elementos.mensagemGeracao);
-
-    try {
-
-        console.log(
-            "A solicitar geração de quotas:",
-            periodo
-        );
-
-        const resultado = await chamarAPI(
-            "/quotas/gerar",
-            {
-                method: "POST",
-
-                body: JSON.stringify({
-                    periodo
-                })
-            }
-        );
-
-        console.log(
-            "Resultado da geração:",
-            resultado
-        );
-
-        mostrarAviso(
-            resultado.mensagem ||
-            resultado.message ||
-            "Operação de geração concluída.",
-            "sucesso",
-            elementos.mensagemGeracao
-        );
-
-        // Actualizar o período apresentado
-        elementos.filtroPeriodo.value = periodo;
-
-        periodoActual = periodo;
-
-        // Consultar novamente os registos no servidor
-        await carregarQuotas();
-
-        // Não fechar automaticamente se a actualização falhar.
-        if (todasQuotas.length > 0) {
-
-            setTimeout(() => {
-
-                elementos.modalGerar.hidden = true;
-
-                document.body.classList.remove("modal-open");
-
-            }, 1500);
+        if (elementos.mensagemGeracao) {
+            elementos.mensagemGeracao.textContent =
+                "Selecciona um período válido.";
+            elementos.mensagemGeracao.className = "notice notice-erro";
+            elementos.mensagemGeracao.hidden = false;
         }
-
-    } catch (erro) {
-
-        console.error(
-            "Erro ao gerar quotas:",
-            erro
-        );
-
-        mostrarAviso(
-            erro.message ||
-            "Não foi possível gerar as quotas.",
-            "erro",
-            elementos.mensagemGeracao
-        );
-
-    } finally {
-
-        geracaoEmCurso = false;
-
-        elementos.confirmarGeracao.disabled = false;
-
-        elementos.confirmarGeracao.textContent =
-            "Confirmar geração";
+        return;
     }
-}
 
-/* =========================================================
-   EXPORTAR CSV
-========================================================= */
-
-function exportarCSV() {
-
-    const quotas = obterQuotasFiltradas();
-
-    if (quotas.length === 0) {
-
-        mostrarAviso(
-            "Não existem registos para exportar.",
+    if (periodo < PRIMEIRO_PERIODO) {
+        mostrarMensagem(
+            "A geração de quotas começa em Janeiro de 2027.",
             "erro"
         );
-
         return;
     }
 
-    const linhas = [
-        [
-            "Apartamento",
-            "Periodo",
-            "Valor",
-            "Vencimento",
-            "Estado"
-        ]
-    ];
+    envioEmCurso = true;
+    definirCarregamento(true);
 
-    quotas.forEach(quota => {
+    try {
+        const resultado = await chamarAPI("/quotas/gerar", {
+            method: "POST",
+            body: JSON.stringify({ periodo })
+        });
 
-        const estado =
-            obterEstadoVisual(quota.estado);
+        fecharModal();
 
-        linhas.push([
+        mostrarMensagem(
+            `${resultado.mensagem || "Processamento concluído."} ` +
+            `Criadas: ${resultado.criadas ?? 0}. ` +
+            `Já existentes: ${resultado.existentes ?? 0}.`,
+            "sucesso"
+        );
 
-            quota.apartamento ||
-            quota.numeroApartamento ||
-            "",
-
-            obterNomeMes(obterPeriodo(quota)),
-
-            obterValorQuota(quota),
-
-            formatarData(obterVencimento(quota)),
-
-            estado.texto
-        ]);
-    });
-
-    const csv = "\uFEFF" + linhas
-
-        .map(linha => linha
-
-            .map(valor =>
-                `"${String(valor ?? "").replaceAll('"', '""')}"`
-            )
-
-            .join(";")
-        )
-
-        .join("\r\n");
-
-    const ficheiro = new Blob(
-        [csv],
-        {
-            type: "text/csv;charset=utf-8;"
+        if (elementos.filtroPeriodo) {
+            elementos.filtroPeriodo.value = periodo;
         }
-    );
 
-    const url = URL.createObjectURL(ficheiro);
+        await carregarQuotas();
 
-    const link = document.createElement("a");
+    } catch (erro) {
+        console.error("Erro ao gerar quotas:", erro);
 
-    link.href = url;
+        if (elementos.mensagemGeracao) {
+            elementos.mensagemGeracao.textContent = erro.message;
+            elementos.mensagemGeracao.className = "notice notice-erro";
+            elementos.mensagemGeracao.hidden = false;
+        } else {
+            mostrarMensagem(erro.message, "erro");
+        }
 
-    link.download = `quotas-${periodoActual}.csv`;
-
-    document.body.appendChild(link);
-
-    link.click();
-
-    link.remove();
-
-    URL.revokeObjectURL(url);
+    } finally {
+        envioEmCurso = false;
+        definirCarregamento(false);
+    }
 }
 
-/* =========================================================
-   EVENTOS
-========================================================= */
+/* ==========================================
+   EXPORTAR PDF
+========================================== */
 
-function configurarEventos() {
-
-    if (eventosConfigurados) return;
-
-    eventosConfigurados = true;
-
-    elementos.filtroPeriodo.addEventListener(
-        "change",
-        carregarQuotas
-    );
-
-    elementos.pesquisaApartamento.addEventListener(
-        "input",
-        apresentarQuotas
-    );
-
-    elementos.filtroEstado.addEventListener(
-        "change",
-        apresentarQuotas
-    );
-
-    elementos.actualizarBtn.addEventListener(
-        "click",
-        async () => {
-
-            elementos.actualizarBtn.disabled = true;
-
-            elementos.actualizarBtn.textContent =
-                "A actualizar...";
-
-            try {
-
-                await carregarConfiguracao();
-
-                await carregarQuotas();
-
-            } finally {
-
-                elementos.actualizarBtn.disabled = false;
-
-                elementos.actualizarBtn.textContent =
-                    "Actualizar";
-            }
-        }
-    );
-
-    elementos.gerarQuotasBtn.addEventListener(
-        "click",
-        abrirModal
-    );
-
-    elementos.fecharModal.addEventListener(
-        "click",
-        fecharModal
-    );
-
-    elementos.cancelarGeracao.addEventListener(
-        "click",
-        fecharModal
-    );
-
-    elementos.confirmarGeracao.addEventListener(
-        "click",
-        gerarQuotas
-    );
-
-    elementos.exportarBtn.addEventListener(
-        "click",
-        exportarCSV
-    );
-
-    elementos.modalGerar.addEventListener(
-        "click",
-        evento => {
-
-            if (evento.target === elementos.modalGerar) {
-                fecharModal();
-            }
-        }
-    );
-
-    elementos.logoutBtn.addEventListener(
-        "click",
-        async () => {
-
-            try {
-
-                await signOut(auth);
-
-                window.location.href =
-                    "/src/pages/login.html";
-
-            } catch (erro) {
-
-                console.error(
-                    "Erro ao terminar sessão:",
-                    erro
-                );
-
-                alert(
-                    "Não foi possível terminar sessão."
-                );
-            }
-        }
-    );
-}
-
-/* =========================================================
-   INICIALIZAÇÃO
-========================================================= */
-
-onAuthStateChanged(auth, async utilizador => {
-
-    if (!utilizador) {
-
-        window.location.href =
-            "/src/pages/login.html";
-
+function exportarPDF() {
+    if (!quotasCarregadas.length) {
+        mostrarMensagem(
+            "Não existem quotas para exportar.",
+            "erro"
+        );
         return;
     }
 
     try {
+        const periodo =
+            elementos.filtroPeriodo?.value || PRIMEIRO_PERIODO;
 
-        verificarElementos();
+        const periodoTexto = obterNomeMes(periodo);
 
-        const autorizado =
-            await validarAdministrador(utilizador);
+        const pdf = new jsPDF({
+            orientation: "landscape",
+            unit: "mm",
+            format: "a4"
+        });
+
+        const largura = pdf.internal.pageSize.getWidth();
+        const altura = pdf.internal.pageSize.getHeight();
+
+        const totalQuotas = quotasCarregadas.length;
+
+        const valorTotal = quotasCarregadas.reduce(
+            (soma, quota) =>
+                soma + Number(quota.valor || 0),
+            0
+        );
+
+        const valorPago = quotasCarregadas.reduce(
+            (soma, quota) =>
+                soma + Number(quota.valorPago || 0),
+            0
+        );
+
+        const valorPendente = quotasCarregadas.reduce(
+            (soma, quota) =>
+                soma + calcularSaldo(quota),
+            0
+        );
+
+        const formatarPDF = valor =>
+            new Intl.NumberFormat("pt-AO", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(Number(valor || 0)) + " Kz";
+
+        const dataEmissao = new Date().toLocaleDateString("pt-AO");
+
+        /* CABEÇALHO */
+
+        pdf.setFillColor(17, 31, 57);
+        pdf.rect(0, 0, largura, 35, "F");
+
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(19);
+
+        pdf.text(
+            "CONDOMINIO Q18 KILAMBA",
+            14,
+            15
+        );
+
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(10);
+
+        pdf.text(
+            "RELATORIO DE QUOTAS E COBRANCAS",
+            14,
+            23
+        );
+
+        pdf.setFontSize(9);
+
+        pdf.text(
+            `Periodo: ${periodoTexto}`,
+            largura - 14,
+            15,
+            { align: "right" }
+        );
+
+        pdf.text(
+            `Emissao: ${dataEmissao}`,
+            largura - 14,
+            23,
+            { align: "right" }
+        );
+
+        /* RESUMO FINANCEIRO */
+
+        const inicioResumo = 44;
+        const espacamento = 5;
+        const margem = 14;
+
+        const larguraCard =
+            (largura - (margem * 2) - (espacamento * 3)) / 4;
+
+        const indicadores = [
+            {
+                titulo: "TOTAL DE QUOTAS",
+                valor: String(totalQuotas)
+            },
+            {
+                titulo: "VALOR TOTAL",
+                valor: formatarPDF(valorTotal)
+            },
+            {
+                titulo: "VALOR RECEBIDO",
+                valor: formatarPDF(valorPago)
+            },
+            {
+                titulo: "VALOR PENDENTE",
+                valor: formatarPDF(valorPendente)
+            }
+        ];
+
+        indicadores.forEach((item, indice) => {
+            const x = margem +
+                indice * (larguraCard + espacamento);
+
+            pdf.setFillColor(245, 247, 250);
+
+            pdf.roundedRect(
+                x,
+                inicioResumo,
+                larguraCard,
+                23,
+                2,
+                2,
+                "F"
+            );
+
+            pdf.setTextColor(90, 100, 115);
+            pdf.setFont("helvetica", "bold");
+            pdf.setFontSize(8);
+
+            pdf.text(
+                item.titulo,
+                x + 4,
+                inicioResumo + 7
+            );
+
+            pdf.setTextColor(17, 31, 57);
+            pdf.setFontSize(11);
+
+            pdf.text(
+                item.valor,
+                x + 4,
+                inicioResumo + 16
+            );
+        });
+
+        /* TABELA */
+
+        const linhas = quotasCarregadas.map(quota => {
+            const valor = Number(quota.valor || 0);
+            const pago = Number(quota.valorPago || 0);
+
+            return [
+                quota.apartamento || "—",
+                obterNomeMes(quota.periodo),
+                formatarPDF(valor),
+                formatarPDF(pago),
+                formatarPDF(calcularSaldo(quota)),
+                formatarData(quota.dataVencimento),
+                obterTextoEstado(quota.estado)
+            ];
+        });
+
+        autoTable(pdf, {
+            startY: 74,
+
+            head: [[
+                "APARTAMENTO",
+                "PERIODO",
+                "VALOR",
+                "VALOR PAGO",
+                "SALDO",
+                "VENCIMENTO",
+                "ESTADO"
+            ]],
+
+            body: linhas,
+
+            theme: "grid",
+
+            margin: {
+                left: 14,
+                right: 14,
+                bottom: 18
+            },
+
+            styles: {
+                font: "helvetica",
+                fontSize: 8,
+                cellPadding: 3,
+                textColor: [45, 55, 72],
+                lineColor: [220, 225, 232],
+                lineWidth: 0.2
+            },
+
+            headStyles: {
+                fillColor: [17, 31, 57],
+                textColor: [255, 255, 255],
+                fontStyle: "bold",
+                halign: "center"
+            },
+
+            alternateRowStyles: {
+                fillColor: [246, 248, 251]
+            },
+
+            columnStyles: {
+                0: { cellWidth: 29, fontStyle: "bold" },
+                1: { cellWidth: 36 },
+                2: { cellWidth: 32, halign: "right" },
+                3: { cellWidth: 32, halign: "right" },
+                4: { cellWidth: 32, halign: "right" },
+                5: { cellWidth: 32, halign: "center" },
+                6: { cellWidth: 34, halign: "center" }
+            },
+
+            didParseCell(data) {
+                if (
+                    data.section !== "body" ||
+                    data.column.index !== 6
+                ) {
+                    return;
+                }
+
+                const estado = normalizarEstado(data.cell.raw);
+
+                if (estado === "paga") {
+                    data.cell.styles.textColor = [22, 128, 70];
+                } else if (estado === "em_atraso") {
+                    data.cell.styles.textColor = [190, 45, 45];
+                } else if (estado === "em_validacao") {
+                    data.cell.styles.textColor = [180, 120, 20];
+                } else {
+                    data.cell.styles.textColor = [100, 100, 100];
+                }
+
+                data.cell.styles.fontStyle = "bold";
+            }
+        });
+
+        /* RODAPÉ E NUMERAÇÃO */
+
+        const totalPaginas = pdf.internal.getNumberOfPages();
+
+        for (let pagina = 1; pagina <= totalPaginas; pagina++) {
+            pdf.setPage(pagina);
+
+            pdf.setDrawColor(220, 225, 232);
+
+            pdf.line(
+                14,
+                altura - 12,
+                largura - 14,
+                altura - 12
+            );
+
+            pdf.setFont("helvetica", "normal");
+            pdf.setFontSize(8);
+            pdf.setTextColor(110, 120, 130);
+
+            pdf.text(
+                "CONDOMINIO Q18 KILAMBA | Relatorio de Quotas",
+                14,
+                altura - 7
+            );
+
+            pdf.text(
+                `Pagina ${pagina} de ${totalPaginas}`,
+                largura - 14,
+                altura - 7,
+                { align: "right" }
+            );
+        }
+
+        pdf.save(`Relatorio-Quotas-Q18-${periodo}.pdf`);
+
+        mostrarMensagem(
+            "Relatório PDF gerado com sucesso.",
+            "sucesso"
+        );
+
+    } catch (erro) {
+        console.error("Erro ao gerar PDF:", erro);
+
+        mostrarMensagem(
+            "Não foi possível gerar o relatório PDF.",
+            "erro"
+        );
+    }
+}
+
+/* ==========================================
+   MENU RESPONSIVO
+========================================== */
+
+function inicializarMenuMobile() {
+    const botao = document.getElementById("menuToggle");
+    const sidebar = document.querySelector(".sidebar");
+
+    if (!botao || !sidebar) {
+        console.error("Menu: botão ou sidebar não encontrados.");
+        return;
+    }
+
+    let overlay = document.querySelector(".sidebar-overlay");
+
+    if (!overlay) {
+        overlay = document.createElement("div");
+        overlay.className = "sidebar-overlay";
+        document.body.appendChild(overlay);
+    }
+
+    function abrirMenu() {
+        sidebar.classList.add("active");
+        overlay.classList.add("active");
+        document.body.classList.add("menu-aberto");
+
+        botao.innerHTML = '<i class="fas fa-times"></i>';
+        botao.setAttribute("aria-expanded", "true");
+        botao.setAttribute("aria-label", "Fechar menu");
+    }
+
+    function fecharMenu() {
+        sidebar.classList.remove("active");
+        overlay.classList.remove("active");
+        document.body.classList.remove("menu-aberto");
+
+        botao.innerHTML = '<i class="fas fa-bars"></i>';
+        botao.setAttribute("aria-expanded", "false");
+        botao.setAttribute("aria-label", "Abrir menu");
+    }
+
+    botao.addEventListener("click", event => {
+        event.preventDefault();
+
+        if (sidebar.classList.contains("active")) {
+            fecharMenu();
+        } else {
+            abrirMenu();
+        }
+    });
+
+    overlay.addEventListener("click", fecharMenu);
+
+    sidebar.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", fecharMenu);
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") fecharMenu();
+    });
+
+    window.addEventListener("resize", () => {
+        if (window.innerWidth > 768) fecharMenu();
+    });
+
+    window.addEventListener("orientationchange", fecharMenu);
+
+    fecharMenu();
+}
+
+/* ==========================================
+   EVENTOS
+========================================== */
+
+elementos.filtroPeriodo?.addEventListener(
+    "change",
+    carregarQuotas
+);
+
+elementos.pesquisa?.addEventListener(
+    "input",
+    apresentarQuotas
+);
+
+elementos.filtroEstado?.addEventListener(
+    "change",
+    apresentarQuotas
+);
+
+elementos.botaoActualizar?.addEventListener(
+    "click",
+    carregarQuotas
+);
+
+elementos.botaoExportar?.addEventListener(
+    "click",
+    exportarPDF
+);
+
+elementos.botaoGerar?.addEventListener(
+    "click",
+    abrirModal
+);
+
+elementos.confirmarGeracao?.addEventListener(
+    "click",
+    gerarQuotas
+);
+
+elementos.cancelarGeracao?.addEventListener(
+    "click",
+    fecharModal
+);
+
+elementos.fecharModal?.addEventListener(
+    "click",
+    fecharModal
+);
+
+elementos.modal?.addEventListener("click", event => {
+    if (event.target === elementos.modal) {
+        fecharModal();
+    }
+});
+
+elementos.logout?.addEventListener("click", async () => {
+    try {
+        await signOut(auth);
+        window.location.replace("../../index.html");
+    } catch (erro) {
+        console.error("Erro ao terminar sessão:", erro);
+
+        mostrarMensagem(
+            "Não foi possível terminar a sessão.",
+            "erro"
+        );
+    }
+});
+
+/* ==========================================
+   INICIALIZAÇÃO
+========================================== */
+
+inicializarMenuMobile();
+
+async function iniciarPagina() {
+    if (paginaInicializada) return;
+
+    paginaInicializada = true;
+
+    if (elementos.filtroPeriodo && !elementos.filtroPeriodo.value) {
+        elementos.filtroPeriodo.value = PRIMEIRO_PERIODO;
+    }
+
+    if (elementos.periodoGeracao && !elementos.periodoGeracao.value) {
+        elementos.periodoGeracao.value = PRIMEIRO_PERIODO;
+    }
+
+    await carregarConfiguracao();
+    await carregarQuotas();
+}
+
+onAuthStateChanged(auth, async utilizador => {
+    if (!utilizador) {
+        window.location.replace("../../index.html");
+        return;
+    }
+
+    utilizadorActual = utilizador;
+
+    try {
+        const autorizado = await validarAdministrador(utilizador);
 
         if (!autorizado) return;
 
-        configurarEventos();
-
-        await carregarConfiguracao();
-
-        await carregarQuotas();
-
-        console.log(
-            "Gestão de quotas inicializada correctamente."
-        );
+        await iniciarPagina();
 
     } catch (erro) {
+        console.error("Erro ao iniciar quotas:", erro);
 
-        console.error(
-            "Erro ao inicializar a página:",
-            erro
-        );
-
-        mostrarAviso(
-            erro.message ||
-            "Ocorreu um erro ao abrir a gestão de quotas.",
+        mostrarMensagem(
+            erro.message || "Não foi possível iniciar a página.",
             "erro"
         );
     }

@@ -1,0 +1,159 @@
+﻿<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Despesas do Condomínio | Q18</title>
+    <link rel="stylesheet" href="../css/painel-moradores.css">
+    <link rel="stylesheet" href="../css/despesas-morador.css">
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">CONDOMÍNIO <span>Q18</span></div>
+        <p class="menu-label">ÁREA DO MORADOR</p>
+
+        <a href="painel-moradores.html" class="nav-link">
+            <i class="fa-solid fa-house"></i><span>Painel inicial</span>
+        </a>
+        <a href="painel-moradores.html#meu-apartamento" class="nav-link">
+            <i class="fa-solid fa-building"></i><span>Meu apartamento</span>
+        </a>
+        <a href="pagamentos.html" class="nav-link">
+            <i class="fa-solid fa-money-bill-transfer"></i><span>Pagamentos</span>
+        </a>
+        <a href="despesas-morador.html" class="nav-link active">
+            <i class="fa-solid fa-receipt"></i><span>Despesas</span>
+        </a>
+        <a href="painel-moradores.html#comunicados" class="nav-link">
+            <i class="fa-solid fa-bullhorn"></i><span>Comunicados</span>
+        </a>
+        <a href="painel-moradores.html#ocorrencias" class="nav-link">
+            <i class="fa-solid fa-clipboard-list"></i><span>Ocorrências</span>
+        </a>
+        <a href="painel-moradores.html#contactos" class="nav-link">
+            <i class="fa-solid fa-phone"></i><span>Contactos</span>
+        </a>
+
+        <div class="sidebar-bottom">
+            <a href="alterar-password.html" class="nav-link">
+                <i class="fa-solid fa-lock"></i><span>Alterar palavra-passe</span>
+            </a>
+            <button id="logoutBtn" class="logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i><span>Terminar sessão</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content despesas-main">
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div>
+                <span class="topbar-caption">CONDOMÍNIO Q18</span>
+                <h1>Despesas do Condomínio</h1>
+            </div>
+            <div class="user-mini">
+                <div class="user-avatar"><i class="fa-solid fa-user"></i></div>
+                <div>
+                    <strong id="nomeTopo">A carregar...</strong>
+                    <small id="apartamentoTopo">Morador</small>
+                </div>
+            </div>
+        </header>
+
+        <section class="despesas-intro">
+            <div>
+                <span class="eyebrow">TRANSPARÊNCIA FINANCEIRA</span>
+                <h2>Consulta das despesas</h2>
+                <p>Consulta as despesas do condomínio que já foram aprovadas pela administração.</p>
+            </div>
+            <button class="btn-actualizar" id="btnActualizar">
+                <i class="fa-solid fa-rotate"></i> Actualizar
+            </button>
+        </section>
+
+        <div id="mensagemErro" class="message-error" role="alert"></div>
+
+        <section class="despesas-resumo">
+            <article class="despesa-resumo-card">
+                <div class="resumo-icon"><i class="fa-solid fa-wallet"></i></div>
+                <div>
+                    <span>Total de despesas aprovadas</span>
+                    <strong id="totalGeral">0 Kz</strong>
+                </div>
+            </article>
+            <article class="despesa-resumo-card">
+                <div class="resumo-icon"><i class="fa-solid fa-calendar-days"></i></div>
+                <div>
+                    <span>Total do mês actual</span>
+                    <strong id="totalMes">0 Kz</strong>
+                </div>
+            </article>
+            <article class="despesa-resumo-card">
+                <div class="resumo-icon"><i class="fa-solid fa-file-invoice"></i></div>
+                <div>
+                    <span>Registos aprovados</span>
+                    <strong id="totalRegistos">0</strong>
+                </div>
+            </article>
+        </section>
+
+        <section class="despesas-lista-card">
+            <div class="despesas-lista-heading">
+                <div>
+                    <span class="section-kicker">HISTÓRICO</span>
+                    <h3>Despesas registadas</h3>
+                    <p>Os valores apresentados correspondem a despesas aprovadas.</p>
+                </div>
+            </div>
+
+            <div class="despesas-filtros">
+                <label class="campo-pesquisa">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input id="pesquisa" type="search" placeholder="Pesquisar descrição ou beneficiário...">
+                </label>
+                <select id="filtroCategoria" aria-label="Filtrar por categoria">
+                    <option value="">Todas as categorias</option>
+                </select>
+                <select id="filtroPeriodo" aria-label="Filtrar por mês">
+                    <option value="">Todos os meses</option>
+                </select>
+            </div>
+
+            <div class="despesas-tabela-wrap">
+                <table class="despesas-tabela">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Descrição</th>
+                            <th>Categoria</th>
+                            <th>Beneficiário</th>
+                            <th>Referência</th>
+                            <th class="valor-col">Valor</th>
+                            <th>Comprovativo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaDespesas">
+                        <tr><td colspan="7" class="estado-tabela">A carregar despesas...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="despesas-rodape">
+                <span id="contadorResultados">0 registos</span>
+                <strong id="somaResultados">Total apresentado: 0 Kz</strong>
+            </div>
+        </section>
+
+        <p class="nota-transparencia">
+            <i class="fa-solid fa-circle-info"></i>
+            Esta página é apenas para consulta. A criação, alteração e aprovação de despesas são da responsabilidade da administração.
+        </p>
+    </main>
+
+    <script type="module" src="../js/despesas-morador.js"></script>
+</body>
+</html>

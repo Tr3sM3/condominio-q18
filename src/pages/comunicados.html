@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#293526">
+    <title>Comunicados | Condomínio Q18</title>
+
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="/src/css/moradores.css">
+    <link rel="stylesheet" href="/src/css/conteudos-condominio.css">
+</head>
+
+<body data-modulo="comunicados">
+
+<aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            CONDOMÍNIO <span>Q18</span>
+        </div>
+
+        <p>MENU PRINCIPAL</p>
+
+        <nav>
+            <a href="/src/pages/admin.html">
+                <i class="fas fa-chart-line"></i>
+                <span>Painel inicial</span>
+            </a>
+
+            <a href="/src/pages/apartamentos.html">
+                <i class="fas fa-building"></i>
+                <span>Apartamentos</span>
+            </a>
+
+            <a href="/src/pages/moradores.html">
+                <i class="fas fa-users"></i>
+                <span>Moradores</span>
+            </a>
+            <a href="/src/pages/multas.html">
+                <i class="fas fa-gavel"></i>
+                <span>Multas</span>
+            </a>
+
+            <details class="sidebar-group">
+                <summary>
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span>Administração</span>
+                    <i class="fas fa-chevron-down submenu-arrow"></i>
+                </summary>
+
+                <div class="submenu">
+                    <a href="/src/pages/administradores.html">
+                        <i class="fas fa-user-cog"></i>
+                        <span>Gestão de administradores</span>
+                    </a>
+
+                    <a href="/src/pages/validar-pagamentos.html">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Validar pagamentos</span>
+                    </a>
+
+                    <a href="/src/pages/quotas.html">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <span>Quotas e cobranças</span>
+                    </a>
+
+                    <a href="/src/pages/despesas.html">
+                        <i class="fas fa-wallet"></i>
+                        <span>Despesas</span>
+                    </a>
+
+                    <a href="/src/pages/actividades.html">
+                        <i class="fas fa-clock-rotate-left"></i>
+                        <span>Actividades</span>
+                    </a>
+                </div>
+            </details>
+
+            <a href="/src/pages/comunicados.html" class="active" class="active" class="active">
+                <i class="fas fa-bullhorn"></i>
+                <span>Comunicados</span>
+            </a>
+
+            <a href="/src/pages/ocorrencias.html">
+                <i class="fas fa-clipboard-list"></i>
+                <span>Ocorrências</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <button id="logoutBtn" type="button">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Terminar sessão</span>
+            </button>
+        </div>
+
+    </aside>
+
+<main class="main-content">
+
+    <header class="topbar">
+        <div class="topbar-left">
+            <button type="button" class="menu-toggle" id="menuToggle"
+                aria-label="Abrir menu" aria-expanded="false" aria-controls="sidebar">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <div>
+                <h1>Comunicados</h1>
+                <p>Criação e gestão dos comunicados do Condomínio Q18.</p>
+            </div>
+        </div>
+
+        <div class="admin-label" id="nomeAdministrador">A verificar...</div>
+    </header>
+
+    <section class="conteudo-estatisticas">
+        <article class="conteudo-stat">
+            <span>Total de registos</span>
+            <strong id="totalRegistos">0</strong>
+        </article>
+
+        <article class="conteudo-stat">
+            <span id="rotuloEstadoUm">Publicados</span>
+            <strong id="totalEstadoUm">0</strong>
+        </article>
+
+        <article class="conteudo-stat">
+            <span id="rotuloEstadoDois">Rascunhos</span>
+            <strong id="totalEstadoDois">0</strong>
+        </article>
+    </section>
+
+    <section class="conteudo-painel">
+        <div class="conteudo-cabecalho">
+            <div>
+                <h2 id="tituloFormulario">Criar Comunicados</h2>
+                <p id="descricaoFormulario">Preenche os campos para registar um novo conteúdo.</p>
+            </div>
+        </div>
+
+        <form id="formConteudo" class="conteudo-formulario">
+
+            <input type="hidden" id="registoId">
+
+            <div class="campo-conteudo">
+                <label for="tituloConteudo">Título</label>
+                <input id="tituloConteudo" type="text" maxlength="120"
+                    minlength="3" required placeholder="Escreve o título">
+            </div>
+
+            <div class="campo-conteudo">
+                <label id="rotuloDescricao" for="descricaoConteudo">Mensagem</label>
+                <textarea id="descricaoConteudo" rows="5" maxlength="5000"
+                    minlength="5" required placeholder="Escreve o conteúdo"></textarea>
+            </div>
+
+            <div id="camposComunicado" class="campos-extra">
+                <div class="campo-conteudo">
+                    <label for="prioridadeConteudo">Prioridade</label>
+                    <select id="prioridadeConteudo">
+                        <option value="normal">Normal</option>
+                        <option value="alta">Alta</option>
+                        <option value="urgente">Urgente</option>
+                    </select>
+                </div>
+
+                <div class="campo-conteudo">
+                    <label for="estadoComunicado">Estado inicial</label>
+                    <select id="estadoComunicado">
+                        <option value="rascunho">Guardar como rascunho</option>
+                        <option value="publicado">Publicar imediatamente</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="camposOcorrencia" class="campos-extra" hidden>
+                <div class="campo-conteudo">
+                    <label for="destinoOcorrencia">Destinatários</label>
+                    <select id="destinoOcorrencia">
+                        <option value="geral">Geral — todos os moradores</option>
+                        <option value="apartamento">Um apartamento específico</option>
+                    </select>
+                </div>
+
+                <div class="campo-conteudo" id="campoApartamento" hidden>
+                    <label for="apartamentoOcorrencia">Apartamento</label>
+                    <select id="apartamentoOcorrencia">
+                        <option value="">Seleccionar apartamento</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="conteudo-acoes-formulario">
+                <button type="submit" class="botao-principal" id="guardarConteudo">
+                    <i class="fas fa-save"></i>
+                    Guardar
+                </button>
+
+                <button type="button" class="botao-secundario" id="cancelarEdicao" hidden>
+                    Cancelar edição
+                </button>
+            </div>
+
+            <p id="mensagemFormulario" class="conteudo-mensagem"
+                role="status" aria-live="polite"></p>
+        </form>
+    </section>
+
+    <section class="conteudo-painel">
+        <div class="conteudo-cabecalho">
+            <div>
+                <h2 id="tituloLista">Registos existentes</h2>
+                <p>Consulta e gere os conteúdos do condomínio.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-filtros">
+            <input id="pesquisaConteudo" type="search"
+                placeholder="Pesquisar por título ou conteúdo..."
+                aria-label="Pesquisar registos">
+
+            <select id="filtroEstado" aria-label="Filtrar por estado">
+                <option value="">Todos os estados</option>
+            </select>
+        </div>
+
+        <p id="mensagemLista" class="conteudo-mensagem"
+            role="status" aria-live="polite">A carregar registos...</p>
+
+        <div id="listaConteudos" class="lista-conteudos"></div>
+    </section>
+
+</main>
+
+<div class="sidebar-overlay" aria-hidden="true"></div>
+
+<script type="module" src="/src/js/sidebar.js" defer></script>
+<script type="module" src="/src/js/conteudos-condominio.js"></script>
+
+</body>
+</html>
+
+

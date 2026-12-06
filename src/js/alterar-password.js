@@ -1,3 +1,4 @@
+import { API_BASE } from "./api-config.js";
 
 import { auth, db } from "../firebase/config.js";
 
@@ -17,8 +18,7 @@ import {
 // ======================================================
 
 // API publicada no Render
-const API_URL =
-    "https://condominio-q18.onrender.com/api/contas/alterar-password";
+const API_URL = `${API_BASE}/contas/alterar-password`;
 
 // Elementos HTML
 const form = document.getElementById("formAlterarPassword");
@@ -50,7 +50,7 @@ const destinosPermitidos = {
     apartamentos: "./apartamentos.html",
     actividades: "./actividades.html",
     administradores: "./administradores.html",
-    morador: "./painel-morador.html"
+    morador: "./painel-moradores.html"
 };
 
 function obterDestino(role) {
@@ -66,7 +66,7 @@ function obterDestino(role) {
     }
 
     if (role === "resident") {
-        return "./painel-morador.html";
+        return "./painel-moradores.html";
     }
 
     return "./admin.html";
@@ -561,3 +561,4 @@ if (form) {
 // ======================================================
 
 actualizarIndicadores();
+

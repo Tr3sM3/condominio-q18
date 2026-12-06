@@ -1,3 +1,4 @@
+import { API_ORIGIN as API_BASE_URL } from "./api-config.js";
 
 import {
     onAuthStateChanged,
@@ -19,7 +20,6 @@ import {
 // CONFIGURAÇÃO DA API
 // --------------------------------------------------
 
-const API_BASE_URL = "https://condominio-q18.onrender.com";
 
 // --------------------------------------------------
 // ELEMENTOS
@@ -42,19 +42,28 @@ const credenciaisGeradas = elemento("credenciaisGeradas");
 const credencialEmail = elemento("credencialEmail");
 const credencialPassword = elemento("credencialPassword");
 
+const actualizarListaBtn = elemento("actualizarListaBtn");
+const copiarCredenciaisBtn = elemento("copiarCredenciaisBtn");
+
 let utilizadorActual = null;
+let perfilActual = null;
+let carregamentoEmCurso = false;
 
 // --------------------------------------------------
 // MENSAGENS
 // --------------------------------------------------
 
 function mostrarMensagem(texto, tipo = "success") {
+    if (!mensagemGeral) return;
+
     mensagemGeral.textContent = texto;
     mensagemGeral.className = `admin-message ${tipo}`;
     mensagemGeral.style.display = "block";
 }
 
 function limparMensagem() {
+    if (!mensagemGeral) return;
+
     mensagemGeral.textContent = "";
     mensagemGeral.className = "admin-message";
     mensagemGeral.style.display = "none";
@@ -88,14 +97,10 @@ async function chamarAPI(url, opcoes = {}) {
 
     let dados = {};
 
-    // Interpretar resposta do servidor
     if (textoResposta.trim()) {
-
         try {
             dados = JSON.parse(textoResposta);
-
         } catch (erro) {
-
             console.error("Resposta inválida da API:", {
                 url,
                 status: resposta.status,
@@ -108,8 +113,7 @@ async function chamarAPI(url, opcoes = {}) {
         }
     }
 
-    // Verificar erros HTTP
-    if (!resposta.ok) {
+    if (!resposta.ok || dados.sucesso === false) {
 
         console.error("Erro na comunicação com a API:", {
             url,
@@ -133,8 +137,8 @@ async function chamarAPI(url, opcoes = {}) {
 
 function mostrarCredenciais(email, password) {
 
-    credencialEmail.textContent = email;
-    credencialPassword.textContent = password;
+    credencialEmail.textContent = email || "—";
+    credencialPassword.textContent = password || "—";
 
     credenciaisGeradas.hidden = false;
 
@@ -148,116 +152,127 @@ function mostrarCredenciais(email, password) {
 // COPIAR CREDENCIAIS
 // --------------------------------------------------
 
-elemento("copiarCredenciaisBtn").addEventListener("click", async () => {
+if (copiarCredenciaisBtn) {
 
-    const texto =
-        `Condomínio Q18\n` +
-        `E-mail: ${credencialEmail.textContent}\n` +
-        `Palavra-passe temporária: ${credencialPassword.textContent}\n\n` +
-        `Altera a palavra-passe no primeiro acesso.`;
+    copiarCredenciaisBtn.addEventListener("click", async () => {
 
-    try {
+        const texto =
+            `Condomínio Q18\n` +
+            `E-mail: ${credencialEmail.textContent}\n` +
+            `Palavra-passe temporária: ${credencialPassword.textContent}\n\n` +
+            `Altera a palavra-passe no primeiro acesso.`;
 
-        await navigator.clipboard.writeText(texto);
+        try {
 
-        mostrarMensagem(
-            "Credenciais copiadas com sucesso."
-        );
+            await navigator.clipboard.writeText(texto);
 
-    } catch (error) {
+            mostrarMensagem(
+                "Credenciais copiadas com sucesso."
+            );
 
-        console.error("Erro ao copiar credenciais:", error);
+        } catch (error) {
 
-        mostrarMensagem(
-            "Não foi possível copiar automaticamente. Selecciona e copia os dados manualmente.",
-            "error"
-        );
-    }
-});
+            console.error("Erro ao copiar credenciais:", error);
+
+            mostrarMensagem(
+                "Não foi possível copiar automaticamente. Selecciona e copia os dados manualmente.",
+                "error"
+            );
+        }
+    });
+}
 
 // --------------------------------------------------
 // CRIAR ADMINISTRADOR
 // --------------------------------------------------
 
-form.addEventListener("submit", async event => {
+if (form) {
 
-    event.preventDefault();
+    form.addEventListener("submit", async event => {
 
-    limparMensagem();
+        event.preventDefault();
 
-    const nome = nomeInput.value.trim();
-    const email = emailInput.value.trim().toLowerCase();
+        if (criarBtn.disabled) return;
 
-    if (nome.length < 3) {
+        limparMensagem();
 
-        mostrarMensagem(
-            "Introduz o nome completo.",
-            "error"
-        );
+        const nome = nomeInput.value.trim();
+        const email = emailInput.value.trim().toLowerCase();
 
-        return;
-    }
+        if (nome.length < 3) {
 
-    if (!email) {
-
-        mostrarMensagem(
-            "Introduz o endereço de e-mail.",
-            "error"
-        );
-
-        return;
-    }
-
-    criarBtn.disabled = true;
-    textoCriar.textContent = "A criar conta...";
-
-    try {
-
-        const dados = await chamarAPI(
-            "/api/administradores",
-            {
-                method: "POST",
-                body: JSON.stringify({
-                    nome,
-                    email
-                })
-            }
-        );
-
-        if (!dados.palavraPasseTemporaria) {
-            throw new Error(
-                "A conta foi processada, mas o servidor não devolveu a palavra-passe temporária. Verifica a lista de administradores antes de repetir a operação."
+            mostrarMensagem(
+                "Introduz o nome completo.",
+                "error"
             );
+
+            nomeInput.focus();
+            return;
         }
 
-        mostrarCredenciais(
-            dados.email || email,
-            dados.palavraPasseTemporaria
-        );
+        if (!emailInput.checkValidity()) {
 
-        mostrarMensagem(
-            dados.mensagem || "Administrador criado com sucesso."
-        );
+            mostrarMensagem(
+                "Introduz um endereço de e-mail válido.",
+                "error"
+            );
 
-        form.reset();
+            emailInput.focus();
+            return;
+        }
 
-        await carregarAdministradores();
+        criarBtn.disabled = true;
+        textoCriar.textContent = "A criar conta...";
 
-    } catch (error) {
+        try {
 
-        console.error("Erro ao criar administrador:", error);
+            const dados = await chamarAPI(
+                "/api/administradores",
+                {
+                    method: "POST",
+                    body: JSON.stringify({
+                        nome,
+                        email
+                    })
+                }
+            );
 
-        mostrarMensagem(
-            error.message,
-            "error"
-        );
+            if (!dados.palavraPasseTemporaria) {
 
-    } finally {
+                throw new Error(
+                    "A conta foi processada, mas o servidor não devolveu a palavra-passe temporária. Verifica a lista de administradores antes de repetir a operação."
+                );
+            }
 
-        criarBtn.disabled = false;
-        textoCriar.textContent = "Criar administrador";
-    }
-});
+            mostrarCredenciais(
+                dados.email || email,
+                dados.palavraPasseTemporaria
+            );
+
+            mostrarMensagem(
+                dados.mensagem || "Administrador criado com sucesso."
+            );
+
+            form.reset();
+
+            await carregarAdministradores();
+
+        } catch (error) {
+
+            console.error("Erro ao criar administrador:", error);
+
+            mostrarMensagem(
+                error.message,
+                "error"
+            );
+
+        } finally {
+
+            criarBtn.disabled = false;
+            textoCriar.textContent = "Criar administrador";
+        }
+    });
+}
 
 // --------------------------------------------------
 // INDICADORES
@@ -276,9 +291,7 @@ function actualizarIndicadores(administradores) {
     ).length;
 
     elemento("totalAdministradores").textContent = total;
-
     elemento("administradoresActivos").textContent = activos;
-
     elemento("alteracaoPendente").textContent = pendentes;
 }
 
@@ -334,15 +347,10 @@ function criarEstadoPassword(pendente) {
 }
 
 // --------------------------------------------------
-// ACÇÕES DA TABELA
+// BOTÕES DE ACÇÃO
 // --------------------------------------------------
 
-function criarBotaoAcao(
-    icone,
-    classe,
-    titulo,
-    callback
-) {
+function criarBotaoAcao(icone, classe, titulo, callback) {
 
     const botao = document.createElement("button");
 
@@ -352,7 +360,6 @@ function criarBotaoAcao(
     botao.setAttribute("aria-label", titulo);
 
     const icon = document.createElement("i");
-
     icon.className = icone;
 
     botao.appendChild(icon);
@@ -393,7 +400,7 @@ async function redefinirPassword(uid, nome) {
         }
 
         mostrarCredenciais(
-            "Conta: " + nome,
+            dados.email || nome,
             dados.palavraPasseTemporaria
         );
 
@@ -405,10 +412,7 @@ async function redefinirPassword(uid, nome) {
 
     } catch (error) {
 
-        console.error(
-            "Erro ao redefinir palavra-passe:",
-            error
-        );
+        console.error("Erro ao redefinir palavra-passe:", error);
 
         mostrarMensagem(
             error.message,
@@ -422,6 +426,17 @@ async function redefinirPassword(uid, nome) {
 // --------------------------------------------------
 
 async function alterarEstado(uid, nome, estadoActual) {
+
+    // Impedir alteração da própria conta
+    if (uid === utilizadorActual?.uid) {
+
+        mostrarMensagem(
+            "Não podes desactivar a tua própria conta.",
+            "error"
+        );
+
+        return;
+    }
 
     const novoEstado = !estadoActual;
 
@@ -439,11 +454,10 @@ async function alterarEstado(uid, nome, estadoActual) {
 
     try {
 
-        const dados = await chamarAPI(
+        await chamarAPI(
             `/api/administradores/${encodeURIComponent(uid)}/estado`,
             {
                 method: "PATCH",
-
                 body: JSON.stringify({
                     ativo: novoEstado
                 })
@@ -451,17 +465,14 @@ async function alterarEstado(uid, nome, estadoActual) {
         );
 
         mostrarMensagem(
-            dados.mensagem || `Conta ${novoEstado ? "activada" : "desactivada"} com sucesso.`
+            `Conta ${novoEstado ? "activada" : "desactivada"} com sucesso.`
         );
 
         await carregarAdministradores();
 
     } catch (error) {
 
-        console.error(
-            "Erro ao alterar estado:",
-            error
-        );
+        console.error("Erro ao alterar estado:", error);
 
         mostrarMensagem(
             error.message,
@@ -476,20 +487,24 @@ async function alterarEstado(uid, nome, estadoActual) {
 
 async function carregarAdministradores() {
 
+    if (carregamentoEmCurso) return;
+
+    carregamentoEmCurso = true;
+
     lista.replaceChildren();
 
     const carregamento = document.createElement("tr");
-
-    const celula = criarCelula(
-        "A carregar administradores..."
-    );
+    const celula = criarCelula("A carregar administradores...");
 
     celula.colSpan = 5;
     celula.className = "table-empty";
 
     carregamento.appendChild(celula);
-
     lista.appendChild(carregamento);
+
+    if (actualizarListaBtn) {
+        actualizarListaBtn.disabled = true;
+    }
 
     try {
 
@@ -504,17 +519,22 @@ async function carregarAdministradores() {
             );
         }
 
-        const administradores = dados.administradores;
+        const administradores = [...dados.administradores];
 
         actualizarIndicadores(administradores);
 
+        administradores.sort((a, b) =>
+            String(a.nome || "").localeCompare(
+                String(b.nome || ""),
+                "pt"
+            )
+        );
+
         lista.replaceChildren();
 
-        // Nenhum administrador encontrado
         if (administradores.length === 0) {
 
             const linha = document.createElement("tr");
-
             const vazio = criarCelula(
                 "Ainda não existem administradores registados."
             );
@@ -523,69 +543,51 @@ async function carregarAdministradores() {
             vazio.className = "table-empty";
 
             linha.appendChild(vazio);
-
             lista.appendChild(linha);
 
             return;
         }
 
-        // Ordenar por nome
-        administradores.sort((a, b) =>
-            String(a.nome || "").localeCompare(
-                String(b.nome || ""),
-                "pt"
-            )
-        );
-
-        // Criar linhas
         administradores.forEach(admin => {
 
             const linha = document.createElement("tr");
 
-            // Nome
             linha.appendChild(
                 criarCelula(admin.nome)
             );
 
-            // E-mail
             linha.appendChild(
                 criarCelula(admin.email)
             );
 
-            // Estado
             const estado = document.createElement("td");
 
             estado.appendChild(
-                criarEstado(admin.ativo)
+                criarEstado(admin.ativo === true)
             );
 
             linha.appendChild(estado);
 
-            // Palavra-passe
             const password = document.createElement("td");
 
             password.appendChild(
                 criarEstadoPassword(
-                    admin.deveAlterarPassword
+                    admin.deveAlterarPassword === true
                 )
             );
 
             linha.appendChild(password);
 
-            // Acções
             const acoes = document.createElement("td");
-
             const grupo = document.createElement("div");
 
             grupo.className = "table-actions";
 
-            // Botão redefinir palavra-passe
             grupo.appendChild(
                 criarBotaoAcao(
                     "fa-solid fa-key",
                     "reset",
                     "Redefinir palavra-passe",
-
                     () => redefinirPassword(
                         admin.uid,
                         admin.nome
@@ -593,31 +595,33 @@ async function carregarAdministradores() {
                 )
             );
 
-            // Botão activar / desactivar
-            grupo.appendChild(
-                criarBotaoAcao(
-                    admin.ativo
-                        ? "fa-solid fa-user-slash"
-                        : "fa-solid fa-user-check",
+            // Não permitir desactivar a própria conta
+            if (admin.uid !== utilizadorActual?.uid) {
 
-                    admin.ativo
-                        ? "deactivate"
-                        : "activate",
-
-                    admin.ativo
-                        ? "Desactivar conta"
-                        : "Activar conta",
-
-                    () => alterarEstado(
-                        admin.uid,
-                        admin.nome,
+                grupo.appendChild(
+                    criarBotaoAcao(
                         admin.ativo
+                            ? "fa-solid fa-user-slash"
+                            : "fa-solid fa-user-check",
+
+                        admin.ativo
+                            ? "deactivate"
+                            : "activate",
+
+                        admin.ativo
+                            ? "Desactivar conta"
+                            : "Activar conta",
+
+                        () => alterarEstado(
+                            admin.uid,
+                            admin.nome,
+                            admin.ativo === true
+                        )
                     )
-                )
-            );
+                );
+            }
 
             acoes.appendChild(grupo);
-
             linha.appendChild(acoes);
 
             lista.appendChild(linha);
@@ -633,22 +637,26 @@ async function carregarAdministradores() {
         lista.replaceChildren();
 
         const linha = document.createElement("tr");
-
-        const celulaErro = criarCelula(
-            error.message
-        );
+        const celulaErro = criarCelula(error.message);
 
         celulaErro.colSpan = 5;
         celulaErro.className = "table-empty";
 
         linha.appendChild(celulaErro);
-
         lista.appendChild(linha);
 
         mostrarMensagem(
             error.message,
             "error"
         );
+
+    } finally {
+
+        carregamentoEmCurso = false;
+
+        if (actualizarListaBtn) {
+            actualizarListaBtn.disabled = false;
+        }
     }
 }
 
@@ -661,7 +669,6 @@ onAuthStateChanged(auth, async user => {
     if (!user) {
 
         window.location.href = "/";
-
         return;
     }
 
@@ -674,18 +681,6 @@ onAuthStateChanged(auth, async user => {
             true
         );
 
-        // Verificar função do utilizador
-        if (token.claims.role !== "super_admin") {
-
-            window.location.href =
-                token.claims.role === "admin"
-                    ? "/src/pages/admin.html"
-                    : "/src/pages/painel-morador.html";
-
-            return;
-        }
-
-        // Confirmar perfil no Firestore
         const perfilRef = doc(
             db,
             "utilizadores",
@@ -694,25 +689,50 @@ onAuthStateChanged(auth, async user => {
 
         const perfilDoc = await getDoc(perfilRef);
 
-        if (
-            !perfilDoc.exists() ||
-            perfilDoc.data().ativo !== true
-        ) {
+        if (!perfilDoc.exists()) {
 
             await signOut(auth);
-
             window.location.href = "/";
+            return;
+        }
+
+        perfilActual = perfilDoc.data();
+
+        if (perfilActual.ativo !== true) {
+
+            await signOut(auth);
+            window.location.href = "/";
+            return;
+        }
+
+        // Verificar se existe alteração de palavra-passe pendente
+        if (
+            token.claims.mustChangePassword === true ||
+            perfilActual.deveAlterarPassword === true
+        ) {
+
+            window.location.href =
+                "/src/pages/alterar-password.html";
 
             return;
         }
 
-        // Mostrar nome do Super Administrador
+        // Apenas o Super Administrador pode gerir administradores
+        if (token.claims.role !== "super_admin") {
+
+            window.location.href =
+                token.claims.role === "admin"
+                    ? "/src/pages/admin.html"
+                    : "/src/pages/painel-moradores.html";
+
+            return;
+        }
+
         elemento("nomeAdministrador").textContent =
-            perfilDoc.data().nome ||
+            perfilActual.nome ||
             user.displayName ||
             "Super Administrador";
 
-        // Carregar administradores
         await carregarAdministradores();
 
     } catch (error) {
@@ -723,7 +743,7 @@ onAuthStateChanged(auth, async user => {
         );
 
         mostrarMensagem(
-            "Não foi possível validar as permissões de acesso.",
+            "Não foi possível validar as permissões de acesso. Tenta novamente.",
             "error"
         );
     }
@@ -733,69 +753,60 @@ onAuthStateChanged(auth, async user => {
 // ACTUALIZAR LISTA
 // --------------------------------------------------
 
-elemento("actualizarListaBtn").addEventListener(
-    "click",
-    async () => {
+if (actualizarListaBtn) {
 
-        limparMensagem();
+    actualizarListaBtn.addEventListener(
+        "click",
+        async () => {
 
-        await carregarAdministradores();
-    }
-);
+            limparMensagem();
+
+            await carregarAdministradores();
+        }
+    );
+}
 
 // --------------------------------------------------
 // TERMINAR SESSÃO
 // --------------------------------------------------
 
-elemento("logoutBtn").addEventListener(
-    "click",
-    async () => {
+const logoutBtn = elemento("logoutBtn");
 
-        try {
+if (logoutBtn) {
 
-            await signOut(auth);
+    logoutBtn.addEventListener(
+        "click",
+        async () => {
 
-            window.location.href = "/";
+            try {
 
-        } catch (error) {
+                await signOut(auth);
 
-            console.error(
-                "Erro ao terminar sessão:",
-                error
-            );
+                window.location.href = "/";
 
-            mostrarMensagem(
-                "Não foi possível terminar a sessão.",
-                "error"
-            );
+            } catch (error) {
+
+                console.error(
+                    "Erro ao terminar sessão:",
+                    error
+                );
+
+                mostrarMensagem(
+                    "Não foi possível terminar a sessão.",
+                    "error"
+                );
+            }
         }
-    }
-);
-
-// --------------------------------------------------
-// MENU MOBILE
-// --------------------------------------------------
-
-const menuToggle = elemento("menuToggle");
-
-// O HTML actual não tem id="sidebar".
-// Por isso, procuramos também pela classe .sidebar.
-const sidebar =
-    elemento("sidebar") ||
-    document.querySelector(".sidebar");
-
-if (menuToggle && sidebar) {
-
-    menuToggle.addEventListener("click", () => {
-
-        sidebar.classList.toggle("open");
-
-    });
+    );
 }
 
 // --------------------------------------------------
 // ANO ACTUAL
 // --------------------------------------------------
 
-elemento("anoActual").textContent =
-    new Date().getFullYear();
+const anoActual = elemento("anoActual");
+
+if (anoActual) {
+    anoActual.textContent = new Date().getFullYear();
+}
+

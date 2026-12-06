@@ -1,8 +1,8 @@
+import { API_BASE as API_URL } from "./api-config.js";
 
 import { auth } from "../firebase/config.js";
-import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+import { onAuthStateChanged, signOut } from "firebase/auth";
 
-const API_URL = "https://condominio-q18.onrender.com/api";
 const $ = (id) => document.getElementById(id);
 
 let pagamentos = [];

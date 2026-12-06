@@ -1,0 +1,341 @@
+
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#293526">
+    <title>Gestão de Despesas | Condomínio Q18</title>
+    <link rel="stylesheet" href="../css/despesas.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+    <div class="app-layout">
+        <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            CONDOMÍNIO <span>Q18</span>
+        </div>
+
+        <p>MENU PRINCIPAL</p>
+
+        <nav>
+            <a href="/src/pages/admin.html">
+                <i class="fas fa-chart-line"></i>
+                <span>Painel inicial</span>
+            </a>
+
+            <a href="/src/pages/apartamentos.html">
+                <i class="fas fa-building"></i>
+                <span>Apartamentos</span>
+            </a>
+
+            <a href="/src/pages/moradores.html">
+                <i class="fas fa-users"></i>
+                <span>Moradores</span>
+            </a>
+            <a href="/src/pages/multas.html">
+                <i class="fas fa-gavel"></i>
+                <span>Multas</span>
+            </a>
+
+            <details class="sidebar-group">
+                <summary>
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span>Administração</span>
+                    <i class="fas fa-chevron-down submenu-arrow"></i>
+                </summary>
+
+                <div class="submenu">
+                    <a href="/src/pages/administradores.html">
+                        <i class="fas fa-user-cog"></i>
+                        <span>Gestão de administradores</span>
+                    </a>
+
+                    <a href="/src/pages/validar-pagamentos.html">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Validar pagamentos</span>
+                    </a>
+
+                    <a href="/src/pages/quotas.html">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <span>Quotas e cobranças</span>
+                    </a>
+
+                    <a href="/src/pages/despesas.html" class="active">
+                        <i class="fas fa-wallet"></i>
+                        <span>Despesas</span>
+                    </a>
+
+                    <a href="/src/pages/actividades.html">
+                        <i class="fas fa-clock-rotate-left"></i>
+                        <span>Actividades</span>
+                    </a>
+                </div>
+            </details>
+
+            <a href="/src/pages/comunicados.html">
+                <i class="fas fa-bullhorn"></i>
+                <span>Comunicados</span>
+            </a>
+
+            <a href="/src/pages/ocorrencias.html">
+                <i class="fas fa-clipboard-list"></i>
+                <span>Ocorrências</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <button id="logoutBtn" type="button">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Terminar sessão</span>
+            </button>
+        </div>
+
+    </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <button class="mobile-menu" id="btnMenu" aria-label="Abrir menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div>
+                    <p class="breadcrumb">Condomínio Q18 / Finanças</p>
+                    <h1>Gestão de Despesas</h1>
+                </div>
+                <div class="topbar-date" id="dataActual"></div>
+            </header>
+
+            <section class="page-intro">
+                <div>
+                    <h2>Controlo financeiro das despesas</h2>
+                    <p>Regista, acompanha e valida as despesas do condomínio.</p>
+                </div>
+                <button class="btn-primary" id="btnNovaDespesa">
+                    <i class="fa-solid fa-plus"></i> Nova despesa
+                </button>
+            </section>
+
+            <section class="stats-grid">
+                <article class="stat-card">
+                    <div class="stat-icon blue"><i class="fa-solid fa-wallet"></i></div>
+                    <div>
+                        <span>Total aprovado</span>
+                        <strong id="totalAprovado">0 Kz</strong>
+                        <small>Despesas aprovadas</small>
+                    </div>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-icon orange"><i class="fa-solid fa-clock"></i></div>
+                    <div>
+                        <span>Por validar</span>
+                        <strong id="totalPendente">0 Kz</strong>
+                        <small id="quantidadePendente">0 despesas pendentes</small>
+                    </div>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-icon green"><i class="fa-solid fa-calendar-month"></i></div>
+                    <div>
+                        <span>Despesas do mês</span>
+                        <strong id="totalMes">0 Kz</strong>
+                        <small id="mesActual">Mês actual</small>
+                    </div>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-icon purple"><i class="fa-solid fa-file-invoice"></i></div>
+                    <div>
+                        <span>Registos</span>
+                        <strong id="totalRegistos">0</strong>
+                        <small>Total de despesas</small>
+                    </div>
+                </article>
+            </section>
+
+            <section class="panel" id="formularioPanel">
+                <div class="panel-heading">
+                    <div>
+                        <h2 id="tituloFormulario">Registar nova despesa</h2>
+                        <p>Preenche os dados da despesa do condomínio.</p>
+                    </div>
+                    <button class="icon-btn" id="btnFecharFormulario" aria-label="Fechar formulário">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <form id="formDespesa">
+                    <div class="form-grid">
+                        <div class="form-group span-2">
+                            <label for="descricao">Descrição da despesa *</label>
+                            <input type="text" id="descricao" maxlength="180"
+                                   placeholder="Ex.: Reparação da bomba de água" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="categoria">Categoria *</label>
+                            <select id="categoria" required>
+                                <option value="">Seleccionar categoria</option>
+                                <option value="Água">Água</option>
+                                <option value="Energia">Energia</option>
+                                <option value="Limpeza">Limpeza</option>
+                                <option value="Segurança">Segurança</option>
+                                <option value="Manutenção">Manutenção</option>
+                                <option value="Administração">Administração</option>
+                                <option value="Outros">Outros</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="valor">Valor (Kz) *</label>
+                            <input type="number" id="valor" min="1" step="1"
+                                   placeholder="Ex.: 25000" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="dataDespesa">Data da despesa *</label>
+                            <input type="date" id="dataDespesa" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="beneficiario">Fornecedor / Beneficiário</label>
+                            <input type="text" id="beneficiario" maxlength="120"
+                                   placeholder="Nome do fornecedor">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="referencia">Referência / Factura</label>
+                            <input type="text" id="referencia" maxlength="80"
+                                   placeholder="Número da factura ou recibo">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="comprovativo">Comprovativo</label>
+                            <input type="file" id="comprovativo"
+                                   accept=".jpg,.jpeg,.png,.pdf">
+                            <small class="field-hint">JPG, PNG ou PDF. Máximo 5 MB.</small>
+                        </div>
+
+                        <div class="form-group span-2">
+                            <label for="observacoes">Observações</label>
+                            <textarea id="observacoes" rows="3" maxlength="1000"
+                                      placeholder="Informações adicionais sobre a despesa..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="approval-choice">
+                        <div>
+                            <strong>Modelo de registo</strong>
+                            <p>Escolhe como esta despesa será processada.</p>
+                        </div>
+                        <div class="radio-options">
+                            <label class="radio-card">
+                                <input type="radio" name="modeloRegisto" value="pendente" checked>
+                                <span>
+                                    <strong><i class="fa-solid fa-user-check"></i> Registo e validação</strong>
+                                    <small>A despesa aguarda aprovação.</small>
+                                </span>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="modeloRegisto" value="directo">
+                                <span>
+                                    <strong><i class="fa-solid fa-circle-check"></i> Registo directo</strong>
+                                    <small>A despesa fica aprovada imediatamente.</small>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary" id="btnCancelar">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="btn-primary" id="btnGuardar">
+                            <i class="fa-solid fa-floppy-disk"></i> Registar despesa
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="panel">
+                <div class="panel-heading list-heading">
+                    <div>
+                        <h2>Histórico de despesas</h2>
+                        <p>Consulta e acompanha todos os movimentos registados.</p>
+                    </div>
+                    <button class="btn-outline" id="btnActualizar">
+                        <i class="fa-solid fa-rotate"></i> Actualizar
+                    </button>
+                </div>
+
+                <div class="filters">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="search" id="pesquisa" placeholder="Pesquisar descrição, fornecedor ou referência...">
+                    </div>
+                    <select id="filtroEstado">
+                        <option value="">Todos os estados</option>
+                        <option value="pendente">Pendentes</option>
+                        <option value="aprovado">Aprovadas</option>
+                        <option value="rejeitado">Rejeitadas</option>
+                    </select>
+                    <select id="filtroCategoria">
+                        <option value="">Todas as categorias</option>
+                        <option value="Água">Água</option>
+                        <option value="Energia">Energia</option>
+                        <option value="Limpeza">Limpeza</option>
+                        <option value="Segurança">Segurança</option>
+                        <option value="Manutenção">Manutenção</option>
+                        <option value="Administração">Administração</option>
+                        <option value="Outros">Outros</option>
+                    </select>
+                    <input type="month" id="filtroPeriodo" aria-label="Filtrar por mês">
+                </div>
+
+                <div id="mensagemEstado" class="message hidden"></div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Descrição</th>
+                                <th>Categoria</th>
+                                <th>Data</th>
+                                <th>Valor</th>
+                                <th>Estado</th>
+                                <th>Registado por</th>
+                                <th>Acções</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaDespesas">
+                            <tr><td colspan="7" class="empty-state">A carregar despesas...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="table-footer">
+                    <span id="contadorResultados">0 registos</span>
+                    <strong id="somaResultados">Total apresentado: 0 Kz</strong>
+                </div>
+            </section>
+
+            <footer class="page-footer">
+                Condomínio Q18 Kilamba <span>•</span> Gestão interna de despesas
+            </footer>
+        </main>
+    </div>
+
+    <div class="modal-overlay hidden" id="modalDetalhes">
+        <div class="modal">
+            <div class="modal-heading">
+                <div>
+                    <h2>Detalhes da despesa</h2>
+                    <p>Informação do registo seleccionado.</p>
+                </div>
+                <button class="icon-btn" id="btnFecharModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="conteudoDetalhes"></div>
+        </div>
+    </div>
+
+    <script type="module" src="../js/despesas.js"></script>
+</body>
+</html>
+

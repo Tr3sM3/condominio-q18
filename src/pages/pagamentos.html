@@ -1,165 +1,563 @@
+
 <!doctype html>
 <html lang="pt-AO">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0b1f3a">
-  <title>Pagamentos | Condomínio Q18</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="../css/admin.css">
-  <link rel="stylesheet" href="../css/pagamentos.css">
-<link rel="icon" type="image/png" href="/favicon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#293526">
+
+    <meta name="description"
+          content="Área do morador do Condomínio Q18 Kilamba para submissão e consulta de pagamentos.">
+
+    <title>Pagamentos | Condomínio Q18</title>
+
+    <link rel="icon" type="image/png" href="/favicon.png">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="../css/pagamentos.css">
 </head>
+
 <body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <div class="brand">CONDOMÍNIO <span>Q18</span></div>
-      <p class="sidebar-label">MENU PRINCIPAL</p>
-      <a href="/src/pages/morador.html"><i class="fa-solid fa-house"></i> Painel inicial</a>
-      <a href="/src/pages/quotas-morador.html"><i class="fa-solid fa-file-invoice-dollar"></i> As minhas quotas</a>
-      <a href="/src/pages/pagamentos.html" class="active"><i class="fa-solid fa-money-bill-transfer"></i> Pagamentos</a>
-      <a href="/src/pages/comunicados.html"><i class="fa-solid fa-bullhorn"></i> Comunicados</a>
-      <a href="/src/pages/ocorrencias.html"><i class="fa-solid fa-clipboard-list"></i> Ocorrências</a>
-      <p class="sidebar-label system-label">SISTEMA</p>
-      <button id="logoutBtn" type="button"><i class="fa-solid fa-right-from-bracket"></i> Terminar sessão</button>
+
+ <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            CONDOMÍNIO <span>Q18</span>
+        </div>
+
+        <p class="menu-label">ÁREA DO MORADOR</p>
+
+        <a href="painel-moradores.html" class="nav-link active">
+            <i class="fa-solid fa-house"></i>
+            <span>Painel inicial</span>
+        </a>
+
+        
+
+        <a href="#meu-apartamento" class="nav-link">
+            <i class="fa-solid fa-building"></i>
+            <span>Meu apartamento</span>
+        </a>
+
+<a href="pagamentos.html" class="nav-link">
+    <i class="fa-solid fa-money-bill-transfer"></i>
+    <span>Pagamentos</span>
+</a>
+
+        <a href="despesas-morador.html" class="nav-link">
+            <i class="fa-solid fa-receipt"></i>
+            <span>Despesas</span>
+        </a>
+
+        <a href="#comunicados" class="nav-link">
+            <i class="fa-solid fa-bullhorn"></i>
+            <span>Comunicados</span>
+        </a>
+
+        <a href="#ocorrencias" class="nav-link">
+            <i class="fa-solid fa-clipboard-list"></i>
+            <span>Ocorrências</span>
+        </a>
+
+        <a href="#contactos" class="nav-link">
+            <i class="fa-solid fa-phone"></i>
+            <span>Contactos</span>
+        </a>
+
+        <div class="sidebar-bottom">
+            <a href="alterar-password.html" class="nav-link">
+                <i class="fa-solid fa-lock"></i>
+                <span>Alterar palavra-passe</span>
+            </a>
+
+            <button id="logoutBtn" class="logout-btn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Terminar sessão</span>
+            </button>
+        </div>
     </aside>
 
     <main class="main-content">
-      <header class="topbar">
-        <div>
-          <span class="eyebrow">ÁREA DO MORADOR</span>
-          <h1>Pagamentos</h1>
-        </div>
-        <div class="profile-chip">
-          <span class="avatar"><i class="fa-solid fa-user"></i></span>
-          <span><strong id="nomeMorador">Morador</strong><small id="apartamentoMorador">A carregar...</small></span>
-        </div>
-      </header>
 
-      <section class="page-intro">
-        <div>
-          <h2>Regulariza as tuas quotas</h2>
-          <p>Submete pagamentos mensais, parciais ou anuais. A confirmação será feita pela administração.</p>
-        </div>
-        <button class="btn btn-light" id="actualizarBtn" type="button"><i class="fa-solid fa-rotate"></i> Actualizar</button>
-      </section>
 
-      <div id="avisoEstado" class="notice" role="status" hidden></div>
+        
 
-      <section class="summary-grid" aria-label="Resumo financeiro">
-        <article class="summary-card">
-          <span class="summary-icon blue"><i class="fa-solid fa-file-invoice"></i></span>
-          <div><p>Total de quotas</p><strong id="totalQuotas">—</strong><small>Quotas geradas</small></div>
-        </article>
-        <article class="summary-card">
-          <span class="summary-icon green"><i class="fa-solid fa-circle-check"></i></span>
-          <div><p>Total pago</p><strong id="totalPago">—</strong><small>Pagamentos aprovados</small></div>
-        </article>
-        <article class="summary-card">
-          <span class="summary-icon orange"><i class="fa-solid fa-wallet"></i></span>
-          <div><p>Saldo em dívida</p><strong id="saldoDivida">—</strong><small>Valor ainda por liquidar</small></div>
-        </article>
-      </section>
 
-      <section class="content-grid">
-        <article class="panel payment-panel">
-          <div class="panel-heading">
-            <div><span class="section-kicker">01 / NOVO PAGAMENTO</span><h2>Submeter pagamento</h2></div>
-            <span class="secure-label"><i class="fa-solid fa-lock"></i> Área segura</span>
-          </div>
-
-          <form id="formPagamento">
-            <fieldset class="field-group">
-              <legend>Tipo de pagamento</legend>
-              <div class="type-options">
-                <label class="type-option">
-                  <input type="radio" name="tipoPagamento" value="mensal" checked>
-                  <span class="type-option-content"><i class="fa-regular fa-calendar"></i><b>Mensal</b><small>Liquidar uma quota</small></span>
-                </label>
-                <label class="type-option">
-                  <input type="radio" name="tipoPagamento" value="parcial">
-                  <span class="type-option-content"><i class="fa-solid fa-coins"></i><b>Parcial</b><small>Pagar uma parte</small></span>
-                </label>
-                <label class="type-option">
-                  <input type="radio" name="tipoPagamento" value="anual">
-                  <span class="type-option-content"><i class="fa-solid fa-calendar-check"></i><b>Anual</b><small>12 meses de uma vez</small></span>
-                </label>
-              </div>
-            </fieldset>
-
-            <div id="mensalCampos" class="form-grid">
-              <label class="form-field full">
-                <span>Quota a pagar</span>
-                <select id="quotaSelect" required>
-                  <option value="">A carregar quotas...</option>
-                </select>
-                <small id="saldoQuotaHint">Selecciona uma quota para consultar o saldo.</small>
-              </label>
-              <label class="form-field full" id="valorGroup">
-                <span id="valorLabel">Valor a pagar (Kz)</span>
-                <input id="valorPagamento" type="number" min="1" step="1" inputmode="numeric" placeholder="Ex.: 12000" required>
-                <small id="valorHint">O valor não pode ultrapassar o saldo da quota.</small>
-              </label>
-            </div>
-
-            <div id="anualCampos" class="form-grid" hidden>
-              <label class="form-field full">
-                <span>Ano a liquidar</span>
-                <select id="anoPagamento">
-                  <option value="2027">2027</option>
-                  <option value="2028">2028</option>
-                  <option value="2029">2029</option>
-                </select>
-                <small>O pagamento anual corresponde a 12 quotas de 12.000 Kz.</small>
-              </label>
-              <div class="annual-total full"><span>Total anual</span><strong>144.000 Kz</strong></div>
-            </div>
-
-            <label class="form-field full">
-              <span>Referência do pagamento</span>
-              <input id="referenciaPagamento" type="text" minlength="3" maxlength="100" placeholder="Introduz a referência da transferência ou depósito" required>
-              <small>Usa a referência exacta apresentada pelo banco ou serviço de pagamento.</small>
-            </label>
-
-            <div class="payment-notice full">
-              <i class="fa-solid fa-circle-info"></i>
-              <p>Depois de submeteres, o pagamento ficará <b>em validação</b>. O saldo da quota só será actualizado após aprovação da administração. Não é necessário enviar comprovativo nesta fase.</p>
-            </div>
-
-            <button class="btn btn-primary submit-btn" id="submeterBtn" type="submit">
-              <i class="fa-solid fa-paper-plane"></i> Submeter para validação
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle"
+                    aria-label="Abrir menu">
+                <i class="fa-solid fa-bars"></i>
             </button>
-            <p class="form-feedback" id="mensagemFormulario" role="status"></p>
-          </form>
-        </article>
 
-        <aside class="panel instructions-panel">
-          <span class="section-kicker">COMO FUNCIONA</span>
-          <h2>Processo de validação</h2>
-          <ol class="steps">
-            <li><span>1</span><div><b>Faz o pagamento</b><p>Realiza a transferência ou depósito pelo meio indicado pela administração.</p></div></li>
-            <li><span>2</span><div><b>Regista a referência</b><p>Escolhe o tipo de pagamento e introduz a referência bancária.</p></div></li>
-            <li><span>3</span><div><b>Aguarda a confirmação</b><p>A administração verifica a operação e aprova ou rejeita o pedido.</p></div></li>
-          </ol>
-          <div class="annual-info"><i class="fa-solid fa-calendar-days"></i><div><b>Pagamento anual</b><p>Disponível quando as 12 quotas do ano estão geradas e totalmente em aberto, sem pagamentos pendentes ou parciais.</p></div></div>
-        </aside>
-      </section>
+            <div>
+                <span class="topbar-caption">CONDOMÍNIO Q18</span>
+                <h1>Área do Morador</h1>
+            </div>
 
-      <section class="panel history-panel">
-        <div class="panel-heading history-heading">
-          <div><span class="section-kicker">02 / HISTÓRICO</span><h2>Os meus pagamentos</h2></div>
-          <span id="contadorPagamentos" class="count-pill">0 registos</span>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Data</th><th>Tipo</th><th>Período</th><th>Referência</th><th>Valor</th><th>Estado</th><th>Observação</th></tr></thead>
-            <tbody id="listaPagamentos"><tr><td colspan="7" class="empty-cell">A carregar histórico...</td></tr></tbody>
-          </table>
-        </div>
-      </section>
-      <footer class="page-footer">Condomínio Q18 · Gestão de quotas e pagamentos</footer>
+            <div class="user-mini">
+                <div class="user-avatar">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div>
+                    <strong id="nomeTopo">A carregar...</strong>
+                    <small id="apartamentoTopo">---</small>
+                </div>
+            </div>
+        </header>
+
+        
+        <!-- INTRODUÇÃO -->
+        <section class="page-intro">
+
+            <div>
+                <h2>Regulariza as tuas quotas</h2>
+
+                <p>
+                    Submete pagamentos mensais, parciais ou anuais.
+                    A confirmação será feita pela administração.
+                </p>
+            </div>
+
+            <button
+                class="btn btn-light"
+                id="actualizarBtn"
+                type="button"
+            >
+                <i class="fa-solid fa-rotate"></i>
+                Actualizar
+            </button>
+
+        </section>
+
+
+        <!-- AVISOS -->
+        <div
+            id="avisoEstado"
+            class="notice"
+            role="status"
+            aria-live="polite"
+            hidden
+        ></div>
+
+
+        <!-- RESUMO FINANCEIRO -->
+        <section class="summary-grid" aria-label="Resumo financeiro">
+
+            <article class="summary-card">
+
+                <span class="summary-icon blue">
+                    <i class="fa-solid fa-file-invoice"></i>
+                </span>
+
+                <div>
+                    <p>Total de quotas</p>
+                    <strong id="totalQuotas">—</strong>
+                    <small>Quotas geradas</small>
+                </div>
+
+            </article>
+
+
+            <article class="summary-card">
+
+                <span class="summary-icon green">
+                    <i class="fa-solid fa-circle-check"></i>
+                </span>
+
+                <div>
+                    <p>Total pago</p>
+                    <strong id="totalPago">—</strong>
+                    <small>Pagamentos aprovados</small>
+                </div>
+
+            </article>
+
+
+            <article class="summary-card">
+
+                <span class="summary-icon orange">
+                    <i class="fa-solid fa-wallet"></i>
+                </span>
+
+                <div>
+                    <p>Saldo em dívida</p>
+                    <strong id="saldoDivida">—</strong>
+                    <small>Valor ainda por liquidar</small>
+                </div>
+
+            </article>
+
+        </section>
+
+
+        <!-- FORMULÁRIO E INSTRUÇÕES -->
+        <section class="content-grid">
+
+
+            <!-- NOVO PAGAMENTO -->
+            <article class="panel payment-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <span class="section-kicker">
+                            01 / NOVO PAGAMENTO
+                        </span>
+
+                        <h2>Submeter pagamento</h2>
+                    </div>
+
+                    <span class="secure-label">
+                        <i class="fa-solid fa-lock"></i>
+                        Área segura
+                    </span>
+
+                </div>
+
+
+                <form id="formPagamento">
+
+                    <!-- TIPO DE PAGAMENTO -->
+                    <fieldset class="field-group">
+
+                        <legend>Tipo de pagamento</legend>
+
+                        <div class="type-options">
+
+                            <label class="type-option">
+
+                                <input
+                                    type="radio"
+                                    name="tipoPagamento"
+                                    value="mensal"
+                                    checked
+                                >
+
+                                <span class="type-option-content">
+                                    <i class="fa-regular fa-calendar"></i>
+                                    <b>Mensal</b>
+                                    <small>Liquidar uma quota</small>
+                                </span>
+
+                            </label>
+
+
+                            <label class="type-option">
+
+                                <input
+                                    type="radio"
+                                    name="tipoPagamento"
+                                    value="parcial"
+                                >
+
+                                <span class="type-option-content">
+                                    <i class="fa-solid fa-coins"></i>
+                                    <b>Parcial</b>
+                                    <small>Pagar uma parte</small>
+                                </span>
+
+                            </label>
+
+
+                            <label class="type-option">
+
+                                <input
+                                    type="radio"
+                                    name="tipoPagamento"
+                                    value="anual"
+                                >
+
+                                <span class="type-option-content">
+                                    <i class="fa-solid fa-calendar-check"></i>
+                                    <b>Anual</b>
+                                    <small>12 meses de uma vez</small>
+                                </span>
+
+                            </label>
+
+                        </div>
+
+                    </fieldset>
+
+
+                    <!-- PAGAMENTO MENSAL OU PARCIAL -->
+                    <div id="mensalCampos" class="form-grid">
+
+                        <label class="form-field full">
+
+                            <span>Quota a pagar</span>
+
+                            <select id="quotaSelect" required>
+                                <option value="">A carregar quotas...</option>
+                            </select>
+
+                            <small id="saldoQuotaHint">
+                                Selecciona uma quota para consultar o saldo.
+                            </small>
+
+                        </label>
+
+
+                        <label class="form-field full" id="valorGroup">
+
+                            <span id="valorLabel">
+                                Valor a pagar (Kz)
+                            </span>
+
+                            <input
+                                id="valorPagamento"
+                                type="number"
+                                min="1"
+                                step="1"
+                                inputmode="numeric"
+                                placeholder="Ex.: 12000"
+                                required
+                            >
+
+                            <small id="valorHint">
+                                O valor não pode ultrapassar o saldo da quota.
+                            </small>
+
+                        </label>
+
+                    </div>
+
+
+                    <!-- PAGAMENTO ANUAL -->
+                    <div id="anualCampos" class="form-grid" hidden>
+
+                        <label class="form-field full">
+
+                            <span>Ano a liquidar</span>
+
+                            <select id="anoPagamento">
+                                <option value="2027">2027</option>
+                                <option value="2028">2028</option>
+                                <option value="2029">2029</option>
+                            </select>
+
+                            <small>
+                                O pagamento anual corresponde a 12 quotas de 12.000 Kz.
+                            </small>
+
+                        </label>
+
+
+                        <div class="annual-total full">
+
+                            <span>Total anual</span>
+
+                            <strong>144.000 Kz</strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- REFERÊNCIA -->
+                    <label class="form-field full">
+
+                        <span>Referência do pagamento</span>
+
+                        <input
+                            id="referenciaPagamento"
+                            type="text"
+                            minlength="3"
+                            maxlength="100"
+                            autocomplete="off"
+                            placeholder="Introduz a referência da transferência ou depósito"
+                            required
+                        >
+
+                        <small>
+                            Usa a referência exacta apresentada pelo banco
+                            ou serviço de pagamento.
+                        </small>
+
+                    </label>
+
+
+                    <!-- INFORMAÇÃO -->
+                    <div class="payment-notice full">
+
+                        <i class="fa-solid fa-circle-info"></i>
+
+                        <p>
+                            Depois de submeteres, o pagamento ficará
+                            <b>em validação</b>. O saldo da quota só será
+                            actualizado após aprovação da administração.
+                            Não é necessário enviar comprovativo nesta fase.
+                        </p>
+
+                    </div>
+
+
+                    <!-- SUBMISSÃO -->
+                    <button
+                        class="btn btn-primary submit-btn"
+                        id="submeterBtn"
+                        type="submit"
+                    >
+                        <i class="fa-solid fa-paper-plane"></i>
+                        Submeter para validação
+                    </button>
+
+
+                    <p
+                        class="form-feedback"
+                        id="mensagemFormulario"
+                        role="status"
+                        aria-live="polite"
+                    ></p>
+
+                </form>
+
+            </article>
+
+
+
+            <!-- INSTRUÇÕES -->
+            <aside class="panel instructions-panel">
+
+                <span class="section-kicker">
+                    COMO FUNCIONA
+                </span>
+
+                <h2>Processo de validação</h2>
+
+                <ol class="steps">
+
+                    <li>
+                        <span>1</span>
+
+                        <div>
+                            <b>Faz o pagamento</b>
+
+                            <p>
+                                Realiza a transferência ou depósito
+                                pelo meio indicado pela administração.
+                            </p>
+                        </div>
+                    </li>
+
+
+                    <li>
+                        <span>2</span>
+
+                        <div>
+                            <b>Regista a referência</b>
+
+                            <p>
+                                Escolhe o tipo de pagamento e introduz
+                                a referência bancária.
+                            </p>
+                        </div>
+                    </li>
+
+
+                    <li>
+                        <span>3</span>
+
+                        <div>
+                            <b>Aguarda a confirmação</b>
+
+                            <p>
+                                A administração verifica a operação
+                                e aprova ou rejeita o pedido.
+                            </p>
+                        </div>
+                    </li>
+
+                </ol>
+
+
+                <div class="annual-info">
+
+                    <i class="fa-solid fa-calendar-days"></i>
+
+                    <div>
+                        <b>Pagamento anual</b>
+
+                        <p>
+                            Disponível quando as 12 quotas do ano
+                            estão geradas e totalmente em aberto,
+                            sem pagamentos pendentes ou parciais.
+                        </p>
+                    </div>
+
+                </div>
+
+            </aside>
+
+        </section>
+
+
+
+        <!-- HISTÓRICO -->
+        <section class="panel history-panel">
+
+            <div class="panel-heading history-heading">
+
+                <div>
+                    <span class="section-kicker">
+                        02 / HISTÓRICO
+                    </span>
+
+                    <h2>Os meus pagamentos</h2>
+                </div>
+
+                <span id="contadorPagamentos" class="count-pill">
+                    0 registos
+                </span>
+
+            </div>
+
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Tipo</th>
+                            <th>Período</th>
+                            <th>Referência</th>
+                            <th>Valor</th>
+                            <th>Estado</th>
+                            <th>Observação</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="listaPagamentos">
+
+                        <tr>
+                            <td colspan="7" class="empty-cell">
+                                A carregar histórico...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- RODAPÉ -->
+        <footer class="page-footer">
+            Condomínio Q18 · Gestão de quotas e pagamentos
+        </footer>
+
     </main>
-  </div>
-  <script type="module" src="../js/pagamentos.js"></script>
+
+</div>
+
+<!-- LÓGICA DA PÁGINA -->
+<script type="module" src="../js/pagamentos.js"></script>
+
 </body>
 </html>
+

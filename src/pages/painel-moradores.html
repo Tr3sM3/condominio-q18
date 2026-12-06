@@ -4,14 +4,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#10243A">
+    <meta name="theme-color" content="#293526">
 
     <title>Painel do Morador | Condomínio Q18</title>
 
-    <link rel="stylesheet" href="../css/morador.css">
+    <link rel="stylesheet" href="../css/painel-moradores.css">
 <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="../css/agregado-morador.css">
 </head>
 
 <body>
@@ -22,7 +23,7 @@
 
         <p class="menu-label">ÁREA DO MORADOR</p>
 
-        <a href="painel-morador.html" class="nav-link active">
+        <a href="painel-moradores.html" class="nav-link active">
             <i class="fa-solid fa-house"></i>
             <span>Painel inicial</span>
         </a>
@@ -37,6 +38,11 @@
     <span>Pagamentos</span>
 </a>
 
+        <a href="despesas-morador.html" class="nav-link">
+            <i class="fa-solid fa-receipt"></i>
+            <span>Despesas</span>
+        </a>
+
         <a href="#comunicados" class="nav-link">
             <i class="fa-solid fa-bullhorn"></i>
             <span>Comunicados</span>
@@ -47,6 +53,10 @@
             <span>Ocorrências</span>
         </a>
 
+        <a href="#multas" class="nav-link">
+            <i class="fa-solid fa-gavel"></i>
+            <span>Multas</span>
+        </a>
         <a href="#contactos" class="nav-link">
             <i class="fa-solid fa-phone"></i>
             <span>Contactos</span>
@@ -170,14 +180,13 @@
                     <i class="fa-solid fa-bullhorn section-icon"></i>
                 </div>
 
-                <div class="empty-state">
-                    <i class="fa-regular fa-bell"></i>
-                    <strong>Sem comunicados disponíveis</strong>
-                    <p>
-                        Quando a administração publicar avisos,
-                        eles aparecerão nesta área.
-                    </p>
-                </div>
+                <div id="listaComunicados" class="publicacoes-lista">
+    <div class="empty-state">
+        <i class="fa-regular fa-bell"></i>
+        <strong>A carregar comunicados...</strong>
+        <p>A consultar as informações da administração.</p>
+    </div>
+</div>
             </article>
 
             <article class="content-card" id="ocorrencias">
@@ -189,16 +198,33 @@
                     <i class="fa-solid fa-clipboard-list section-icon"></i>
                 </div>
 
-                <div class="empty-state">
-                    <i class="fa-solid fa-file-circle-plus"></i>
-                    <strong>Área em preparação</strong>
-                    <p>
-                        Em breve poderás comunicar ocorrências
-                        directamente à administração.
-                    </p>
-                </div>
+                <div id="listaOcorrencias" class="publicacoes-lista">
+    <div class="empty-state">
+        <i class="fa-solid fa-clipboard-list"></i>
+        <strong>A carregar ocorrências...</strong>
+        <p>A consultar as informações disponíveis.</p>
+    </div>
+</div>
             </article>
 
+            <article class="content-card" id="multas">
+                <div class="section-heading">
+                    <div>
+                        <span class="section-kicker">SITUAÇÃO FINANCEIRA</span>
+                        <h3>Multas</h3>
+                        <p>Consulta as multas associadas ao teu apartamento.</p>
+                    </div>
+                    <i class="fa-solid fa-gavel section-icon"></i>
+                </div>
+
+                <div id="listaMultasMorador" class="publicacoes-lista">
+                    <div class="empty-state">
+                        <i class="fa-solid fa-gavel"></i>
+                        <strong>A carregar multas...</strong>
+                        <p>A consultar os registos do teu apartamento.</p>
+                    </div>
+                </div>
+            </article>
             <article class="content-card" id="contactos">
                 <div class="section-heading">
                     <div>
@@ -219,6 +245,98 @@
             </article>
         </section>
 
+                <section class="content-card agregado-card" id="meu-agregado">
+            <div class="section-heading">
+                <div>
+                    <span class="section-kicker">FAMÍLIA</span>
+                    <h3>O Meu Agregado Familiar</h3>
+                    <p class="agregado-intro">
+                        Regista e mantém actualizados os membros do teu agregado familiar.
+                    </p>
+                </div>
+                <i class="fa-solid fa-people-roof section-icon"></i>
+            </div>
+
+            <div class="agregado-resumo">
+                <span>Total de membros registados</span>
+                <strong id="totalAgregado">0</strong>
+            </div>
+
+            <form id="formAgregado" class="agregado-form">
+                <input type="hidden" id="membroId">
+
+                <div class="agregado-form-grid">
+                    <label>
+                        Nome completo
+                        <input
+                            type="text"
+                            id="nomeMembro"
+                            maxlength="100"
+                            placeholder="Nome do familiar"
+                            required
+                        >
+                    </label>
+
+                    <label>
+                        Grau de parentesco
+                        <select id="parentescoMembro" required>
+                            <option value="">Selecciona</option>
+                            <option value="Cônjuge">Cônjuge</option>
+                            <option value="Filho(a)">Filho(a)</option>
+                            <option value="Pai">Pai</option>
+                            <option value="Mãe">Mãe</option>
+                            <option value="Irmão(ã)">Irmão(ã)</option>
+                            <option value="Avô(ó)">Avô(ó)</option>
+                            <option value="Neto(a)">Neto(a)</option>
+                            <option value="Outro familiar">Outro familiar</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        Data de nascimento
+                        <input
+                            type="date"
+                            id="nascimentoMembro"
+                            required
+                        >
+                    </label>
+
+                    <label>
+                        Contacto telefónico (opcional)
+                        <input
+                            type="tel"
+                            id="telefoneMembro"
+                            maxlength="25"
+                            placeholder="Ex.: 923 000 000"
+                        >
+                    </label>
+                </div>
+
+                <div class="agregado-acoes">
+                    <button type="submit" id="guardarMembro" class="agregado-btn-primary">
+                        <i class="fa-solid fa-plus"></i>
+                        Adicionar membro
+                    </button>
+
+                    <button type="button" id="cancelarEdicao" class="agregado-btn-secondary" hidden>
+                        Cancelar edição
+                    </button>
+                </div>
+
+                <p id="mensagemAgregado" class="agregado-mensagem" role="status"></p>
+            </form>
+
+            <div class="agregado-lista-heading">
+                <h4>Membros registados</h4>
+            </div>
+
+            <div id="listaAgregado" class="agregado-lista">
+                <div class="empty-state">
+                    <i class="fa-solid fa-people-group"></i>
+                    <strong>A carregar membros...</strong>
+                </div>
+            </div>
+        </section>
         <footer class="footer">
             © <span id="anoActual"></span> Condomínio Q18.
             Todos os direitos reservados.
@@ -228,5 +346,12 @@
     <div id="mensagemErro" class="message-error" role="alert"></div>
 
     <script type="module" src="../js/painel-morador.js"></script>
+
 </body>
 </html>
+
+
+
+
+
+

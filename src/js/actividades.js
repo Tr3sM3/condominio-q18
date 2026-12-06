@@ -1,3 +1,4 @@
+import { API_BASE as API_URL } from "./api-config.js";
 
 import { auth, db } from "../firebase/config.js";
 
@@ -13,7 +14,6 @@ import {
 } from "firebase/firestore";
 
 
-const API_URL = "https://condominio-q18.onrender.com/api";
 
 
 const elementos = {
@@ -41,6 +41,25 @@ let actividadesFiltradas = [];
 
 
 const nomesAccoes = {
+    CRIAR_MORADOR: "Morador criado",
+    CRIAR_ADMINISTRADOR: "Administrador criado",
+
+    REDEFINIR_PASSWORD_MORADOR: "Palavra-passe do morador redefinida",
+    REDEFINIR_PASSWORD_ADMIN: "Palavra-passe do administrador redefinida",
+    ALTERAR_PASSWORD: "Palavra-passe alterada",
+
+    ACTIVAR_ADMIN: "Administrador activado",
+    DESACTIVAR_ADMIN: "Administrador desactivado",
+
+    GERAR_QUOTAS: "Quotas geradas",
+
+    REGISTAR_PAGAMENTO: "Pagamento registado",
+    APROVAR_PAGAMENTO: "Pagamento aprovado",
+    REJEITAR_PAGAMENTO: "Pagamento rejeitado",
+
+    despesa_registada_pendente: "Despesa registada para aprovação",
+    despesa_registada_aprovada: "Despesa aprovada",
+
     MORADOR_CRIADO: "Morador criado",
     ADMIN_CRIADO: "Administrador criado",
     PASSWORD_REDEFINIDA: "Palavra-passe redefinida",
@@ -270,7 +289,7 @@ function renderizarActividades(lista) {
 }
 
 
-// ESTATÍSTICAS
+// ESTATÃSTICAS
 
 function actualizarEstatisticas(lista) {
     const hoje = new Date();
@@ -410,6 +429,7 @@ async function carregarActividades() {
         actividades = Array.isArray(dados)
             ? dados
             : (
+                dados.actividades ||
                 dados.atividades ||
                 dados.registos ||
                 []
@@ -420,6 +440,18 @@ async function carregarActividades() {
                 "O servidor devolveu um formato de actividades inválido."
             );
         }
+
+        actividades = actividades.map(atividade => ({
+            ...atividade,
+            actorNome: atividade.actorNome || atividade.nome || "Utilizador",
+            actorEmail: atividade.actorEmail || "",
+            actorRole: atividade.actorRole || atividade.role || "",
+            alvoNome: atividade.alvoNome ||
+                atividade.apartamento ||
+                (atividade.alvoUid ? "Utilizador" : "—"),
+            alvoTipo: atividade.alvoTipo ||
+                (atividade.apartamento ? "Apartamento" : "")
+        }));
 
         actualizarEstatisticas(actividades);
 
@@ -628,15 +660,7 @@ elementos.exportar.addEventListener(
 );
 
 
-elementos.menuToggle?.addEventListener(
-    "click",
-    () => {
-        elementos.sidebar?.classList.toggle("active");
-    }
-);
-
-
-// AUTENTICAÇÃO
+// AUTENTICAÃ‡ÃƒO
 
 onAuthStateChanged(auth, async utilizador => {
     if (!utilizador) {
@@ -652,3 +676,5 @@ onAuthStateChanged(auth, async utilizador => {
         await carregarActividades();
     }
 });
+
+

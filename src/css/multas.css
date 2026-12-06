@@ -1,0 +1,298 @@
+/* =========================================
+   GESTÃO DE MULTAS - CONDOMÍNIO Q18
+========================================= */
+
+.multas-estatisticas {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.multas-formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.multas-formulario .campo-conteudo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.multas-formulario label {
+    font-weight: 600;
+}
+
+.multas-formulario input,
+.multas-formulario select,
+.multas-formulario textarea {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 14px;
+    border: 1px solid #d8ded5;
+    border-radius: 9px;
+    background: #fff;
+    color: #293526;
+    font: inherit;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.multas-formulario textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.multas-formulario input:focus,
+.multas-formulario select:focus,
+.multas-formulario textarea:focus {
+    border-color: #526b48;
+    box-shadow: 0 0 0 3px rgba(82, 107, 72, .12);
+}
+
+.multas-campos-duplos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.multas-acoes-formulario {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.multas-acoes-formulario button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+/* LISTA E CARTÕES */
+
+.lista-conteudos .multa-card {
+    padding: 20px;
+    margin-bottom: 14px;
+    border: 1px solid #e5e9e2;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(30, 45, 25, .04);
+}
+
+.multa-card-cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.multa-identificacao {
+    min-width: 0;
+}
+
+.multa-identificacao h3 {
+    margin: 0 0 6px;
+    color: #293526;
+    font-size: 17px;
+}
+
+.multa-identificacao p {
+    margin: 0;
+    color: #52604d;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.multa-descricao {
+    margin: 15px 0;
+    color: #5f675b;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.multa-detalhes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    padding: 12px 0;
+    border-top: 1px solid #edf0eb;
+    border-bottom: 1px solid #edf0eb;
+    color: #4e5949;
+    font-size: 14px;
+}
+
+.multa-detalhes span:first-child {
+    font-weight: 700;
+    color: #293526;
+}
+
+/* ESTADOS */
+
+.multa-estado {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.multa-estado.estado-pendente {
+    color: #875b0b;
+    background: #fff2d6;
+}
+
+.multa-estado.estado-paga {
+    color: #24643c;
+    background: #e0f3e5;
+}
+
+.multa-estado.estado-anulada {
+    color: #8b3434;
+    background: #f9e5e5;
+}
+
+/* BOTÕES DE ACÇÃO */
+
+.multa-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 16px;
+}
+
+.botao-multa {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 9px 13px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s, opacity .2s;
+}
+
+.botao-multa:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.botao-multa-editar {
+    color: #344c2e;
+    background: #edf2e9;
+    border-color: #dce6d6;
+}
+
+.botao-multa-editar:hover {
+    background: #dfe9d8;
+}
+
+.botao-multa-pagar {
+    color: #24643c;
+    background: #e3f3e7;
+    border-color: #cce7d2;
+}
+
+.botao-multa-pagar:hover {
+    background: #d1ebd8;
+}
+
+.botao-multa-anular {
+    color: #963c3c;
+    background: #faeaea;
+    border-color: #f0d3d3;
+}
+
+.botao-multa-anular:hover {
+    background: #f4dada;
+}
+
+.botao-multa-reabrir {
+    color: #805c19;
+    background: #fff3d9;
+    border-color: #f1e1ba;
+}
+
+.botao-multa-reabrir:hover {
+    background: #f9eac8;
+}
+
+/* MENSAGENS */
+
+#mensagemFormularioMulta,
+#mensagemListaMultas {
+    line-height: 1.5;
+}
+
+#mensagemFormularioMulta[data-tipo="erro"],
+#mensagemListaMultas[data-tipo="erro"] {
+    color: #a83232;
+}
+
+#mensagemFormularioMulta[data-tipo="sucesso"],
+#mensagemListaMultas[data-tipo="sucesso"] {
+    color: #267343;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 1000px) {
+    .multas-estatisticas {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .multas-estatisticas {
+        gap: 10px;
+    }
+
+    .multas-campos-duplos {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .lista-conteudos .multa-card {
+        padding: 15px;
+    }
+
+    .multa-card-cabecalho {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .multa-detalhes {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .multa-acoes {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .botao-multa {
+        width: 100%;
+        padding: 9px 7px;
+        font-size: 12px;
+    }
+
+    .multas-acoes-formulario {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .multas-acoes-formulario button {
+        width: 100%;
+    }
+}

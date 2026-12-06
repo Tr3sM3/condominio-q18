@@ -1,14 +1,222 @@
+﻿/* =========================================
+   CONDOMÍNIO Q18 KILAMBA
+   PAINEL DE ACTIVIDADES
+   CSS INDEPENDENTE
+========================================= */
+
+:root {
+    --primary: #293526;
+    --primary-light: #3D4B32;
+    --secondary: #657653;
+    --background: #F4F5F0;
+    --surface: #FFFFFF;
+    --text: #293526;
+    --muted: #77816F;
+    --border: #E1E5DC;
+    --gold: #D6B66E;
+    --success: #287A50;
+    --danger: #B42318;
+    --sidebar-width: 250px;
+    --sidebar-transition: 0.3s ease;
+    --shadow: 0 4px 18px rgba(41, 53, 38, 0.06);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    width: 100%;
+    overflow-x: hidden;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
 
 /* =========================================
-   CONDOMÍNIO Q18 — PAINEL DE ACTIVIDADES
-   Design: Navy / Gold
+   MENU LATERAL
 ========================================= */
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 1300;
+    width: var(--sidebar-width);
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: 25px 16px;
+    background: var(--primary);
+    color: #fff;
+    overflow-y: auto;
+    overflow-x: hidden;
+    transition: transform var(--sidebar-transition),
+                visibility var(--sidebar-transition);
+}
+
+.sidebar .brand {
+    margin: 0 0 35px;
+    padding: 0 10px;
+    color: #fff;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+.sidebar .brand span {
+    color: var(--gold);
+}
+
+.sidebar p {
+    margin: 15px 10px 12px;
+    color: #B5C0AA;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.sidebar > a,
+.sidebar nav > a,
+.sidebar .sidebar-group > summary,
+.sidebar .submenu a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 13px;
+    color: #E0E6DA;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 7px;
+    transition: background var(--sidebar-transition),
+                color var(--sidebar-transition);
+}
+
+.sidebar > a:hover,
+.sidebar nav > a:hover,
+.sidebar .submenu a:hover,
+.sidebar .sidebar-group > summary:hover {
+    color: #fff;
+    background: #46583A;
+}
+
+.sidebar > a.active,
+.sidebar nav > a.active,
+.sidebar .submenu a.active {
+    color: #fff;
+    background: #657653;
+}
+
+.sidebar a i,
+.sidebar summary i {
+    width: 19px;
+    min-width: 19px;
+    text-align: center;
+}
+
+.sidebar-group {
+    width: 100%;
+}
+
+.sidebar-group > summary {
+    cursor: pointer;
+    list-style: none;
+}
+
+.sidebar-group > summary::-webkit-details-marker {
+    display: none;
+}
+
+.sidebar-group > summary::after {
+    content: "›";
+    margin-left: auto;
+    font-size: 20px;
+    transition: transform var(--sidebar-transition);
+}
+
+.sidebar-group[open] > summary::after {
+    transform: rotate(90deg);
+}
+
+.sidebar .submenu {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 5px 0 5px 14px;
+}
+
+.sidebar .submenu a {
+    min-height: 38px;
+    padding-left: 15px;
+    font-size: 12px;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding-top: 20px;
+}
+
+.sidebar-footer button,
+.sidebar #logoutBtn {
+    width: 100%;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 13px;
+    color: #FFB8B8;
+    background: transparent;
+    border: 0;
+    border-radius: 7px;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.sidebar-footer button:hover,
+.sidebar #logoutBtn:hover {
+    background: rgba(220, 53, 69, 0.16);
+}
+
+/* =========================================
+   ÁREA PRINCIPAL
+========================================= */
+
+.main,
+.main-content {
+    min-width: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin-left: var(--sidebar-width);
+    padding: 0 30px 35px;
+    background: var(--background);
+    transition: margin-left var(--sidebar-transition);
+}
 
 .actividades-main {
     min-height: 100vh;
     min-width: 0;
     box-sizing: border-box;
-    background: #f5f7fa;
+    background: var(--background);
 }
 
 .actividades-main *,
@@ -17,16 +225,116 @@
     box-sizing: border-box;
 }
 
-/* CONTEÚDO PRINCIPAL */
+/* =========================================
+   CABEÇALHO SUPERIOR
+========================================= */
+
+.topbar {
+    min-height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 30px;
+}
+
+.topbar-heading,
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 0;
+}
+
+.topbar h1 {
+    color: var(--primary);
+    font-size: 23px;
+    margin-bottom: 5px;
+}
+
+.topbar p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.topbar-user,
+.admin-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.topbar-user div,
+.admin-profile div:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.topbar-user strong,
+.admin-profile strong {
+    color: var(--primary);
+    font-size: 13px;
+}
+
+.topbar-user small,
+.admin-profile span {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* BOTÃO DO MENU */
+
+.menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    padding: 0;
+    color: #fff;
+    background: var(--primary);
+    border: 0;
+    border-radius: 9px;
+    font-size: 20px;
+    cursor: pointer;
+    flex-shrink: 0;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.menu-toggle:hover {
+    background: var(--primary-light);
+}
+
+/* SOBREPOSIÇÃO DO MENU */
+
+.sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1250;
+    background: rgba(15, 24, 13, 0.58);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--sidebar-transition),
+                visibility var(--sidebar-transition);
+}
+
+/* =========================================
+   CONTEÚDO DE ACTIVIDADES
+========================================= */
 
 .actividades-content {
     width: 100%;
     max-width: 1600px;
     margin: 0 auto;
-    padding: 30px;
+    padding: 0 0 10px;
 }
-
-/* CABEÇALHO */
 
 .activity-heading {
     display: flex;
@@ -37,14 +345,14 @@
 }
 
 .section-eyebrow {
-    color: #bd8b35;
+    color: var(--secondary);
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 1.5px;
 }
 
 .activity-heading h2 {
-    color: #10243a;
+    color: var(--primary);
     font-size: 25px;
     font-weight: 700;
     margin: 8px 0;
@@ -52,12 +360,14 @@
 
 .activity-heading p,
 .activity-panel-header p {
-    color: #7b8794;
+    color: var(--muted);
     font-size: 13px;
     line-height: 1.6;
 }
 
-/* BOTÕES */
+/* =========================================
+   BOTÕES
+========================================= */
 
 .btn-refresh,
 .btn-export {
@@ -77,20 +387,20 @@
 
 .btn-refresh {
     color: #fff;
-    background: #10243a;
+    background: var(--primary);
 }
 
 .btn-refresh:hover {
-    background: #1c3a59;
+    background: var(--primary-light);
 }
 
 .btn-export {
-    background: #f5ead5;
-    color: #8a6423;
+    background: #F5EEDC;
+    color: #79602D;
 }
 
 .btn-export:hover {
-    background: #ecdcb9;
+    background: #EDE1C2;
 }
 
 .btn-refresh:disabled,
@@ -99,7 +409,9 @@
     cursor: not-allowed;
 }
 
-/* CARTÕES DE ESTATÍSTICAS */
+/* =========================================
+   CARTÕES DE ESTATÍSTICAS
+========================================= */
 
 .activity-stats {
     display: grid;
@@ -110,14 +422,14 @@
 
 .activity-stat {
     min-width: 0;
-    background: #fff;
-    border: 1px solid #e9edf2;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 12px;
     padding: 21px;
     display: flex;
     align-items: center;
     gap: 15px;
-    box-shadow: 0 3px 12px rgba(16, 36, 58, 0.035);
+    box-shadow: var(--shadow);
 }
 
 .stat-icon {
@@ -131,50 +443,52 @@
 }
 
 .stat-icon.blue {
-    color: #2873c8;
-    background: #e9f2ff;
+    color: #496B8D;
+    background: #EAF0F5;
 }
 
 .stat-icon.green {
-    color: #21875b;
-    background: #e5f6ed;
+    color: #287A50;
+    background: #E7F3EA;
 }
 
 .stat-icon.gold {
-    color: #ad7b22;
-    background: #fbf1dc;
+    color: #927331;
+    background: #F7F0DF;
 }
 
 .stat-icon.purple {
-    color: #7955b5;
-    background: #f0eaff;
+    color: #6C5B8A;
+    background: #F0ECF5;
 }
 
 .activity-stat span {
     display: block;
-    color: #778392;
+    color: var(--muted);
     font-size: 12px;
     line-height: 1.5;
     margin-bottom: 7px;
 }
 
 .activity-stat strong {
-    color: #10243a;
+    color: var(--primary);
     font-size: 25px;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
 }
 
-/* PAINEL DO HISTÓRICO */
+/* =========================================
+   PAINEL DO HISTÓRICO
+========================================= */
 
 .activity-panel {
     width: 100%;
     min-width: 0;
-    background: #fff;
-    border: 1px solid #e9edf2;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 13px;
     padding: 24px;
-    box-shadow: 0 3px 12px rgba(16, 36, 58, 0.035);
+    box-shadow: var(--shadow);
 }
 
 .activity-panel-header {
@@ -186,13 +500,15 @@
 }
 
 .activity-panel-header h3 {
-    color: #10243a;
+    color: var(--primary);
     font-size: 17px;
     font-weight: 700;
     margin: 0 0 6px;
 }
 
-/* FILTROS */
+/* =========================================
+   FILTROS
+========================================= */
 
 .activity-filters {
     display: grid;
@@ -211,7 +527,7 @@
     left: 14px;
     top: 50%;
     transform: translateY(-50%);
-    color: #8995a3;
+    color: #899482;
     pointer-events: none;
 }
 
@@ -221,10 +537,10 @@
     min-width: 0;
     min-height: 43px;
     padding: 10px 12px;
-    border: 1px solid #dfe5eb;
+    border: 1px solid var(--border);
     border-radius: 8px;
     background: #fff;
-    color: #344458;
+    color: var(--text);
     outline: none;
     font-family: inherit;
     font-size: 13px;
@@ -236,16 +552,19 @@
 
 .activity-filters input:focus,
 .activity-filters select:focus {
-    border-color: #bd8b35;
-    box-shadow: 0 0 0 3px rgba(189, 139, 53, 0.10);
+    border-color: var(--secondary);
+    box-shadow: 0 0 0 3px rgba(101, 118, 83, 0.12);
 }
 
-/* TABELA */
+/* =========================================
+   TABELA
+========================================= */
 
 .activity-table-wrapper {
     width: 100%;
     overflow-x: auto;
-    border: 1px solid #edf0f3;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--border);
     border-radius: 9px;
 }
 
@@ -253,12 +572,13 @@
     width: 100%;
     border-collapse: collapse;
     min-width: 850px;
+    background: #fff;
 }
 
 .activity-table th {
     padding: 14px 12px;
-    background: #f7f9fb;
-    color: #8290a0;
+    background: #F0F2EC;
+    color: #69745F;
     font-size: 10px;
     font-weight: 800;
     text-align: left;
@@ -268,8 +588,8 @@
 
 .activity-table td {
     padding: 16px 12px;
-    border-bottom: 1px solid #edf0f3;
-    color: #344458;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
     font-size: 12px;
     vertical-align: middle;
 }
@@ -279,10 +599,12 @@
 }
 
 .activity-table tbody tr:hover {
-    background: #fafbfd;
+    background: #F8F9F5;
 }
 
-/* ETIQUETAS DE OPERAÇÃO */
+/* =========================================
+   ETIQUETAS DE OPERAÇÃO
+========================================= */
 
 .activity-action {
     display: inline-flex;
@@ -290,29 +612,31 @@
     gap: 7px;
     border-radius: 20px;
     padding: 7px 10px;
-    background: #edf3fa;
-    color: #315b83;
+    background: #EDF0E9;
+    color: var(--primary-light);
     font-size: 11px;
     font-weight: 700;
     white-space: nowrap;
 }
 
 .activity-action.create {
-    color: #23734f;
-    background: #e7f5ed;
+    color: #287A50;
+    background: #E7F3EA;
 }
 
 .activity-action.password {
-    color: #7655a5;
-    background: #f0eafa;
+    color: #6C5B8A;
+    background: #F0ECF5;
 }
 
 .activity-action.status {
-    color: #92691e;
-    background: #fbf2df;
+    color: #927331;
+    background: #F7F0DF;
 }
 
-/* IDENTIFICAÇÃO DOS UTILIZADORES */
+/* =========================================
+   IDENTIFICAÇÃO DOS UTILIZADORES
+========================================= */
 
 .activity-person {
     min-width: 120px;
@@ -320,7 +644,7 @@
 
 .activity-person strong {
     display: block;
-    color: #26384c;
+    color: var(--primary);
     font-size: 12px;
     margin-bottom: 4px;
     overflow-wrap: anywhere;
@@ -328,12 +652,14 @@
 
 .activity-person small {
     display: block;
-    color: #8995a3;
+    color: #899482;
     font-size: 10px;
     overflow-wrap: anywhere;
 }
 
-/* DATA */
+/* =========================================
+   DATA
+========================================= */
 
 .activity-date {
     white-space: nowrap;
@@ -342,48 +668,57 @@
 
 .activity-date strong {
     display: block;
-    color: #344458;
+    color: var(--text);
     font-size: 11px;
 }
 
 .activity-date small {
-    color: #8995a3;
+    color: #899482;
     font-size: 10px;
 }
 
-/* MENSAGENS */
+/* =========================================
+   MENSAGENS E CONTADOR
+========================================= */
 
 .activity-message {
     padding: 12px;
-    color: #687789;
+    color: #68745F;
     font-size: 12px;
     line-height: 1.5;
 }
 
 .activity-message.error {
-    color: #b42318;
-    background: #fff0ef;
-    border: 1px solid #f8d7d4;
+    color: var(--danger);
+    background: #FFF0EF;
+    border: 1px solid #F8D7D4;
     border-radius: 8px;
 }
 
-/* ESTADO VAZIO */
+/* =========================================
+   ESTADO VAZIO
+========================================= */
 
 .activity-empty {
     text-align: center;
     padding: 45px 15px;
-    color: #8793a1;
+    color: #87917F;
+}
+
+.activity-empty[hidden],
+.activity-message[hidden] {
+    display: none !important;
 }
 
 .activity-empty i {
     display: block;
     font-size: 32px;
     margin-bottom: 14px;
-    color: #bdc6d0;
+    color: #BDC6B5;
 }
 
 .activity-empty h3 {
-    color: #344458;
+    color: var(--primary);
     font-size: 16px;
     margin: 0 0 8px;
 }
@@ -393,18 +728,34 @@
     line-height: 1.6;
 }
 
-/* RODAPÉ */
+/* =========================================
+   RODAPÉ
+========================================= */
 
 .activity-footer {
     display: flex;
     justify-content: space-between;
     gap: 15px;
     padding: 22px 3px;
-    color: #8995a3;
+    color: #899482;
     font-size: 11px;
 }
 
-/* TABLETS */
+/* =========================================
+   ACESSIBILIDADE
+========================================= */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
+}
+
+/* =========================================
+   TABLETS
+========================================= */
 
 @media (max-width: 1100px) {
     .activity-stats {
@@ -420,11 +771,98 @@
     }
 }
 
-/* TELEMÓVEIS */
+/* =========================================
+   TELEMÓVEIS
+========================================= */
 
-@media (max-width: 768px) {
+@media screen and (max-width: 768px) {
+    .menu-toggle {
+        display: inline-flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        position: relative;
+        z-index: 1500;
+    }
+
+    .topbar {
+        min-height: 78px;
+        margin-bottom: 23px;
+        gap: 10px;
+    }
+
+    .topbar-left {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        gap: 12px;
+    }
+
+    .topbar-left > div {
+        min-width: 0;
+    }
+
+    .topbar h1 {
+        font-size: 19px;
+    }
+
+    .topbar p {
+        font-size: 12px;
+    }
+
+    .topbar-user {
+        gap: 8px;
+    }
+
+    .topbar-user small {
+        display: none;
+    }
+
+    .topbar-user strong {
+        max-width: 105px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sidebar {
+        position: fixed !important;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(280px, 85vw);
+        height: 100vh;
+        height: 100dvh;
+        margin: 0;
+        z-index: 1300;
+        transform: translateX(-100%);
+        visibility: hidden;
+    }
+
+    .sidebar.active {
+        transform: translateX(0) !important;
+        visibility: visible !important;
+    }
+
+    .main,
+    .main-content {
+        width: 100% !important;
+        margin-left: 0 !important;
+        padding: 0 16px 25px;
+    }
+
+    body.menu-aberto {
+        overflow: hidden;
+    }
+
+    body.menu-aberto .sidebar-overlay,
+    .sidebar-overlay.visible {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
     .actividades-content {
-        padding: 20px 14px;
+        padding: 0 0 10px;
     }
 
     .activity-heading {
@@ -481,9 +919,17 @@
     }
 }
 
-/* TELEMÓVEIS PEQUENOS */
+/* =========================================
+   TELEMÓVEIS PEQUENOS
+========================================= */
 
 @media (max-width: 380px) {
+    .main,
+    .main-content {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
     .activity-stats {
         grid-template-columns: 1fr;
     }
@@ -495,4 +941,153 @@
     .activity-panel {
         padding: 13px 10px;
     }
+
+    .topbar {
+        gap: 8px;
+    }
+
+    .topbar-left {
+        gap: 9px;
+    }
+
+    .topbar h1 {
+        font-size: 17px;
+    }
+
+    .topbar-user strong {
+        max-width: 75px;
+    }
 }
+
+/* =========================================
+   MOVIMENTO REDUZIDO
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+
+/* =========================================
+   MENU LATERAL — IDENTIDADE VISUAL Q18
+   Alinhado com a página de Moradores
+========================================= */
+
+.sidebar {
+    background: #293526;
+    color: #FFFFFF;
+    padding: 25px 16px;
+}
+
+.sidebar .brand {
+    margin: 0 0 35px;
+    padding: 0 10px;
+    color: #FFFFFF;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+.sidebar .brand span {
+    color: #D6B66E;
+}
+
+.sidebar > p {
+    margin: 15px 10px 12px;
+    color: #B4BDAA;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+.sidebar > a,
+.sidebar nav > a,
+.sidebar .sidebar-group > summary,
+.sidebar .submenu a {
+    color: #E0E6DA;
+    border-radius: 7px;
+}
+
+.sidebar > a:hover,
+.sidebar nav > a:hover,
+.sidebar .submenu a:hover,
+.sidebar .sidebar-group > summary:hover {
+    color: #FFFFFF;
+    background: #46583A;
+}
+
+.sidebar > a.active,
+.sidebar nav > a.active,
+.sidebar .submenu a.active {
+    color: #FFFFFF;
+    background: #657653;
+    font-weight: 700;
+}
+
+.sidebar .submenu {
+    padding: 5px 0 5px 14px;
+}
+
+.sidebar .submenu a {
+    min-height: 38px;
+    padding-left: 15px;
+    font-size: 12px;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding-top: 20px;
+}
+
+.sidebar-footer button,
+.sidebar #logoutBtn {
+    color: #FFB8B8;
+}
+
+.sidebar-footer button:hover,
+.sidebar #logoutBtn:hover {
+    background: rgba(220, 80, 65, .16);
+}
+
+/* Fundo escuro quando o menu abre no telemóvel */
+.sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1250;
+    background: rgba(20, 28, 17, .62);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .3s ease, visibility .3s ease;
+}
+
+/* Menu móvel — controlado pelo sidebar.js */
+@media screen and (max-width: 768px) {
+    .sidebar {
+        width: min(280px, 85vw);
+        transform: translateX(-100%);
+        visibility: hidden;
+    }
+
+    .sidebar.active {
+        transform: translateX(0) !important;
+        visibility: visible !important;
+    }
+
+    body.menu-aberto {
+        overflow: hidden;
+    }
+
+    body.menu-aberto .sidebar-overlay {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+}
+

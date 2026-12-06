@@ -1,787 +1,814 @@
+import { API_BASE as API_URL } from "./api-config.js";
 
 import { auth } from "../firebase/config.js";
-
 import {
     onAuthStateChanged,
     signOut
-} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+} from "firebase/auth";
 
-/* =====================================================
-   CONFIGURAÇÃO
-===================================================== */
+// ======================================================
+// CONFIGURAÃ‡ÃƒO
+// ======================================================
 
-const API_URL = "https://condominio-q18.onrender.com/api";
+
+let utilizador = null;
+let quotas = [];
+let pagamentos = [];
+let saldoActual = null;
 
 const $ = (id) => document.getElementById(id);
 
-let quotas = [];
-let pagamentos = [];
-let utilizador = null;
+// ======================================================
+// FORMATAÃ‡ÃƒO
+// ======================================================
 
-/* =====================================================
-   FORMATAÇÃO
-===================================================== */
+function formatarKz(valor) {
+    const numero = Number(valor || 0);
 
-const formatarKz = (valor) =>
-    new Intl.NumberFormat("pt-AO", {
-        maximumFractionDigits: 0
-    }).format(Number(valor || 0)) + " Kz";
+    return new Intl.NumberFormat("pt-AO", {
+        style: "currency",
+        currency: "AOA",
+        maximumFractionDigits: 2
+    }).format(numero);
+}
 
-const formatarData = (valor) => {
+function formatarData(data) {
+    if (!data) return "—";
 
-    if (!valor) return "—";
+    let dataConvertida;
 
-    let data;
-
-    if (valor?.seconds) {
-        data = new Date(valor.seconds * 1000);
-    } else if (valor?._seconds) {
-        data = new Date(valor._seconds * 1000);
+    if (typeof data === "string" && /^\d{4}-\d{2}-\d{2}$/.test(data)) {
+        const [ano, mes, dia] = data.split("-");
+        dataConvertida = new Date(Number(ano), Number(mes) - 1, Number(dia));
     } else {
-        data = new Date(valor);
+        dataConvertida = new Date(data);
     }
 
-    if (Number.isNaN(data.getTime())) return "—";
+    if (Number.isNaN(dataConvertida.getTime())) return "—";
 
-    return new Intl.DateTimeFormat("pt-AO", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric"
-    }).format(data);
-};
+    return dataConvertida.toLocaleDateString("pt-AO");
+}
 
-function escapar(valor) {
-
-    return String(valor ?? "").replace(/[&<>"']/g, c => ({
+function escaparHTML(valor) {
+    return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
         '"': "&quot;",
-        "'": "&#39;"
-    }[c]));
+        "'": "&#039;"
+    })[caractere]);
 }
 
-/* =====================================================
-   AVISOS E FEEDBACK
-===================================================== */
+function numero(valor) {
+    const resultado = Number(valor);
+    return Number.isFinite(resultado) ? resultado : 0;
+}
 
-function mostrarAviso(texto, tipo = "error") {
+// ======================================================
+// MENSAGENS
+// ======================================================
 
-    const aviso = $("avisoEstado");
+function mostrarAviso(mensagem, tipo = "info") {
+    const elemento = $("avisoEstado");
 
-    if (!aviso) return;
+    if (!elemento) return;
 
-    aviso.textContent = texto;
-    aviso.className = `notice ${tipo}`;
-    aviso.hidden = false;
+    elemento.textContent = mensagem;
+    elemento.className = `aviso aviso-${tipo}`;
+    elemento.hidden = false;
 }
 
 function esconderAviso() {
+    const elemento = $("avisoEstado");
 
-    const aviso = $("avisoEstado");
+    if (!elemento) return;
 
-    if (aviso) {
-        aviso.hidden = true;
-        aviso.textContent = "";
-    }
+    elemento.hidden = true;
 }
 
-function mostrarFeedback(texto, sucesso = false) {
+function mostrarMensagemFormulario(mensagem, tipo = "info") {
+    const elemento = $("mensagemFormulario");
 
-    const el = $("mensagemFormulario");
+    if (!elemento) return;
 
-    if (!el) return;
-
-    el.textContent = texto;
-    el.className = `form-feedback${sucesso ? " success" : ""}`;
+    elemento.textContent = mensagem;
+    elemento.className = `mensagem-formulario mensagem-${tipo}`;
+    elemento.hidden = false;
 }
 
-/* =====================================================
-   AUTENTICAÇÃO E API
-===================================================== */
+function limparMensagemFormulario() {
+    const elemento = $("mensagemFormulario");
 
-async function obterToken() {
+    if (!elemento) return;
 
+    elemento.textContent = "";
+    elemento.hidden = true;
+}
+
+// ======================================================
+// COMUNICAÃ‡ÃƒO COM A API
+// ======================================================
+
+async function api(endpoint, opcoes = {}) {
     if (!auth.currentUser) {
-        throw new Error(
-            "A tua sessão terminou. Inicia sessão novamente."
-        );
+        throw new Error("A tua sessão terminou. Inicia sessão novamente.");
     }
 
-    return auth.currentUser.getIdToken(true);
-}
+    const token = await auth.currentUser.getIdToken();
 
-async function api(caminho, opcoes = {}) {
-
-    const token = await obterToken();
-
-    const url = `${API_URL}${caminho}`;
-
-    let resposta;
-
-    try {
-
-        resposta = await fetch(url, {
-
-            ...opcoes,
-
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
-                ...(opcoes.headers || {})
-            }
-        });
-
-    } catch (erro) {
-
-        console.error("Erro de ligação à API:", erro);
-
-        throw new Error(
-            "Não foi possível contactar o servidor. Verifica a ligação à Internet ou a configuração CORS."
-        );
-    }
-
-    const texto = await resposta.text();
+    const resposta = await fetch(`${API_URL}${endpoint}`, {
+        ...opcoes,
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`,
+            ...(opcoes.headers || {})
+        }
+    });
 
     let dados = {};
 
     try {
-        dados = texto ? JSON.parse(texto) : {};
+        dados = await resposta.json();
     } catch {
-
-        console.error("Resposta inválida do servidor:", texto);
-
-        throw new Error(
-            "O servidor devolveu uma resposta inválida."
-        );
+        dados = {};
     }
 
-    console.log("API:", url);
-    console.log("HTTP:", resposta.status);
-    console.log("Resposta:", dados);
-
-    if (!resposta.ok || dados.sucesso === false) {
-
+    if (!resposta.ok) {
         throw new Error(
-            dados.mensagem ||
             dados.erro ||
             dados.message ||
-            `Erro ${resposta.status} na comunicação com o servidor.`
+            dados.mensagem ||
+            `Erro na comunicação com o servidor (${resposta.status}).`
         );
     }
 
     return dados;
 }
 
-/* =====================================================
-   PROCESSAMENTO DE RESPOSTAS
-===================================================== */
+// ======================================================
+// LEITURA DOS DADOS
+// ======================================================
 
-function obterLista(dados, chave) {
+function obterLista(resposta, chaves) {
+    if (Array.isArray(resposta)) return resposta;
 
-    if (Array.isArray(dados)) return dados;
-
-    if (Array.isArray(dados?.[chave])) {
-        return dados[chave];
-    }
-
-    if (Array.isArray(dados?.dados)) {
-        return dados.dados;
+    for (const chave of chaves) {
+        if (Array.isArray(resposta?.[chave])) {
+            return resposta[chave];
+        }
     }
 
     return [];
 }
 
-function obterSaldo(q) {
+async function carregarQuotas() {
+    const resposta = await api("/quotas");
 
-    if (q.saldo !== undefined && q.saldo !== null) {
-        return Math.max(0, Number(q.saldo) || 0);
+    quotas = obterLista(resposta, [
+        "quotas",
+        "dados",
+        "resultados"
+    ]);
+
+    preencherQuotas();
+}
+
+async function carregarPagamentos() {
+    const resposta = await api("/pagamentos");
+
+    pagamentos = obterLista(resposta, [
+        "pagamentos",
+        "dados",
+        "resultados"
+    ]);
+}
+
+async function carregarSaldo() {
+    const resposta = await api("/estado");
+
+    saldoActual =
+        resposta.saldo ||
+        resposta.resumo ||
+        resposta;
+
+    return resposta;
+}
+
+// ======================================================
+// QUOTAS
+// ======================================================
+
+function obterIdQuota(quota) {
+    return quota.id || quota.quotaId || quota.documentId || "";
+}
+
+function obterValorQuota(quota) {
+    return numero(
+        quota.valor ??
+        quota.valorQuota ??
+        quota.valorTotal
+    );
+}
+
+function obterValorPagoQuota(quota) {
+    return numero(
+        quota.valorPago ??
+        quota.totalPago ??
+        quota.pago
+    );
+}
+
+function obterSaldoQuota(quota) {
+    const saldoInformado = quota.saldo ?? quota.valorEmFalta;
+
+    if (saldoInformado !== undefined && saldoInformado !== null) {
+        return Math.max(0, numero(saldoInformado));
     }
 
     return Math.max(
         0,
-        Number(q.valor || 0) - Number(q.valorPago || 0)
+        obterValorQuota(quota) - obterValorPagoQuota(quota)
     );
-}
-
-function estadoQuotaDisponivel(q) {
-
-    return obterSaldo(q) > 0;
-}
-
-function quotaLabel(q) {
-
-    return `${q.periodo || "Período não indicado"} · Saldo ${formatarKz(obterSaldo(q))}`;
 }
 
 function quotaSeleccionada() {
+    const select = $("quotaSelect");
 
-    return quotas.find(
-        q => q.id === $("quotaSelect").value
-    );
+    if (!select) return null;
+
+    const id = select.value;
+
+    return quotas.find(quota => obterIdQuota(quota) === id) || null;
 }
 
-/* =====================================================
-   TIPO DE PAGAMENTO
-===================================================== */
+function preencherQuotas() {
+    const select = $("quotaSelect");
 
-function actualizarCamposTipo() {
+    if (!select) return;
 
-    const tipo =
-        document.querySelector(
-            'input[name="tipoPagamento"]:checked'
-        )?.value || "mensal";
+    const valorAnterior = select.value;
 
-    const anual = tipo === "anual";
+    const quotasDisponiveis = quotas.filter(quota => {
+        return obterSaldoQuota(quota) > 0;
+    });
 
-    $("mensalCampos").hidden = anual;
-    $("anualCampos").hidden = !anual;
+    select.innerHTML = `
+        <option value="">Selecciona uma quota</option>
+        ${quotasDisponiveis.map(quota => {
+            const id = escaparHTML(obterIdQuota(quota));
+            const periodo = escaparHTML(
+                quota.periodo ||
+                quota.mes ||
+                quota.descricao ||
+                "Quota"
+            );
 
-    $("quotaSelect").required = !anual;
-    $("valorPagamento").required = !anual;
+            const saldo = formatarKz(obterSaldoQuota(quota));
 
-    $("valorGroup").hidden = anual;
+            return `
+                <option value="${id}">
+                    ${periodo} — Em falta: ${saldo}
+                </option>
+            `;
+        }).join("")}
+    `;
 
-    if (tipo === "mensal") {
-
-        $("valorLabel").textContent =
-            "Valor a pagar (Kz)";
-
-        $("valorHint").textContent =
-            "O valor corresponde ao saldo total da quota seleccionada.";
-
-    } else if (tipo === "parcial") {
-
-        $("valorLabel").textContent =
-            "Valor parcial (Kz)";
-
-        $("valorHint").textContent =
-            "Introduz um valor inferior ao saldo em dívida.";
+    if (
+        valorAnterior &&
+        quotasDisponiveis.some(q => obterIdQuota(q) === valorAnterior)
+    ) {
+        select.value = valorAnterior;
     }
 
-    if (anual) {
-
-        $("valorPagamento").value = "";
-        $("saldoQuotaHint").textContent = "";
-
-    } else {
-
-        actualizarSaldoQuota();
-    }
+    actualizarSaldoQuotaHint();
 }
 
-/* =====================================================
-   SALDO DA QUOTA
-===================================================== */
+function actualizarSaldoQuotaHint() {
+    const quota = quotaSeleccionada();
+    const hint = $("saldoQuotaHint");
 
-function actualizarSaldoQuota() {
+    if (!hint) return;
 
-    const q = quotaSeleccionada();
-
-    if (!q) {
-
-        $("saldoQuotaHint").textContent =
-            "Selecciona uma quota para consultar o saldo.";
-
-        $("valorPagamento").max = "";
-
+    if (!quota) {
+        hint.textContent = "Selecciona uma quota para consultar o saldo.";
         return;
     }
 
-    const saldo = obterSaldo(q);
-
-    $("saldoQuotaHint").textContent =
-        `Valor da quota: ${formatarKz(q.valor)} · Pago: ${formatarKz(q.valorPago)} · Saldo: ${formatarKz(saldo)}`;
-
-    $("valorPagamento").max = String(saldo);
-
-    $("valorPagamento").placeholder =
-        `Máximo ${saldo}`;
-
-    const tipo =
-        document.querySelector(
-            'input[name="tipoPagamento"]:checked'
-        )?.value;
-
-    if (tipo === "mensal") {
-
-        $("valorPagamento").value =
-            saldo > 0 ? String(saldo) : "";
-    }
+    hint.textContent =
+        `Valor em falta nesta quota: ${formatarKz(obterSaldoQuota(quota))}`;
 }
 
-/* =====================================================
-   LISTA DE QUOTAS
-===================================================== */
-
-function renderizarQuotas() {
-
-    const select = $("quotaSelect");
-
-    const disponiveis = quotas.filter(
-        estadoQuotaDisponivel
-    );
-
-    select.innerHTML =
-        '<option value="">Selecciona a quota</option>';
-
-    for (const q of disponiveis) {
-
-        const option = document.createElement("option");
-
-        option.value = q.id;
-        option.textContent = quotaLabel(q);
-
-        select.appendChild(option);
-    }
-
-    if (!disponiveis.length) {
-
-        select.innerHTML =
-            '<option value="">Não existem quotas com saldo em dívida</option>';
-    }
-
-    actualizarSaldoQuota();
-}
-
-/* =====================================================
-   RESUMO FINANCEIRO
-===================================================== */
+// ======================================================
+// RESUMO FINANCEIRO
+// ======================================================
 
 function calcularResumo() {
-
-    const total = quotas.reduce(
-        (s, q) => s + Number(q.valor || 0),
+    const totalQuotas = quotas.reduce(
+        (total, quota) => total + obterValorQuota(quota),
         0
     );
 
-    const pago = quotas.reduce(
-        (s, q) => s + Number(q.valorPago || 0),
+    const totalPago = quotas.reduce(
+        (total, quota) => total + obterValorPagoQuota(quota),
         0
     );
 
-    const saldo = quotas.reduce(
-        (s, q) => s + obterSaldo(q),
-        0
-    );
+    const saldoCalculado = Math.max(0, totalQuotas - totalPago);
 
-    $("totalQuotas").textContent = formatarKz(total);
+    if ($("totalQuotas")) {
+        $("totalQuotas").textContent = formatarKz(totalQuotas);
+    }
 
-    $("totalPago").textContent = formatarKz(pago);
+    if ($("totalPago")) {
+        $("totalPago").textContent = formatarKz(totalPago);
+    }
 
-    $("saldoDivida").textContent = formatarKz(saldo);
+    if ($("saldoDivida")) {
+        $("saldoDivida").textContent = formatarKz(saldoCalculado);
+    }
 }
 
-/* =====================================================
-   PAGAMENTOS
-===================================================== */
+// ======================================================
+// HISTÃ“RICO DE PAGAMENTOS
+// ======================================================
 
-function textoTipo(p) {
+function textoTipo(pagamento) {
+    const tipo = String(pagamento.tipo || "").toLowerCase();
 
-    if (p.tipo === "anual") return "Anual";
+    if (tipo === "mensal") return "Mensal";
+    if (tipo === "parcial") return "Parcial";
+    if (tipo === "anual") return "Anual";
 
-    if (p.tipo === "parcial") return "Parcial";
-
-    return "Mensal";
-}
-
-function textoEstado(estado) {
-
-    const mapa = {
-        em_validacao: "Em validação",
-        pendente: "Pendente",
-        aprovado: "Aprovado",
-        rejeitado: "Rejeitado"
-    };
-
-    return mapa[estado] || estado || "Desconhecido";
+    return "Pagamento";
 }
 
 function renderizarPagamentos() {
+    const lista = $("listaPagamentos");
 
-    const tbody = $("listaPagamentos");
+    if (!lista) return;
 
-    $("contadorPagamentos").textContent =
-        `${pagamentos.length} registo${pagamentos.length === 1 ? "" : "s"}`;
+    const contador = $("contadorPagamentos");
 
-    if (!pagamentos.length) {
+    if (contador) {
+        const total = pagamentos.length;
+        contador.textContent = `${total} ${total === 1 ? "registo" : "registos"}`;
+    }
 
-        tbody.innerHTML = `
+    if (pagamentos.length === 0) {
+        lista.innerHTML = `
             <tr>
                 <td colspan="7" class="empty-cell">
                     Ainda não existem pagamentos registados.
                 </td>
             </tr>
         `;
-
         return;
     }
 
-    tbody.innerHTML = pagamentos.map(p => {
+    const estados = {
+        em_validacao: "Em validação",
+        pendente: "Pendente",
+        aprovado: "Aprovado",
+        rejeitado: "Rejeitado"
+    };
 
-        const observacao =
-            p.estado === "rejeitado"
-                ? (p.justificacaoRejeicao || "Pagamento rejeitado")
-                : p.estado === "em_validacao"
+    lista.innerHTML = pagamentos.map(pagamento => {
+        const tipo = escaparHTML(textoTipo(pagamento));
+
+        const periodo = escaparHTML(
+            pagamento.tipo === "anual"
+                ? `${pagamento.ano || ""} (12 meses)`
+                : pagamento.periodo || (pagamento.periodos || []).join(", ") || "—"
+        );
+
+        const referencia = escaparHTML(
+            pagamento.referencia || "—"
+        );
+
+        const valor = formatarKz(numero(pagamento.valor));
+
+        const data = formatarData(
+            pagamento.dataPagamento ||
+            pagamento.data ||
+            pagamento.criadoEm
+        );
+
+        const estadoOriginal = String(
+            pagamento.estado || pagamento.status || "pendente"
+        ).toLowerCase();
+
+        const estadoTexto = escaparHTML(
+            estados[estadoOriginal] || estadoOriginal
+        );
+
+        const estadoClasse = escaparHTML(estadoOriginal);
+
+        const observacao = escaparHTML(
+            pagamento.estado === "rejeitado"
+                ? pagamento.justificacaoRejeicao || "Pagamento rejeitado"
+                : pagamento.estado === "em_validacao"
                     ? "A aguardar validação da administração"
-                    : p.estado === "aprovado"
+                    : pagamento.estado === "aprovado"
                         ? "Pagamento confirmado"
-                        : "—";
-
-        const periodo =
-            p.tipo === "anual"
-                ? `${p.ano} (12 meses)`
-                : (p.periodo || (p.periodos || []).join(", "));
+                        : "—"
+        );
 
         return `
             <tr>
-
-                <td>${formatarData(p.criadoEm)}</td>
-
-                <td>${textoTipo(p)}</td>
-
-                <td>${escapar(periodo)}</td>
-
-                <td>${escapar(p.referencia || "—")}</td>
-
+                <td>${data}</td>
+                <td>${tipo}</td>
+                <td>${periodo}</td>
+                <td>${referencia}</td>
+                <td><strong>${valor}</strong></td>
                 <td>
-                    <strong>${formatarKz(p.valor)}</strong>
-                </td>
-
-                <td>
-                    <span class="status-pill status-${escapar(p.estado || "pendente")}">
-                        ${escapar(textoEstado(p.estado))}
+                    <span class="status-pill status-${estadoClasse}">
+                        ${estadoTexto}
                     </span>
                 </td>
-
-                <td>${escapar(observacao)}</td>
-
+                <td>${observacao}</td>
             </tr>
         `;
-
     }).join("");
 }
-
-/* =====================================================
-   CARREGAR DADOS
-===================================================== */
+// ======================================================
+// CARREGAR TODOS OS DADOS
+// ======================================================
 
 async function carregarDados() {
-
     esconderAviso();
 
-    $("actualizarBtn").disabled = true;
+    if ($("actualizarBtn")) {
+        $("actualizarBtn").disabled = true;
+    }
 
     try {
-
-        const [dadosQuotas, dadosPagamentos] =
-            await Promise.all([
-
-                api("/quotas"),
-
-                api("/pagamentos")
-            ]);
-
-        quotas = obterLista(dadosQuotas, "quotas");
-
-        pagamentos = obterLista(
-            dadosPagamentos,
-            "pagamentos"
-        );
+        await Promise.all([
+            carregarQuotas(),
+            carregarPagamentos(),
+            carregarSaldo()
+        ]);
 
         calcularResumo();
-
-        renderizarQuotas();
-
         renderizarPagamentos();
-
-    } catch (erro) {
-
-        console.error(
-            "Erro ao carregar dados:",
-            erro
-        );
-
-        mostrarAviso(erro.message);
+        preencherQuotas();
 
     } finally {
-
-        $("actualizarBtn").disabled = false;
+        if ($("actualizarBtn")) {
+            $("actualizarBtn").disabled = false;
+        }
     }
 }
 
-/* =====================================================
-   SUBMETER PAGAMENTO
-===================================================== */
+// ======================================================
+// FORMULÃRIO DE PAGAMENTO
+// ======================================================
 
-async function submeterPagamento(evento) {
+function actualizarCamposTipo() {
+    const tipoPagamento = obterTipoPagamento();
+    const anual = tipoPagamento === "anual";
 
-    evento.preventDefault();
+    const mensalCampos = $("mensalCampos");
+    const anualCampos = $("anualCampos");
+    const quotaSelect = $("quotaSelect");
+    const valorPagamento = $("valorPagamento");
+    const anoPagamento = $("anoPagamento");
 
-    mostrarFeedback("");
+    if (mensalCampos) mensalCampos.hidden = anual;
+    if (anualCampos) anualCampos.hidden = !anual;
 
-    const tipo =
-        document.querySelector(
-            'input[name="tipoPagamento"]:checked'
-        )?.value || "mensal";
-
-    const referencia =
-        $("referenciaPagamento").value.trim();
-
-    if (referencia.length < 3) {
-
-        return mostrarFeedback(
-            "Introduz uma referência válida (mínimo 3 caracteres)."
-        );
+    if (quotaSelect) {
+        quotaSelect.disabled = anual;
+        quotaSelect.required = !anual;
     }
 
-    let corpo;
+    if (valorPagamento) {
+        valorPagamento.disabled = anual || tipoPagamento === "mensal";
+        valorPagamento.required = tipoPagamento === "parcial";
+
+        if (anual || tipoPagamento === "mensal") {
+            valorPagamento.value = "";
+        }
+    }
+
+    if (anoPagamento) {
+        anoPagamento.disabled = !anual;
+        anoPagamento.required = anual;
+    }
+
+    if ($("valorGroup")) {
+        $("valorGroup").hidden = anual;
+    }
+
+    if ($("valorLabel")) {
+        $("valorLabel").textContent =
+            tipoPagamento === "parcial"
+                ? "Valor a pagar (Kz)"
+                : "Valor da quota (Kz)";
+    }
+
+    if ($("valorHint")) {
+        $("valorHint").textContent =
+            tipoPagamento === "parcial"
+                ? "Introduz um valor inferior ao saldo em dívida."
+                : "O valor será calculado com base no saldo da quota.";
+    }
+
+    if (quotaSelect) {
+        actualizarSaldoQuotaHint();
+    }
+}
+function obterTipoPagamento() {
+    const opcaoSeleccionada = document.querySelector(
+        'input[name="tipoPagamento"]:checked'
+    );
+
+    return opcaoSeleccionada?.value || "mensal";
+}
+
+function validarFormulario() {
+    const tipo = obterTipoPagamento();
+    const referencia = $("referenciaPagamento")?.value.trim() || "";
+
+    if (!referencia) {
+        throw new Error("Introduz a referência do pagamento.");
+    }
 
     if (tipo === "anual") {
+        const ano = Number($("anoPagamento")?.value);
 
-        const ano = Number(
-            $("anoPagamento").value
-        );
-
-        if (!Number.isInteger(ano) || ano < 2027) {
-
-            return mostrarFeedback(
-                "Introduz um ano válido."
-            );
+        if (!ano || ano < 2027) {
+            throw new Error("Selecciona um ano válido.");
         }
 
-        corpo = {
+        return {
             tipo: "anual",
             ano,
             referencia
         };
-
-    } else {
-
-        const quota = quotaSeleccionada();
-
-        if (!quota) {
-
-            return mostrarFeedback(
-                "Selecciona uma quota com saldo em dívida."
-            );
-        }
-
-        const saldo = obterSaldo(quota);
-
-        const valor = Number(
-            $("valorPagamento").value
-        );
-
-        if (
-            !Number.isSafeInteger(valor) ||
-            valor <= 0 ||
-            valor > saldo
-        ) {
-
-            return mostrarFeedback(
-                `Introduz um valor inteiro entre 1 e ${formatarKz(saldo)}.`
-            );
-        }
-
-        if (tipo === "mensal" && valor !== saldo) {
-
-            return mostrarFeedback(
-                "Para pagamento mensal, liquida o saldo total. Para pagar uma parte, selecciona Parcial."
-            );
-        }
-
-        if (tipo === "parcial" && valor >= saldo) {
-
-            return mostrarFeedback(
-                "O pagamento parcial deve ser inferior ao saldo total. Para liquidar tudo, selecciona Mensal."
-            );
-        }
-
-        corpo = {
-            tipo,
-            quotaId: quota.id,
-            valor,
-            referencia
-        };
     }
+
+    const quota = quotaSeleccionada();
+
+    if (!quota) {
+        throw new Error("Selecciona uma quota.");
+    }
+
+    const saldo = obterSaldoQuota(quota);
+
+    if (saldo <= 0) {
+        throw new Error("Esta quota já não tem valores em falta.");
+    }
+
+    let valor;
+
+    if (tipo === "parcial") {
+        valor = Number($("valorPagamento")?.value);
+
+        if (!Number.isFinite(valor) || valor <= 0) {
+            throw new Error("Introduz um valor válido.");
+        }
+
+        if (valor >= saldo) {
+            throw new Error(
+                "O pagamento parcial deve ser inferior ao saldo em falta. Para liquidar tudo, selecciona o pagamento mensal."
+            );
+        }
+    } else {
+        valor = saldo;
+    }
+
+    const periodo = String(quota.periodo || "").trim();
+
+    if (!periodo) {
+        throw new Error("A quota seleccionada não tem um período válido. Actualiza a página ou contacta a administração.");
+    }
+
+    return {
+        tipo: tipo === "parcial" ? "parcial" : "mensal",
+        quotaId: obterIdQuota(quota),
+        periodo,
+        valor,
+        referencia
+    };
+}
+
+async function submeterPagamento(evento) {
+    evento.preventDefault();
+    limparMensagemFormulario();
 
     const botao = $("submeterBtn");
 
-    botao.disabled = true;
-
-    botao.innerHTML =
-        '<i class="fa-solid fa-spinner fa-spin"></i> A submeter...';
+    if (botao) {
+        botao.disabled = true;
+        botao.textContent = "A submeter...";
+    }
 
     try {
+        const dados = validarFormulario();
 
-        const resultado = await api(
-            "/pagamentos",
-            {
-                method: "POST",
-                body: JSON.stringify(corpo)
-            }
+        await api("/pagamentos", {
+            method: "POST",
+            body: JSON.stringify(dados)
+        });
+
+        mostrarMensagemFormulario(
+            "O pedido de pagamento foi submetido com sucesso.",
+            "sucesso"
         );
 
-        mostrarFeedback(
-            resultado.mensagem ||
-            "Pagamento submetido para validação.",
-            true
-        );
-
-        $("formPagamento").reset();
-
-        document.querySelector(
-            'input[name="tipoPagamento"][value="mensal"]'
-        ).checked = true;
+        $("formPagamento")?.reset();
 
         actualizarCamposTipo();
 
         await carregarDados();
 
-        mostrarAviso(
-            "O teu pedido foi registado e está em validação. O saldo só será actualizado após aprovação.",
-            "success"
-        );
-
     } catch (erro) {
+        console.error("Erro ao submeter pagamento:", erro);
 
-        console.error(
-            "Erro ao submeter pagamento:",
-            erro
+        mostrarMensagemFormulario(
+            erro.message || "Não foi possível submeter o pagamento.",
+            "erro"
         );
-
-        mostrarFeedback(erro.message);
 
     } finally {
-
-        botao.disabled = false;
-
-        botao.innerHTML =
-            '<i class="fa-solid fa-paper-plane"></i> Submeter para validação';
+        if (botao) {
+            botao.disabled = false;
+            botao.textContent = "Submeter pagamento";
+        }
     }
 }
 
-/* =====================================================
-   EVENTOS
-===================================================== */
+// ======================================================
+// SESSÃƒO E PERFIL DO MORADOR
+// ======================================================
 
-function configurarEventos() {
+async function verificarAcesso(user) {
+    const token = await user.getIdTokenResult(true);
 
-    document.querySelectorAll(
-        'input[name="tipoPagamento"]'
-    ).forEach(el => {
+    if (token.claims.role !== "resident") {
+        throw new Error("Esta página está disponível apenas para moradores.");
+    }
 
-        el.addEventListener(
-            "change",
-            actualizarCamposTipo
+    const resposta = await api("/estado");
+
+    const perfil = resposta.utilizador || resposta.perfil || {};
+
+    const nome = perfil.nome || user.displayName || "Morador";
+
+    const apartamento =
+        perfil.apartamento ||
+        "Apartamento não identificado";
+
+    if ($("nomeTopo")) {
+        $("nomeTopo").textContent = nome;
+    }
+
+    if ($("apartamentoTopo")) {
+        $("apartamentoTopo").textContent = apartamento;
+    }
+
+    const contaActiva =
+        perfil.ativo !== false &&
+        perfil.ativo !== "false" &&
+        perfil.activo !== false &&
+        perfil.activo !== "false";
+
+    if (!contaActiva) {
+        $("formPagamento").hidden = true;
+
+        throw new Error(
+            "A tua conta está desactivada. Contacta a administração."
         );
+    }
+
+    return perfil;
+}
+
+// ======================================================
+// MENU MOBILE
+// Mantém o comportamento próprio do painel do morador.
+// ======================================================
+
+function configurarMenu() {
+    const sidebar = $("sidebar");
+    const menuToggle = $("menuToggle");
+
+    if (!sidebar || !menuToggle) return;
+
+    let overlay = document.querySelector(".sidebar-overlay");
+
+    if (!overlay) {
+        overlay = document.createElement("div");
+        overlay.className = "sidebar-overlay";
+        document.body.appendChild(overlay);
+    }
+
+    function abrirMenu() {
+        sidebar.classList.add("open");
+        overlay.classList.add("visible");
+        document.body.classList.add("menu-aberto");
+        menuToggle.setAttribute("aria-expanded", "true");
+    }
+
+    function fecharMenu() {
+        sidebar.classList.remove("open");
+        overlay.classList.remove("visible");
+        document.body.classList.remove("menu-aberto");
+        menuToggle.setAttribute("aria-expanded", "false");
+    }
+
+    menuToggle.addEventListener("click", () => {
+        if (sidebar.classList.contains("open")) {
+            fecharMenu();
+        } else {
+            abrirMenu();
+        }
     });
 
-    $("quotaSelect").addEventListener(
-        "change",
-        actualizarSaldoQuota
-    );
+    overlay.addEventListener("click", fecharMenu);
 
-    $("actualizarBtn").addEventListener(
-        "click",
-        carregarDados
-    );
+    sidebar.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", fecharMenu);
+    });
 
-    $("formPagamento").addEventListener(
+    document.addEventListener("keydown", evento => {
+        if (evento.key === "Escape") {
+            fecharMenu();
+        }
+    });
+}
+
+// ======================================================
+// EVENTOS
+// ======================================================
+
+function configurarEventos() {
+    $("formPagamento")?.addEventListener(
         "submit",
         submeterPagamento
     );
 
-    $("logoutBtn").addEventListener(
-        "click",
-        async () => {
-
-            try {
-
-                await signOut(auth);
-
-                window.location.href =
-                    "/src/pages/login.html";
-
-            } catch (erro) {
-
-                mostrarAviso(
-                    `Não foi possível terminar a sessão: ${erro.message}`
-                );
-            }
+    $("actualizarBtn")?.addEventListener("click", async () => {
+        try {
+            await carregarDados();
+        } catch (erro) {
+            console.error(erro);
+            mostrarAviso(erro.message, "erro");
         }
+    });
+
+    $("quotaSelect")?.addEventListener(
+        "change",
+        actualizarSaldoQuotaHint
     );
+
+    document.querySelectorAll('input[name="tipoPagamento"]').forEach(opcao => {
+        opcao.addEventListener("change", actualizarCamposTipo);
+    });
+
+    $("logoutBtn")?.addEventListener("click", async () => {
+        try {
+            await signOut(auth);
+            window.location.href = "/";
+        } catch (erro) {
+            console.error("Erro ao terminar sessão:", erro);
+            mostrarAviso("Não foi possível terminar a sessão.", "erro");
+        }
+    });
 }
 
-/* =====================================================
-   INICIALIZAÇÃO
-===================================================== */
+// ======================================================
+// INICIALIZAÃ‡ÃƒO
+// ======================================================
+
+configurarEventos();
+configurarMenu();
+actualizarCamposTipo();
 
 onAuthStateChanged(auth, async user => {
-
     if (!user) {
-
-        window.location.href =
-            "/src/pages/login.html";
-
+        window.location.href = "/";
         return;
     }
 
     utilizador = user;
 
-    $("nomeMorador").textContent =
-        user.displayName || "Morador";
+    if ($("nomeTopo")) {
+        $("nomeTopo").textContent = "A carregar...";
+    }
+
+    if ($("apartamentoTopo")) {
+        $("apartamentoTopo").textContent = "---";
+    }
 
     try {
-
-        const token = await user.getIdTokenResult(true);
-
-        if (token.claims.role !== "resident") {
-
-            mostrarAviso(
-                "Esta página está disponível apenas para moradores."
-            );
-
-            $("formPagamento").hidden = true;
-
-            return;
-        }
-
-        // Obter perfil através do backend autenticado.
-        const estado = await api("/estado");
-
-        const perfil =
-            estado.utilizador ||
-            estado.perfil ||
-            {};
-
-        $("nomeMorador").textContent =
-            perfil.nome ||
-            user.displayName ||
-            "Morador";
-
-        $("apartamentoMorador").textContent =
-            perfil.apartamento ||
-            "Morador";
-
+        await verificarAcesso(user);
         await carregarDados();
 
     } catch (erro) {
-
-        console.error(
-            "Erro na inicialização:",
-            erro
-        );
-
-        mostrarAviso(erro.message);
+        console.error("Erro na inicialização da página:", erro);
+        mostrarAviso(erro.message, "erro");
     }
 });
 
-/* =====================================================
-   ARRANQUE
-===================================================== */
 
-configurarEventos();
-
-actualizarCamposTipo();

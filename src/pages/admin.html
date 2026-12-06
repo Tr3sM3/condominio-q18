@@ -1,255 +1,221 @@
-﻿
+
 <!DOCTYPE html>
 <html lang="pt-AO">
 <head>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#10243A">
+    <meta name="theme-color" content="#293526">
 
+    <title>Painel Administrativo | Condomínio Q18 Kilamba</title>
 
-    <title>Administração | Condomínio Q18</title>
+    
+    <link rel="stylesheet" href="../css/painel-admin.css">
 
-    <link rel="stylesheet" href="/src/css/admin.css">
-<link rel="icon" type="image/png" href="/favicon.jpg">
- <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
-
-<style>
-        .management-panel {
-            background: #fff;
-            padding: 24px;
-            border-radius: 12px;
-            margin-bottom: 24px;
-        }
-
-        .resident-form {
-            display: grid;
-            grid-template-columns: 1fr 1fr auto;
-            gap: 14px;
-            align-items: end;
-        }
-
-        .resident-form label {
-            display: block;
-            margin-bottom: 7px;
-            font-weight: 600;
-        }
-
-        .resident-form input,
-        .resident-form select {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #d8dee7;
-            border-radius: 7px;
-            box-sizing: border-box;
-        }
-
-        .action-button {
-            border: 0;
-            border-radius: 6px;
-            padding: 9px 12px;
-            cursor: pointer;
-            margin: 3px;
-            font-weight: 600;
-        }
-
-        .create-button {
-            background: #10243A;
-            color: white;
-            padding: 12px 18px;
-        }
-
-        .reset-button {
-            background: #f0b84b;
-            color: #172638;
-        }
-
-        .toggle-button {
-            background: #e7edf3;
-            color: #10243A;
-        }
-
-        .action-button:disabled {
-            opacity: .55;
-            cursor: not-allowed;
-        }
-
-        .credential-result {
-            display: none;
-            margin-top: 18px;
-            padding: 16px;
-            border: 1px solid #d8dee7;
-            border-radius: 8px;
-            background: #f5f8fb;
-            overflow-wrap: anywhere;
-        }
-
-        .credential-result.show {
-            display: block;
-        }
-
-        .credential-result code {
-            display: block;
-            margin: 10px 0;
-            font-size: 16px;
-            font-weight: bold;
-        }
-
-        .table-actions {
-            min-width: 210px;
-        }
-
-        .status-message {
-            margin: 14px 0;
-        }
-
-        @media (max-width: 760px) {
-            .resident-form {
-                grid-template-columns: 1fr;
-            }
-
-            .table-container {
-                overflow-x: auto;
-            }
-        }
-    </style>
-
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    >
 </head>
 
 <body>
-  
-<aside class="sidebar">
-    <div class="brand">CONDOMÍNIO <span>Q18</span></div>
 
-    <p>MENU PRINCIPAL</p>
+    <!-- MENU LATERAL -->
+    <aside class="sidebar" id="sidebar">
 
-    <a href="/src/pages/admin.html"  class="active">
-        <i class="fas fa-chart-line"></i>
-        Painel inicial
-    </a>
-
-    <a href="/src/pages/apartamentos.html">
-        <i class="fas fa-building"></i>
-        Apartamentos
-    </a>
-
-    <a href="/src/pages/moradores.html">
-        <i class="fas fa-users"></i>
-        Moradores
-    </a>
-
-    <!-- ADMINISTRADORES E SUBMENU -->
-    <details class="sidebar-group">
-        <summary>
-            <i class="fa-solid fa-user-shield"></i>
-            <span>Administradores</span>
-            <i class="fas fa-chevron-down submenu-arrow"></i>
-        </summary>
-
-        <div class="submenu">
-            <a href="/src/pages/administradores.html">
-                <i class="fas fa-user-cog"></i>
-                Gestão de administradores
-            </a>
-
-            <a href="/src/pages/pagamentos.html">
-                <i class="fas fa-money-bill-wave"></i>
-                Pagamentos
-            </a>
-
-            <a href="/src/pages/validar-pagamentos.html">
-                <i class="fas fa-check-circle"></i>
-                Validar pagamentos
-            </a>
-  
-<a href="/src/pages/quotas.html">
-        <i class="fa-solid fa-file-invoice-dollar"></i>
-        Quotas e cobranças
-    </a>
-    <a href="/src/pages/despesas.html">
-        <i class="fas fa-wallet"></i>
-        Despesas
-    </a>
-
- <a href="./actividades.html"><i class="fa-solid fa-clock-rotate-left"></i> Actividades</a>
+        <div class="brand">
+            CONDOMÍNIO <span>Q18</span>
         </div>
-    </details>
 
-    <a href="/src/pages/comunicados.html">
-        <i class="fas fa-bullhorn"></i>
-        Comunicados
-    </a>
+        <p>MENU PRINCIPAL</p>
 
-    <a href="/src/pages/ocorrencias.html">
-        <i class="fas fa-clipboard-list"></i>
-        Ocorrências
-    </a>
+        <nav>
 
-    <p style="margin-top:35px;">SISTEMA</p>
+            
+            <a href="/src/pages/admin.html" class="active">
+                <i class="fas fa-chart-line"></i>
+                <span>Painel inicial</span>
+            </a>
 
-    <button id="logoutBtn" type="button">
-        <i class="fas fa-sign-out-alt"></i>
-        Terminar sessão
-    </button>
-</aside>
+            <a href="/src/pages/apartamentos.html">
+                <i class="fas fa-building"></i>
+                <span>Apartamentos</span>
+            </a>
 
+            <a href="/src/pages/moradores.html">
+                <i class="fas fa-users"></i>
+                <span>Moradores</span>
+            </a>
+            <a href="/src/pages/multas.html">
+                <i class="fas fa-gavel"></i>
+                <span>Multas</span>
+            </a>
 
-    <main class="main">
+           
+            <details class="sidebar-group">
+                <summary>
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span>Administração</span>
+                    <i class="fas fa-chevron-down submenu-arrow"></i>
+                </summary>
+
+                <div class="submenu">
+                    <a href="/src/pages/administradores.html">
+                        <i class="fas fa-user-cog"></i>
+                        <span>Gestão de administradores</span>
+                    </a>
+
+                    <a href="/src/pages/validar-pagamentos.html">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Validar pagamentos</span>
+                    </a>
+
+                    <a href="/src/pages/quotas.html">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <span>Quotas e cobranças</span>
+                    </a>
+
+                    <a href="/src/pages/despesas.html">
+                        <i class="fas fa-wallet"></i>
+                        <span>Despesas</span>
+                    </a>
+
+                    <a href="/src/pages/actividades.html">
+                        <i class="fas fa-clock-rotate-left"></i>
+                        <span>Actividades</span>
+                    </a>
+                </div>
+            </details>
+
+              <a href="/src/pages/comunicados.html">
+            <i class="fas fa-bullhorn"></i>
+            Comunicados
+        </a>
+
+        <a href="/src/pages/ocorrencias.html">
+            <i class="fas fa-clipboard-list"></i>
+            Ocorrências
+        </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <button type="button" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Terminar sessão</span>
+            </button>
+        </div>
+
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="main-content">
 
         <header class="topbar">
-            <div>
-                <h1>Painel administrativo</h1>
-                <p>Gestão e controlo do Condomínio Q18 · Kilamba</p>
+
+            <div class="topbar-left">
+                <button
+                    type="button"
+                    class="menu-toggle"
+                    id="menuToggle"
+                    aria-label="Abrir menu"
+                    aria-expanded="false"
+                    aria-controls="sidebar"
+                >
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <div>
+                    <h1>Painel inicial</h1>
+                    <p>Visão geral do Condomínio Q18 Kilamba</p>
+                </div>
             </div>
 
-            <div class="admin-label">
-                <span id="nomeAdministrador">A verificar...</span>
+            <div class="admin-profile">
+                <div class="admin-avatar">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+
+                <div>
+                    <span>Administrador</span>
+                    <strong id="nomeAdministrador">A carregar...</strong>
+                </div>
             </div>
+
         </header>
 
-        <section class="cards">
+        <section class="dashboard-content">
 
-            <div class="card">
-                <p>Total de apartamentos</p>
-                <h2 id="totalApartamentos">...</h2>
+            <div class="welcome-section">
+                <h2>Bem-vindo ao painel administrativo</h2>
+                <p>
+                    Acompanha a situação geral dos apartamentos,
+                    moradores e administradores do condomínio.
+                </p>
             </div>
 
-            <div class="card">
-                <p>Moradores registados</p>
-                <h2 id="totalMoradores">...</h2>
+            <!-- ESTATÍSTICAS -->
+            <div class="stats-grid">
+
+                <article class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-building"></i>
+                    </div>
+
+                    <div class="stat-info">
+                        <p>Total de apartamentos</p>
+                        <h2 id="totalApartamentos">--</h2>
+                    </div>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+
+                    <div class="stat-info">
+                        <p>Total de moradores</p>
+                        <h2 id="totalMoradores">--</h2>
+                    </div>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+
+                    <div class="stat-info">
+                        <p>Total de administradores</p>
+                        <h2 id="totalAdministradores">--</h2>
+                    </div>
+                </article>
+
             </div>
 
-            <div class="card">
-                <p>Administradores</p>
-                <h2 id="totalAdministradores">...</h2>
-            </div>
+            <!-- ESTADO DO PAINEL -->
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Estado do sistema</h2>
+                        <p>Informação sobre o funcionamento do painel</p>
+                    </div>
+                </div>
 
-            <div class="card">
-                <p>Estado da plataforma</p>
-                <h2 style="font-size:18px;">Activa</h2>
-            </div>
+                <div id="estadoPainel" role="status" aria-live="polite">
+                    A verificar o estado do sistema...
+                </div>
+            </section>
 
-        </section>
-
-        <section class="panel">
-            <h2>Bem-vindo à administração</h2>
-
-            <p>
-                Esta é a área central de gestão do Condomínio Q18.
-                Aqui poderás gerir apartamentos, moradores,
-                pagamentos, despesas, comunicados e ocorrências.
-            </p>
-
-            <p id="estadoPainel" style="margin-top:15px;">
-                A carregar informações...
-            </p>
         </section>
 
     </main>
 
-    <script type="module" src="/src/js/admin.js"></script>
+
+    <script type="module" src="../js/admin.js"></script>
+        <div class="sidebar-overlay" aria-hidden="true"></div>
+
+    <script type="module" src="../js/sidebar.js" defer></script>
 
 </body>
 </html>
+
+

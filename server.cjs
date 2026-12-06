@@ -112,6 +112,9 @@ app.use("/api/pagamentos", require("./api/routes/pagamentos.cjs"));
 app.use("/api/despesas", require("./api/routes/despesas.cjs"));
 
 app.use("/api/agregados", require("./api/routes/agregados.cjs"));
+app.use("/api/comunicados", require("./api/routes/comunicados.cjs"));
+app.use("/api/ocorrencias", require("./api/routes/ocorrencias.cjs"));
+app.use("/api/multas", require("./api/routes/multas.cjs"));
 
 // --------------------------------------------------
 // ROTA NÃO ENCONTRADA

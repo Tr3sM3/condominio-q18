@@ -44,7 +44,7 @@ if (loginForm) {
 
             if (resultado.role === "resident") {
                 window.location.replace(
-                    "/src/pages/painel-morador.html"
+                    "/src/pages/painel-moradores.html"
                 );
                 return;
             }
@@ -77,3 +77,4 @@ if (loginForm) {
         }
     });
 }
+

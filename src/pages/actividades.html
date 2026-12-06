@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Actividades | Condomínio Q18</title>
 
-    <link rel="stylesheet" href="../css/admin.css">
+    
     <link rel="stylesheet" href="../css/actividades.css">
 <link rel="icon" type="image/png" href="/favicon.png">
+ 
 
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -15,80 +16,92 @@
 
 <body>
 
-  <aside class="sidebar">
-    <div class="brand">CONDOMÍNIO <span>Q18</span></div>
+    
+ <!-- MENU LATERAL -->
+    <aside class="sidebar" id="sidebar">
 
-    <p>MENU PRINCIPAL</p>
-
-    <a href="/src/pages/admin.html">
-        <i class="fas fa-chart-line"></i>
-        Painel inicial
-    </a>
-
-    <a href="/src/pages/apartamentos.html">
-        <i class="fas fa-building"></i>
-        Apartamentos
-    </a>
-
-    <a href="/src/pages/moradores.html">
-        <i class="fas fa-users"></i>
-        Moradores
-    </a>
-
-    <!-- ADMINISTRADORES E SUBMENU -->
-    <details class="sidebar-group">
-        <summary>
-            <i class="fa-solid fa-user-shield"></i>
-            <span>Administradores</span>
-            <i class="fas fa-chevron-down submenu-arrow"></i>
-        </summary>
-
-        <div class="submenu">
-            <a href="/src/pages/administradores.html">
-                <i class="fas fa-user-cog"></i>
-                Gestão de administradores
-            </a>
-
-            <a href="/src/pages/pagamentos.html">
-                <i class="fas fa-money-bill-wave"></i>
-                Pagamentos
-            </a>
-
-            <a href="/src/pages/validar-pagamentos.html">
-                <i class="fas fa-check-circle"></i>
-                Validar pagamentos
-            </a>
-  
-<a href="/src/pages/quotas.html">
-        <i class="fa-solid fa-file-invoice-dollar"></i>
-        Quotas e cobranças
-    </a>
-    <a href="/src/pages/despesas.html">
-        <i class="fas fa-wallet"></i>
-        Despesas
-    </a>
-
- <a href="./actividades.html"  class="active" ><i class="fa-solid fa-clock-rotate-left"></i> Actividades</a>
+        <div class="brand">
+            CONDOMÍNIO <span>Q18</span>
         </div>
-    </details>
 
-    <a href="/src/pages/comunicados.html">
-        <i class="fas fa-bullhorn"></i>
-        Comunicados
-    </a>
+        <p>MENU PRINCIPAL</p>
 
-    <a href="/src/pages/ocorrencias.html">
-        <i class="fas fa-clipboard-list"></i>
-        Ocorrências
-    </a>
+        <nav>
+            <a href="/src/pages/admin.html" >
+                <i class="fas fa-chart-line"></i>
+                <span>Painel inicial</span>
+            </a>
 
-    <p style="margin-top:35px;">SISTEMA</p>
+            <a href="/src/pages/apartamentos.html">
+                <i class="fas fa-building"></i>
+                <span>Apartamentos</span>
+            </a>
 
-    <button id="logoutBtn" type="button">
-        <i class="fas fa-sign-out-alt"></i>
-        Terminar sessão
-    </button>
-</aside>
+            <a href="/src/pages/moradores.html">
+                <i class="fas fa-users"></i>
+                <span>Moradores</span>
+            </a>
+            <a href="/src/pages/multas.html">
+                <i class="fas fa-gavel"></i>
+                <span>Multas</span>
+            </a>
+
+           
+            <details class="sidebar-group">
+                <summary>
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span>Administração</span>
+                    <i class="fas fa-chevron-down submenu-arrow"></i>
+                </summary>
+
+                <div class="submenu">
+                    <a href="/src/pages/administradores.html">
+                        <i class="fas fa-user-cog"></i>
+                        <span>Gestão de administradores</span>
+                    </a>
+
+                    <a href="/src/pages/validar-pagamentos.html">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Validar pagamentos</span>
+                    </a>
+
+                    <a href="/src/pages/quotas.html">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <span>Quotas e cobranças</span>
+                    </a>
+
+                    <a href="/src/pages/despesas.html">
+                        <i class="fas fa-wallet"></i>
+                        <span>Despesas</span>
+                    </a>
+
+                    <a href="/src/pages/actividades.html" class="active">
+                        <i class="fas fa-clock-rotate-left"></i>
+                        <span>Actividades</span>
+                    </a>
+                </div>
+            </details>
+
+              <a href="/src/pages/comunicados.html">
+            <i class="fas fa-bullhorn"></i>
+            Comunicados
+        </a>
+
+        <a href="/src/pages/ocorrencias.html">
+            <i class="fas fa-clipboard-list"></i>
+            Ocorrências
+        </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <button type="button" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Terminar sessão</span>
+            </button>
+        </div>
+
+    </aside>
 
 
     <main class="main actividades-main">
@@ -250,8 +263,13 @@
         </section>
 
     </main>
+ <div class="sidebar-overlay" aria-hidden="true"></div>
 
+    <script type="module" src="../js/sidebar.js" defer></script>
     <script type="module" src="../js/actividades.js"></script>
+  
 
 </body>
 </html>
+
+

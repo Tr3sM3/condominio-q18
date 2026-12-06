@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#293526">
+    <title>Multas | Condomínio Q18</title>
+
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="/src/css/moradores.css">
+    <link rel="stylesheet" href="/src/css/conteudos-condominio.css">
+    <link rel="stylesheet" href="/src/css/multas.css">
+</head>
+
+<body data-modulo="multas">
+
+<aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+        CONDOMÍNIO <span>Q18</span>
+    </div>
+
+    <p>MENU PRINCIPAL</p>
+
+    <nav>
+        <a href="/src/pages/admin.html">
+            <i class="fas fa-chart-line"></i>
+            <span>Painel inicial</span>
+        </a>
+
+        <a href="/src/pages/apartamentos.html">
+            <i class="fas fa-building"></i>
+            <span>Apartamentos</span>
+        </a>
+
+        <a href="/src/pages/moradores.html">
+            <i class="fas fa-users"></i>
+            <span>Moradores</span>
+        </a>
+
+        <details class="sidebar-group">
+            <summary>
+                <i class="fa-solid fa-user-shield"></i>
+                <span>Administração</span>
+                <i class="fas fa-chevron-down submenu-arrow"></i>
+            </summary>
+
+            <div class="submenu">
+                <a href="/src/pages/administradores.html">
+                    <i class="fas fa-user-cog"></i>
+                    <span>Gestão de administradores</span>
+                </a>
+
+                <a href="/src/pages/validar-pagamentos.html">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Validar pagamentos</span>
+                </a>
+
+                <a href="/src/pages/quotas.html">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>Quotas e cobranças</span>
+                </a>
+
+                <a href="/src/pages/despesas.html">
+                    <i class="fas fa-wallet"></i>
+                    <span>Despesas</span>
+                </a>
+
+                <a href="/src/pages/actividades.html">
+                    <i class="fas fa-clock-rotate-left"></i>
+                    <span>Actividades</span>
+                </a>
+            </div>
+        </details>
+
+        <a href="/src/pages/comunicados.html">
+            <i class="fas fa-bullhorn"></i>
+            <span>Comunicados</span>
+        </a>
+
+        <a href="/src/pages/ocorrencias.html">
+            <i class="fas fa-clipboard-list"></i>
+            <span>Ocorrências</span>
+        </a>
+
+        <a href="/src/pages/multas.html" class="active">
+            <i class="fas fa-gavel"></i>
+            <span>Multas</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <button id="logoutBtn" type="button">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Terminar sessão</span>
+        </button>
+    </div>
+
+</aside>
+
+<main class="main-content">
+
+    <header class="topbar">
+        <div class="topbar-left">
+            <button type="button" class="menu-toggle" id="menuToggle"
+                aria-label="Abrir menu" aria-expanded="false" aria-controls="sidebar">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <div>
+                <h1>Gestão de multas</h1>
+                <p>Registo, acompanhamento e controlo das multas do condomínio.</p>
+            </div>
+        </div>
+
+        <div class="admin-label" id="nomeAdministrador">A verificar...</div>
+    </header>
+
+    <section class="multas-estatisticas">
+        <article class="conteudo-stat">
+            <span>Total de multas</span>
+            <strong id="totalMultas">0</strong>
+        </article>
+
+        <article class="conteudo-stat">
+            <span>Pendentes</span>
+            <strong id="totalPendentes">0</strong>
+        </article>
+
+        <article class="conteudo-stat">
+            <span>Pagas</span>
+            <strong id="totalPagas">0</strong>
+        </article>
+
+        <article class="conteudo-stat">
+            <span>Anuladas</span>
+            <strong id="totalAnuladas">0</strong>
+        </article>
+    </section>
+
+    <section class="conteudo-painel">
+
+        <div class="conteudo-cabecalho">
+            <div>
+                <h2 id="tituloFormulario">Registar nova multa</h2>
+                <p>Preenche os dados da multa e selecciona o apartamento correspondente.</p>
+            </div>
+        </div>
+
+        <form id="formMulta" class="multas-formulario">
+
+            <input type="hidden" id="multaId">
+
+            <div class="campo-conteudo">
+                <label for="apartamentoMulta">Apartamento</label>
+                <select id="apartamentoMulta" required>
+                    <option value="">Seleccionar apartamento</option>
+                </select>
+            </div>
+
+            <div class="campo-conteudo">
+                <label for="motivoMulta">Motivo da multa</label>
+                <input id="motivoMulta" type="text" minlength="3"
+                    maxlength="150" required
+                    placeholder="Ex.: Ruído fora do horário permitido">
+            </div>
+
+            <div class="campo-conteudo">
+                <label for="descricaoMulta">Descrição</label>
+                <textarea id="descricaoMulta" rows="4"
+                    minlength="5" maxlength="3000" required
+                    placeholder="Descreve os detalhes da ocorrência que originou a multa"></textarea>
+            </div>
+
+            <div class="multas-campos-duplos">
+
+                <div class="campo-conteudo">
+                    <label for="valorMulta">Valor da multa (Kz)</label>
+                    <input id="valorMulta" type="number" min="1"
+                        step="1" required placeholder="Ex.: 5000">
+                </div>
+
+                <div class="campo-conteudo">
+                    <label for="dataMulta">Data da multa</label>
+                    <input id="dataMulta" type="date" required>
+                </div>
+
+            </div>
+
+            <div class="multas-acoes-formulario">
+                <button type="submit" class="botao-principal" id="guardarMulta">
+                    <i class="fas fa-save"></i>
+                    Registar multa
+                </button>
+
+                <button type="button" class="botao-secundario" id="cancelarEdicaoMulta" hidden>
+                    Cancelar edição
+                </button>
+            </div>
+
+            <p id="mensagemFormularioMulta" class="conteudo-mensagem"
+                role="status" aria-live="polite"></p>
+
+        </form>
+
+    </section>
+
+    <section class="conteudo-painel">
+
+        <div class="conteudo-cabecalho">
+            <div>
+                <h2>Multas registadas</h2>
+                <p>Consulta e acompanha o estado das multas dos apartamentos.</p>
+            </div>
+        </div>
+
+        <div class="conteudo-filtros">
+            <input id="pesquisaMultas" type="search"
+                placeholder="Pesquisar por apartamento ou motivo..."
+                aria-label="Pesquisar multas">
+
+            <select id="filtroEstadoMulta" aria-label="Filtrar multas por estado">
+                <option value="">Todos os estados</option>
+                <option value="pendente">Pendentes</option>
+                <option value="paga">Pagas</option>
+                <option value="anulada">Anuladas</option>
+            </select>
+        </div>
+
+        <p id="mensagemListaMultas" class="conteudo-mensagem"
+            role="status" aria-live="polite">A carregar multas...</p>
+
+        <div id="listaMultas" class="lista-conteudos"></div>
+
+    </section>
+
+</main>
+
+<div class="sidebar-overlay" aria-hidden="true"></div>
+
+<script type="module" src="/src/js/sidebar.js" defer></script>
+<script type="module" src="/src/js/multas.js"></script>
+
+</body>
+</html>
