@@ -1,5 +1,6 @@
 
 const express = require("express");
+const crypto = require("crypto");
 const router = express.Router();
 
 const { db, FieldValue } = require("../firebase-admin.cjs");
@@ -11,6 +12,14 @@ const {
 } = require("../middleware/autenticacao.cjs");
 
 const { respostaErro } = require("../utils/respostas.cjs");
+const {
+  receberComprovativo,
+  validarConteudoComprovativo,
+  obterExtensaoComprovativo,
+  guardarNoR2,
+  obterDoR2,
+  apagarDoR2,
+} = require("../utils/comprovativos.cjs");
 
 const {
   normalizarReferencia,
@@ -458,6 +467,241 @@ router.post(
 );
 
 // ======================================================
+
+// ======================================================
+// POST /api/pagamentos/:id/comprovativo
+// Envio de comprovativo pelo morador.
+// ======================================================
+
+router.post(
+  "/:id/comprovativo",
+  verificarConta,
+  verificarContaComAlteracaoPendente,
+  receberComprovativo,
+  async (req, res) => {
+    let chaveR2 = null;
+    let ficheiroGuardado = false;
+
+    try {
+      if (req.role !== "resident") {
+        return respostaErro(res, 403, "Apenas os moradores podem enviar comprovativos.");
+      }
+
+      if (!req.file) {
+        return respostaErro(res, 400, "Selecciona um ficheiro para enviar.");
+      }
+
+      if (!validarConteudoComprovativo(req.file)) {
+        return respostaErro(res, 400, "Conteudo do ficheiro invalido.");
+      }
+
+      const pagamentoId = req.params.id;
+      const pagamentoRef = pagamentosRef.doc(pagamentoId);
+      const pagamentoDoc = await pagamentoRef.get();
+
+      if (!pagamentoDoc.exists) {
+        return respostaErro(res, 404, "Pagamento nao encontrado.");
+      }
+
+      const pagamento = pagamentoDoc.data();
+
+      if (pagamento.moradorUid !== req.uid) {
+        return respostaErro(res, 403, "Nao tens permissao para este pagamento.");
+      }
+
+      if (pagamento.estado !== "em_validacao") {
+        return respostaErro(res, 409, "O pagamento nao esta em validacao.");
+      }
+
+      if (pagamento.comprovativo?.key) {
+        return respostaErro(res, 409, "Este pagamento ja tem comprovativo.");
+      }
+
+      const extensao = obterExtensaoComprovativo(req.file);
+
+      if (!extensao) {
+        return respostaErro(res, 400, "Formato de ficheiro nao permitido.");
+      }
+
+      const nomeOriginal = String(req.file.originalname || "comprovativo")
+        .replace(/[\r\n"]/g, "")
+        .replace(/[^\w.\- ]/g, "_")
+        .slice(0, 120) || "comprovativo";
+
+      chaveR2 =
+        `comprovativos/${req.uid}/${pagamentoId}/` +
+        `${crypto.randomUUID()}.${extensao}`;
+
+      await guardarNoR2(req.file, chaveR2);
+      ficheiroGuardado = true;
+
+      await db.runTransaction(async (transaction) => {
+        const actual = await transaction.get(pagamentoRef);
+
+        if (!actual.exists) {
+          throw new Error("PAGAMENTO_NAO_ENCONTRADO");
+        }
+
+        const dados = actual.data();
+
+        if (dados.moradorUid !== req.uid) {
+          throw new Error("PAGAMENTO_SEM_PERMISSAO");
+        }
+
+        if (dados.estado !== "em_validacao") {
+          throw new Error("PAGAMENTO_NAO_PENDENTE");
+        }
+
+        if (dados.comprovativo?.key) {
+          throw new Error("COMPROVATIVO_JA_EXISTE");
+        }
+
+        transaction.update(pagamentoRef, {
+          comprovativo: {
+            key: chaveR2,
+            nomeOriginal,
+            tipo: req.file.mimetype,
+            tamanho: req.file.size,
+            enviadoPor: req.uid,
+            enviadoEm: FieldValue.serverTimestamp(),
+          },
+          actualizadoEm: FieldValue.serverTimestamp(),
+        });
+      });
+
+      ficheiroGuardado = false;
+
+      return res.status(201).json({
+        sucesso: true,
+        mensagem: "Comprovativo enviado com sucesso.",
+        comprovativo: {
+          nome: nomeOriginal,
+          tipo: req.file.mimetype,
+          tamanho: req.file.size,
+        },
+      });
+    } catch (erro) {
+      if (ficheiroGuardado && chaveR2) {
+        try {
+          await apagarDoR2(chaveR2);
+        } catch (erroLimpeza) {
+          console.error("Erro ao limpar ficheiro R2:", erroLimpeza);
+        }
+      }
+
+      const mapa = {
+        PAGAMENTO_NAO_ENCONTRADO: [404, "Pagamento nao encontrado."],
+        PAGAMENTO_SEM_PERMISSAO: [403, "Sem permissao para este pagamento."],
+        PAGAMENTO_NAO_PENDENTE: [409, "Pagamento deixou de estar pendente."],
+        COMPROVATIVO_JA_EXISTE: [409, "O pagamento ja tem comprovativo."],
+        R2_NAO_CONFIGURADO: [503, "Armazenamento R2 nao configurado."],
+      };
+
+      if (mapa[erro.message]) {
+        return respostaErro(res, mapa[erro.message][0], mapa[erro.message][1]);
+      }
+
+      console.error("Erro ao enviar comprovativo:", erro);
+      return respostaErro(res, 502, "Nao foi possivel guardar o comprovativo.");
+    }
+  }
+);
+
+
+// ======================================================
+// GET /api/pagamentos/:id/comprovativo
+// Consulta privada do comprovativo pelos administradores.
+// ======================================================
+
+router.get(
+  "/:id/comprovativo",
+  verificarConta,
+  verificarAdministrador,
+  verificarContaComAlteracaoPendente,
+  async (req, res) => {
+    try {
+      const pagamentoRef = pagamentosRef.doc(req.params.id);
+      const pagamentoDoc = await pagamentoRef.get();
+
+      if (!pagamentoDoc.exists) {
+        return respostaErro(res, 404, "Pagamento nao encontrado.");
+      }
+
+      const pagamento = pagamentoDoc.data();
+      const comprovativo = pagamento.comprovativo;
+
+      if (!comprovativo?.key) {
+        return respostaErro(res, 404, "Este pagamento nao tem comprovativo.");
+      }
+
+      if (!comprovativo.key.startsWith("comprovativos/")) {
+        return respostaErro(res, 400, "Referencia do comprovativo invalida.");
+      }
+
+      const tiposPermitidos = {
+        "application/pdf": "pdf",
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp",
+      };
+
+      const extensao = tiposPermitidos[comprovativo.tipo];
+
+      if (!extensao) {
+        return respostaErro(res, 400, "Formato do comprovativo invalido.");
+      }
+
+      const objecto = await obterDoR2(comprovativo.key);
+
+      if (!objecto.Body || typeof objecto.Body.transformToByteArray !== "function") {
+        throw new Error("CONTEUDO_R2_INDISPONIVEL");
+      }
+
+      const bytes = await objecto.Body.transformToByteArray();
+
+      res.setHeader("Content-Type", comprovativo.tipo);
+      res.setHeader(
+        "Content-Disposition",
+        `inline; filename="comprovativo.${extensao}"`
+      );
+      res.setHeader("Content-Length", bytes.length);
+      res.setHeader("Cache-Control", "private, no-store");
+      res.setHeader("X-Content-Type-Options", "nosniff");
+
+      return res.status(200).end(Buffer.from(bytes));
+    } catch (erro) {
+      if (
+        erro.message === "R2_NAO_CONFIGURADO"
+      ) {
+        return respostaErro(
+          res,
+          503,
+          "Armazenamento de comprovativos nao configurado."
+        );
+      }
+
+      if (
+        erro.name === "NoSuchKey" ||
+        erro.$metadata?.httpStatusCode === 404
+      ) {
+        return respostaErro(
+          res,
+          404,
+          "O ficheiro do comprovativo nao foi encontrado."
+        );
+      }
+
+      console.error("Erro ao consultar comprovativo:", erro);
+
+      return respostaErro(
+        res,
+        502,
+        "Nao foi possivel consultar o comprovativo."
+      );
+    }
+  }
+);
+
 // GET /api/pagamentos
 // Consulta de pagamentos.
 // ======================================================
@@ -495,6 +739,15 @@ router.get(
           estado: dados.estado || "",
           moeda: dados.moeda || "AOA",
           justificativa: dados.justificativa || null,
+          temComprovativo: Boolean(dados.comprovativo?.key),
+          comprovativo: dados.comprovativo?.key
+            ? {
+                nome: dados.comprovativo.nomeOriginal || "comprovativo",
+                tipo: dados.comprovativo.tipo || "",
+                tamanho: Number(dados.comprovativo.tamanho || 0),
+                enviadoEm: dataISO(dados.comprovativo.enviadoEm),
+              }
+            : null,
           criadoEm: dataISO(dados.criadoEm),
           actualizadoEm: dataISO(dados.actualizadoEm),
           validadoPor: dados.validadoPor || null,
@@ -551,6 +804,12 @@ router.patch(
           throw new Error("PAGAMENTO_JA_VALIDADO");
         }
 
+        if (
+          !pagamento.comprovativo?.key ||
+          !pagamento.comprovativo.key.startsWith("comprovativos/")
+        ) {
+          throw new Error("COMPROVATIVO_OBRIGATORIO");
+        }
         const quotaIds = obterQuotaIds(pagamento);
 
         if (
@@ -759,6 +1018,10 @@ router.patch(
         PAGAMENTO_JA_VALIDADO: [
           409,
           "Este pagamento já foi validado ou deixou de estar pendente.",
+        ],
+        COMPROVATIVO_OBRIGATORIO: [
+          409,
+          "O pagamento ainda nao tem comprovativo anexado.",
         ],
         PAGAMENTO_ANUAL_INVALIDO: [
           400,

@@ -119,7 +119,9 @@ async function api(endpoint, opcoes = {}) {
     const resposta = await fetch(`${API_URL}${endpoint}`, {
         ...opcoes,
         headers: {
-            "Content-Type": "application/json",
+            ...(opcoes.body instanceof FormData
+                ? {}
+                : { "Content-Type": "application/json" }),
             "Authorization": `Bearer ${token}`,
             ...(opcoes.headers || {})
         }
@@ -597,6 +599,9 @@ async function submeterPagamento(evento) {
     limparMensagemFormulario();
 
     const botao = $("submeterBtn");
+    let pagamentoCriado = false;
+    let comprovativoEnviado = false;
+    let pagamentoId = null;
 
     if (botao) {
         botao.disabled = true;
@@ -605,19 +610,54 @@ async function submeterPagamento(evento) {
 
     try {
         const dados = validarFormulario();
+        const ficheiro = $("comprovativoPagamento")?.files?.[0];
 
-        await api("/pagamentos", {
+        if (!ficheiro) {
+            throw new Error("Anexa o comprovativo do pagamento.");
+        }
+
+        if (ficheiro.size > 5 * 1024 * 1024) {
+            throw new Error("O comprovativo nao pode ultrapassar 5 MB.");
+        }
+
+        const extensao = ficheiro.name.split(".").pop().toLowerCase();
+        const extensoesPermitidas = ["pdf", "jpg", "jpeg", "png", "webp"];
+
+        if (!extensoesPermitidas.includes(extensao)) {
+            throw new Error("Formato invalido. Envia PDF, JPG, PNG ou WEBP.");
+        }
+
+        const resultado = await api("/pagamentos", {
             method: "POST",
             body: JSON.stringify(dados)
         });
 
+        pagamentoCriado = true;
+        pagamentoId = resultado.pagamento?.id;
+
+        if (!pagamentoId) {
+            throw new Error("O pagamento foi criado, mas a API nao devolveu o identificador. Contacta a administracao antes de submeter novamente.");
+        }
+
+        const formularioFicheiro = new FormData();
+        formularioFicheiro.append("comprovativo", ficheiro);
+
+        await api(
+            `/pagamentos/${encodeURIComponent(pagamentoId)}/comprovativo`,
+            {
+                method: "POST",
+                body: formularioFicheiro
+            }
+        );
+
+        comprovativoEnviado = true;
+
         mostrarMensagemFormulario(
-            "O pedido de pagamento foi submetido com sucesso.",
+            "Pagamento e comprovativo enviados com sucesso. Aguarda a validacao da administracao.",
             "sucesso"
         );
 
         $("formPagamento")?.reset();
-
         actualizarCamposTipo();
 
         await carregarDados();
@@ -625,10 +665,17 @@ async function submeterPagamento(evento) {
     } catch (erro) {
         console.error("Erro ao submeter pagamento:", erro);
 
-        mostrarMensagemFormulario(
-            erro.message || "Não foi possível submeter o pagamento.",
-            "erro"
-        );
+        let mensagem;
+
+        if (pagamentoCriado && comprovativoEnviado) {
+            mensagem = `O pagamento ${pagamentoId} e o comprovativo foram enviados. A actualizacao da pagina falhou. Actualiza a pagina para consultar o estado.`;
+        } else if (pagamentoCriado) {
+            mensagem = `O pagamento ${pagamentoId || "(ID nao devolvido)"} foi criado, mas o comprovativo nao foi confirmado. Nao submetas outro pagamento. Contacta a administracao e informa este identificador. Erro: ${erro.message}`;
+        } else {
+            mensagem = erro.message || "Nao foi possivel submeter o pagamento.";
+        }
+
+        mostrarMensagemFormulario(mensagem, "erro");
 
     } finally {
         if (botao) {
@@ -637,7 +684,6 @@ async function submeterPagamento(evento) {
         }
     }
 }
-
 // ======================================================
 // SESSÃƒO E PERFIL DO MORADOR
 // ======================================================

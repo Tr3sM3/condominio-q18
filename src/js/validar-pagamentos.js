@@ -153,6 +153,77 @@ async function pedido(caminho, opcoes = {}) {
    PROCESSAR RESPOSTAS
 ===================================================== */
 
+async function verComprovativo(id, btn) {
+  const janela = window.open("about:blank", "_blank");
+
+  if (!janela) {
+    aviso("O navegador bloqueou a nova aba. Permite pop-ups para este site.");
+    return;
+  }
+
+  janela.opener = null;
+
+  if (btn) btn.disabled = true;
+
+  try {
+    const user = auth.currentUser;
+
+    if (!user) {
+      throw new Error("A sessão terminou. Inicia sessão novamente.");
+    }
+
+    const token = await user.getIdToken(true);
+
+    const resposta = await fetch(
+      `${API_URL}/pagamentos/${encodeURIComponent(id)}/comprovativo`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+
+    if (!resposta.ok) {
+      const texto = await resposta.text();
+      let dados = {};
+
+      try {
+        dados = texto ? JSON.parse(texto) : {};
+      } catch {
+        dados = {};
+      }
+
+      throw new Error(
+        dados.erro ||
+        dados.mensagem ||
+        dados.message ||
+        `Erro ${resposta.status} ao consultar comprovativo.`
+      );
+    }
+
+    const ficheiro = await resposta.blob();
+
+    if (!ficheiro.size) {
+      throw new Error("O comprovativo recebido está vazio.");
+    }
+
+    const url = URL.createObjectURL(ficheiro);
+    janela.location.href = url;
+
+    window.setTimeout(() => URL.revokeObjectURL(url), 120000);
+
+    aviso("Comprovativo carregado com sucesso.", true);
+
+  } catch (erro) {
+    console.error("Erro ao consultar comprovativo:", erro);
+    janela.close();
+    aviso(erro.message);
+
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
 function listaDe(dados) {
   if (Array.isArray(dados)) return dados;
 
@@ -208,35 +279,42 @@ function filtrar() {
 ===================================================== */
 
 function botoes(p) {
-  if (p.estado !== "em_validacao") {
-    return `<span class="vp-sub">Sem acções</span>`;
-  }
-
   const id = escapar(p.id);
 
-  return `
-    <div class="vp-actions">
-
+  const botaoComprovativo = p.temComprovativo
+    ? `
       <button
-        class="vp-btn approve"
+        class="vp-btn view"
         type="button"
-        data-acao="aprovar"
+        data-acao="ver-comprovativo"
         data-id="${id}"
       >
+        <i class="fa-solid fa-file-invoice"></i>
+        Ver comprovativo
+      </button>
+    `
+    : `<span class="vp-sub">Sem comprovativo</span>`;
+
+  const acoesPagamento = p.estado === "em_validacao"
+    ? `
+      <button class="vp-btn approve" type="button"
+        data-acao="aprovar" data-id="${id}">
         <i class="fa-solid fa-check"></i>
         Aprovar
       </button>
 
-      <button
-        class="vp-btn danger"
-        type="button"
-        data-acao="rejeitar"
-        data-id="${id}"
-      >
+      <button class="vp-btn danger" type="button"
+        data-acao="rejeitar" data-id="${id}">
         <i class="fa-solid fa-xmark"></i>
         Rejeitar
       </button>
+    `
+    : "";
 
+  return `
+    <div class="vp-actions">
+      ${botaoComprovativo}
+      ${acoesPagamento}
     </div>
   `;
 }
@@ -528,6 +606,10 @@ function configurar() {
 
     if (btn.dataset.acao === "rejeitar") {
       abrirRejeicao(btn.dataset.id);
+    }
+
+    if (btn.dataset.acao === "ver-comprovativo") {
+      verComprovativo(btn.dataset.id, btn);
     }
   });
 

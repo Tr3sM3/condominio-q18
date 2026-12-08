@@ -1,5 +1,5 @@
 /* =========================================================
-   CONDOMÍNIO Q18 — VALIDAÇÃO DE PAGAMENTOS
+   CONDOMÃNIO Q18 â€” VALIDAÃ‡ÃƒO DE PAGAMENTOS
    CSS independente
    ========================================================= */
 
@@ -183,7 +183,7 @@ button {
     color: #F0D7D2;
 }
 
-/* CONTEÚDO PRINCIPAL */
+/* CONTEÃšDO PRINCIPAL */
 
 .main-content {
     min-width: 0;
@@ -274,7 +274,7 @@ button {
     color: #356344;
 }
 
-/* CARTÕES DE RESUMO */
+/* CARTÃ•ES DE RESUMO */
 
 .vp-stats {
     display: grid;
@@ -512,7 +512,7 @@ button {
     text-align: center !important;
 }
 
-/* LISTA PARA TELEMÓVEIS */
+/* LISTA PARA TELEMÃ“VEIS */
 
 .vp-mobile-list {
     display: none;
@@ -544,7 +544,7 @@ button {
     margin-top: 12px;
 }
 
-/* JANELA DE REJEIÇÃO */
+/* JANELA DE REJEIÃ‡ÃƒO */
 
 .vp-dialog {
     width: min(480px, calc(100% - 28px));
@@ -790,4 +790,15 @@ button {
         transition-duration: .01ms !important;
         animation-duration: .01ms !important;
     }
+}
+/* BOTÃO DE CONSULTA DO COMPROVATIVO */
+
+.vp-btn.view {
+    background: #E9EDDF;
+    color: var(--vp-primary-dark);
+    border: 1px solid var(--vp-border);
+}
+
+.vp-btn.view:hover {
+    background: #DCE4D2;
 }
