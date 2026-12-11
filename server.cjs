@@ -115,6 +115,7 @@ app.use("/api/agregados", require("./api/routes/agregados.cjs"));
 app.use("/api/comunicados", require("./api/routes/comunicados.cjs"));
 app.use("/api/ocorrencias", require("./api/routes/ocorrencias.cjs"));
 app.use("/api/multas", require("./api/routes/multas.cjs"));
+app.use("/api/dividas-anteriores", require("./api/routes/dividas-anteriores.cjs"));
 
 // --------------------------------------------------
 // ROTA NÃO ENCONTRADA
