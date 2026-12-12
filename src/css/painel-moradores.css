@@ -681,3 +681,318 @@ body {
     font-size: 14px;
     font-weight: 700;
 }
+
+/* =====================================================
+   DIVIDAS ANTERIORES - PAINEL DO MORADOR
+===================================================== */
+
+.divida-anterior-lista {
+    margin-top: 20px;
+}
+
+.divida-estado-carregamento,
+.divida-estado-vazio,
+.divida-estado-erro {
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--muted);
+    text-align: center;
+}
+
+.divida-estado-vazio i,
+.divida-estado-erro i {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 28px;
+}
+
+.divida-estado-vazio i {
+    color: var(--green);
+}
+
+.divida-estado-erro i {
+    color: #c45b51;
+}
+
+.divida-estado-vazio strong,
+.divida-estado-erro strong {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--navy);
+}
+
+.divida-estado-vazio p,
+.divida-estado-erro p {
+    margin-top: 5px;
+    font-size: 13px;
+}
+
+.divida-estado-erro button {
+    margin-top: 15px;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--navy);
+    color: #fff;
+    cursor: pointer;
+}
+
+.divida-anterior-detalhe {
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+}
+
+.divida-anterior-topo {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.divida-anterior-etiqueta {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.divida-anterior-topo h4 {
+    margin-top: 7px;
+    color: var(--navy);
+    font-size: 16px;
+}
+
+.divida-estado-badge {
+    padding: 7px 11px;
+    border-radius: 20px;
+    background: #fff1d6;
+    color: #946516;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.divida-estado-badge.paga {
+    background: #e5f4e9;
+    color: #287342;
+}
+
+.divida-estado-badge.parcialmente_paga {
+    background: #e8efff;
+    color: #315ca8;
+}
+
+.divida-valores-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.divida-valor-item {
+    padding: 15px;
+    border-radius: 10px;
+    background: #f6f7f4;
+}
+
+.divida-valor-item span,
+.divida-valor-item strong {
+    display: block;
+}
+
+.divida-valor-item span {
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.divida-valor-item strong {
+    color: var(--navy);
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.divida-valor-item.divida-saldo {
+    background: #fff5e8;
+}
+
+.divida-valor-item.divida-saldo strong {
+    color: #a45b16;
+}
+
+.divida-meses {
+    margin-top: 20px;
+}
+
+.divida-meses > strong {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--navy);
+    font-size: 13px;
+}
+
+.divida-meses ul {
+    list-style: none;
+}
+
+.divida-meses li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+}
+
+.divida-meses li strong {
+    color: var(--navy);
+}
+
+@media (max-width: 650px) {
+    .divida-anterior-topo {
+        flex-direction: column;
+    }
+
+    .divida-valores-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* PAGAMENTOS DE DIVIDAS ANTERIORES */
+
+.form-pagamento-divida,
+.form-comprovativo-divida {
+    display: grid;
+    gap: 13px;
+    margin-top: 20px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #f8fafc;
+}
+
+.form-pagamento-divida h5 {
+    color: var(--navy);
+    font-size: 15px;
+}
+
+.form-pagamento-divida label,
+.form-comprovativo-divida label {
+    display: grid;
+    gap: 7px;
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-pagamento-divida input,
+.form-comprovativo-divida input {
+    width: 100%;
+    min-width: 0;
+    padding: 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    font: inherit;
+}
+
+.divida-campo-valor {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px;
+    border-radius: 8px;
+    background: #eaf1ff;
+    color: var(--navy);
+}
+
+.divida-campo-valor strong {
+    font-weight: 800;
+}
+
+.divida-aviso-integral {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.form-pagamento-divida button,
+.form-comprovativo-divida button {
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--navy);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.form-pagamento-divida button:disabled,
+.form-comprovativo-divida button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.divida-pagamento-pendente,
+.divida-pagamento-concluido {
+    margin-top: 18px;
+    padding: 15px;
+    border-radius: 10px;
+    background: #fff7e7;
+    color: #765516;
+}
+
+.divida-pagamento-concluido {
+    background: #eaf7ee;
+    color: #287342;
+}
+
+.divida-pagamento-pendente p,
+.divida-pagamento-concluido p {
+    margin-top: 7px;
+    font-size: 13px;
+}
+
+.divida-historico {
+    margin-top: 25px;
+}
+
+.divida-historico h4 {
+    margin-bottom: 12px;
+    color: var(--navy);
+}
+
+.divida-historico-item {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+}
+
+.divida-historico-item > div {
+    display: grid;
+    gap: 5px;
+}
+
+.divida-historico-item > div span,
+.divida-historico-item p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.divida-historico-estado {
+    width: fit-content;
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #edf1f7;
+    color: var(--navy);
+    font-size: 11px;
+    font-weight: 700;
+}

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#293526">
+    <title>Dívidas anteriores | Condomínio Q18</title>
+
+    <link rel="stylesheet" href="../css/dividas-anteriores.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+<div class="admin-layout">
+
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">CONDOMÍNIO <span>Q18</span></div>
+        <p>MENU PRINCIPAL</p>
+
+        <nav>
+            <a href="/src/pages/admin.html">
+                <i class="fas fa-chart-line"></i><span>Painel inicial</span>
+            </a>
+            <a href="/src/pages/apartamentos.html">
+                <i class="fas fa-building"></i><span>Apartamentos</span>
+            </a>
+            <a href="/src/pages/moradores.html">
+                <i class="fas fa-users"></i><span>Moradores</span>
+            </a>
+            <a href="/src/pages/multas.html">
+                <i class="fas fa-gavel"></i><span>Multas</span>
+            </a>
+
+            <details class="sidebar-group" open>
+                <summary>
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span>Administração</span>
+                    <i class="fas fa-chevron-down submenu-arrow"></i>
+                </summary>
+                <div class="submenu">
+                    <a href="/src/pages/administradores.html">
+                        <i class="fas fa-user-cog"></i><span>Administradores</span>
+                    </a>
+                    <a href="/src/pages/validar-pagamentos.html">
+                        <i class="fas fa-check-circle"></i><span>Validar pagamentos</span>
+                    </a>
+                    <a href="/src/pages/quotas.html">
+                        <i class="fas fa-file-invoice-dollar"></i><span>Quotas e cobranças</span>
+                    </a>
+                    <a href="/src/pages/dividas-anteriores.html" class="active">
+                        <i class="fas fa-file-invoice"></i><span>Dívidas anteriores</span>
+                    </a>
+                    <a href="/src/pages/despesas.html">
+                        <i class="fas fa-wallet"></i><span>Despesas</span>
+                    </a>
+                    <a href="/src/pages/actividades.html">
+                        <i class="fas fa-clock-rotate-left"></i><span>Actividades</span>
+                    </a>
+                </div>
+            </details>
+
+            <a href="/src/pages/comunicados.html">
+                <i class="fas fa-bullhorn"></i><span>Comunicados</span>
+            </a>
+            <a href="/src/pages/ocorrencias.html">
+                <i class="fas fa-clipboard-list"></i><span>Ocorrências</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <button id="logoutBtn" type="button">
+                <i class="fas fa-sign-out-alt"></i><span>Terminar sessão</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle" type="button"
+                    aria-label="Abrir menu" aria-expanded="false">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div>
+                <h1>Dívidas anteriores</h1>
+                <p>Gestão de saldos anteriores dos apartamentos do Q18.</p>
+            </div>
+            <button class="btn btn-secondary" id="actualizarBtn" type="button">
+                <i class="fas fa-rotate"></i> Actualizar
+            </button>
+        </header>
+
+        <div id="avisoEstado" class="notice" role="status" aria-live="polite" hidden></div>
+
+        <section class="stats-grid">
+            <article class="stat-card">
+                <span class="stat-icon"><i class="fas fa-building"></i></span>
+                <div><small>Apartamentos com dívida</small><strong id="totalDividas">—</strong></div>
+            </article>
+            <article class="stat-card">
+                <span class="stat-icon warning"><i class="fas fa-clock"></i></span>
+                <div><small>Dívidas em aberto</small><strong id="totalAbertas">—</strong></div>
+            </article>
+            <article class="stat-card">
+                <span class="stat-icon success"><i class="fas fa-circle-check"></i></span>
+                <div><small>Dívidas liquidadas</small><strong id="totalPagas">—</strong></div>
+            </article>
+            <article class="stat-card">
+                <span class="stat-icon money"><i class="fas fa-wallet"></i></span>
+                <div><small>Saldo total em dívida</small><strong id="saldoTotal">—</strong></div>
+            </article>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Registar dívida anterior</h2>
+                    <p>Regista uma dívida acumulada ou discrimina os meses em atraso.</p>
+                </div>
+            </div>
+
+            <form id="formDivida">
+                <div class="form-grid">
+                    <label>
+                        Apartamento
+                        <select id="apartamento" required>
+                            <option value="">Seleccionar apartamento</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        Tipo de registo
+                        <select id="tipoRegisto" required>
+                            <option value="acumulada">Valor acumulado</option>
+                            <option value="mensal">Discriminar por mês</option>
+                        </select>
+                    </label>
+
+                    <label class="field-wide">
+                        Descrição
+                        <input id="descricao" type="text" maxlength="500"
+                               placeholder="Descrição da dívida anterior">
+                    </label>
+
+                    <label id="campoValor">
+                        Valor total (Kz)
+                        <input id="valor" type="number" min="1" step="1">
+                    </label>
+                </div>
+
+                <div id="areaMeses" hidden>
+                    <div class="section-subheading">
+                        <h3>Meses em dívida</h3>
+                        <button type="button" class="btn btn-secondary" id="adicionarMes">
+                            <i class="fas fa-plus"></i> Adicionar mês
+                        </button>
+                    </div>
+                    <div id="listaMeses"></div>
+                    <p class="calculated-total">Total calculado: <strong id="totalMeses">0 Kz</strong></p>
+                </div>
+
+                <div class="form-actions">
+                    <button class="btn btn-primary" type="submit" id="guardarDivida">
+                        <i class="fas fa-save"></i> Registar dívida
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Dívidas registadas</h2>
+                    <p>Consulta o valor original, o montante pago e o saldo actual.</p>
+                </div>
+                <input id="pesquisaDividas" class="search-input" type="search"
+                       placeholder="Pesquisar apartamento">
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Apartamento</th>
+                            <th>Tipo</th>
+                            <th>Valor original</th>
+                            <th>Valor pago</th>
+                            <th>Saldo</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaDividas">
+                        <tr><td colspan="6" class="empty">A carregar...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Histórico de pagamentos</h2>
+                    <p>Pagamentos submetidos pelos moradores e registos administrativos.</p>
+                </div>
+                <select id="filtroPagamento">
+                    <option value="todos">Todos os estados</option>
+                    <option value="em_validacao">Em validação</option>
+                    <option value="aprovado">Aprovados</option>
+                    <option value="rejeitado">Rejeitados</option>
+                </select>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Apartamento</th>
+                            <th>Referência</th>
+                            <th>Origem</th>
+                            <th>Valor</th>
+                            <th>Data</th>
+                            <th>Estado</th>
+                            <th>Acções</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaPagamentos">
+                        <tr><td colspan="7" class="empty">A carregar...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Registar pagamento recebido</h2>
+                    <p>Para pagamentos recebidos directamente pela Administração.</p>
+                </div>
+            </div>
+
+            <form id="formPagamentoAdmin">
+                <div class="form-grid">
+                    <label>
+                        Apartamento
+                        <select id="apartamentoPagamento" required>
+                            <option value="">Seleccionar apartamento</option>
+                        </select>
+                    </label>
+                    <label>
+                        Dívida a liquidar
+                        <select id="dividaPagamento" required disabled>
+                            <option value="">Selecciona primeiro o apartamento</option>
+                        </select>
+                    </label>
+                    <label>
+                        Dívida a liquidar
+                        <select id="dividaPagamento" required disabled>
+                            <option value="">Selecciona primeiro o apartamento</option>
+                        </select>
+                    </label>
+                    <label>
+                        Valor recebido (Kz)
+                        <input id="valorPagamento" type="number" min="1" step="1" required>
+                    </label>
+                    <label>
+                        Referência
+                        <input id="referenciaPagamento" type="text" minlength="3"
+                               maxlength="100" required>
+                    </label>
+                    <label>
+                        Observação
+                        <input id="observacaoPagamento" type="text" maxlength="500">
+                    </label>
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="fas fa-check"></i> Registar pagamento
+                    </button>
+                </div>
+            </form>
+        </section>
+    </main>
+</div>
+
+<dialog id="dialogRejeitar">
+    <form id="formRejeitar">
+        <h2>Rejeitar pagamento</h2>
+        <p>Indica a justificação da rejeição.</p>
+        <label for="justificativa">Justificação</label>
+        <textarea id="justificativa" minlength="5" maxlength="500" required></textarea>
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-secondary" id="cancelarRejeicao">Cancelar</button>
+            <button type="submit" class="btn btn-danger">Confirmar rejeição</button>
+        </div>
+    </form>
+</dialog>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<script type="module" src="../js/dividas-anteriores.js"></script>
+</body>
+</html>

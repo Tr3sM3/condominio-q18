@@ -173,16 +173,34 @@ router.get(
                     );
                 }
 
-                const documento = await dividasRef.doc(apartamento).get();
+                snapshot = await dividasRef
+                    .where("apartamento", "==", apartamento)
+                    .get();
+
+                const dividas = snapshot.docs.map(doc => ({
+                    id: doc.id,
+                    ...doc.data()
+                }));
+
+                // Compatibilidade com dívidas antigas cujo ID era o apartamento.
+                const dividaAntiga = await dividasRef.doc(apartamento).get();
+
+                if (
+                    dividaAntiga.exists &&
+                    !dividas.some(divida => divida.id === dividaAntiga.id)
+                ) {
+                    dividas.push({
+                        id: dividaAntiga.id,
+                        ...dividaAntiga.data()
+                    });
+                }
 
                 return res.json({
                     sucesso: true,
-                    dividas: documento.exists
-                        ? [{ id: documento.id, ...documento.data() }]
-                        : []
+                    total: dividas.length,
+                    dividas
                 });
             }
-
             if (!["admin", "super_admin"].includes(req.role)) {
                 return respostaErro(res, 403, "Sem permissão para consultar dívidas.");
             }
@@ -297,15 +315,9 @@ router.post(
             }
 
             const dados = validacao.dados;
-            const referencia = dividasRef.doc(dados.apartamento);
+            const referencia = dividasRef.doc();
 
-            const resultado = await db.runTransaction(async transaction => {
-                const existente = await transaction.get(referencia);
-
-                if (existente.exists) {
-                    return false;
-                }
-
+            await db.runTransaction(async transaction => {
                 transaction.set(referencia, {
                     apartamento: dados.apartamento,
                     tipoRegisto: dados.tipoRegisto,
@@ -320,18 +332,7 @@ router.post(
                     criadoEm: FieldValue.serverTimestamp(),
                     actualizadoEm: FieldValue.serverTimestamp()
                 });
-
-                return true;
             });
-
-            if (!resultado) {
-                return respostaErro(
-                    res,
-                    409,
-                    "Já existe um registo de dívida para este apartamento."
-                );
-            }
-
             await registar(
                 req,
                 "DIVIDA_ANTERIOR_CRIADA",
@@ -342,6 +343,7 @@ router.post(
             return res.status(201).json({
                 sucesso: true,
                 mensagem: "Dívida anterior registada com sucesso.",
+                id: referencia.id,
                 apartamento: dados.apartamento,
                 valorOriginal: dados.valorOriginal,
                 saldo: dados.valorOriginal
@@ -379,6 +381,7 @@ router.post(
                 );
             }
 
+            const dividaId = texto(req.body?.dividaId, 150);
             const valor = req.body?.valor;
             const referenciaPagamento = texto(req.body?.referencia, 100)
                 .replace(/\s+/g, " ")
@@ -399,7 +402,16 @@ router.post(
                 );
             }
 
-            const dividaRef = dividasRef.doc(apartamento);
+            if (
+                !dividaId ||
+                dividaId.includes("/") ||
+                dividaId === "." ||
+                dividaId === ".."
+            ) {
+                return respostaErro(res, 400, "Identificador da dívida inválido.");
+            }
+
+            const dividaRef = dividasRef.doc(dividaId);
             const pagamentoRef = pagamentosRef.doc();
             const referenciaId = crypto
                 .createHash("sha256")
@@ -428,6 +440,10 @@ router.post(
                     throw new Error("DIVIDA_NAO_ENCONTRADA");
                 }
 
+                if (dividaDoc.data().apartamento !== apartamento) {
+                    throw new Error("DIVIDA_NAO_PERTENCE_APARTAMENTO");
+                }
+
                 if (reservaDoc.exists || !referencias.empty) {
                     throw new Error("REFERENCIA_DUPLICADA");
                 }
@@ -446,8 +462,10 @@ router.post(
                     throw new Error("DIVIDA_SEM_SALDO");
                 }
 
-                if (valor > saldo) {
-                    throw new Error("VALOR_SUPERIOR_SALDO");
+                if (valor !== saldo) {
+
+                    throw new Error("PAGAMENTO_NAO_INTEGRAL");
+
                 }
 
                 transaction.create(reservaReferenciaRef, {
@@ -460,7 +478,7 @@ router.post(
                 });
                 transaction.set(pagamentoRef, {
                     apartamento,
-                    dividaId: apartamento,
+                    dividaId,
                     moradorUid: req.uid,
                     nome: req.utilizadorAuth?.displayName || "",
                     valor,
@@ -512,9 +530,9 @@ router.post(
                     409,
                     "Esta dívida não tem saldo em aberto."
                 ],
-                VALOR_SUPERIOR_SALDO: [
+                PAGAMENTO_NAO_INTEGRAL: [
                     400,
-                    "O valor indicado é superior ao saldo da dívida."
+                    "O pagamento deve corresponder ao saldo total da dívida."
                 ]
             };
 
@@ -838,21 +856,29 @@ router.patch(
                 }
 
                 const apartamento = texto(pagamento.apartamento, 20);
+                const dividaId = texto(pagamento.dividaId, 150);
 
                 if (
                     !IDS_APARTAMENTOS_Q18.has(apartamento) ||
-                    pagamento.dividaId !== apartamento ||
+                    !dividaId ||
+                    dividaId.includes("/") ||
+                    dividaId === "." ||
+                    dividaId === ".." ||
                     !texto(pagamento.moradorUid, 150) ||
                     !valorPositivo(pagamento.valor)
                 ) {
                     throw new Error("DADOS_PAGAMENTO_INVALIDOS");
                 }
 
-                const dividaRef = dividasRef.doc(apartamento);
+                const dividaRef = dividasRef.doc(dividaId);
                 const dividaDoc = await transaction.get(dividaRef);
 
                 if (!dividaDoc.exists) {
                     throw new Error("DIVIDA_NAO_ENCONTRADA");
+                }
+
+                if (dividaDoc.data().apartamento !== apartamento) {
+                    throw new Error("DADOS_PAGAMENTO_INVALIDOS");
                 }
 
                 const divida = dividaDoc.data();
@@ -873,8 +899,8 @@ router.patch(
                     throw new Error("SALDO_DIVIDA_INVALIDO");
                 }
 
-                if (pagamento.valor > saldo) {
-                    throw new Error("VALOR_SUPERIOR_SALDO");
+                if (pagamento.valor !== saldo) {
+                    throw new Error("PAGAMENTO_NAO_INTEGRAL");
                 }
 
                 const novoValorPago = valorPago + pagamento.valor;
@@ -937,7 +963,7 @@ router.patch(
                 DADOS_PAGAMENTO_INVALIDOS: [400, "Os dados do pagamento são inválidos."],
                 DIVIDA_NAO_ENCONTRADA: [404, "Dívida anterior não encontrada."],
                 SALDO_DIVIDA_INVALIDO: [409, "O saldo da dívida apresenta inconsistências."],
-                VALOR_SUPERIOR_SALDO: [409, "O pagamento é superior ao saldo em dívida."],
+                PAGAMENTO_NAO_INTEGRAL: [409, "O pagamento deve corresponder ao saldo total da dívida."],
                 CALCULO_DIVIDA_INVALIDO: [400, "Não foi possível calcular o novo saldo."]
             };
 
@@ -1005,10 +1031,24 @@ router.patch(
                 }
 
                 const apartamento = texto(pagamento.apartamento, 20);
+                const dividaId = texto(pagamento.dividaId, 150);
 
                 if (
                     !IDS_APARTAMENTOS_Q18.has(apartamento) ||
-                    pagamento.dividaId !== apartamento
+                    !dividaId ||
+                    dividaId.includes("/") ||
+                    dividaId === "." ||
+                    dividaId === ".."
+                ) {
+                    throw new Error("DADOS_PAGAMENTO_INVALIDOS");
+                }
+
+                const dividaRef = dividasRef.doc(dividaId);
+                const dividaDoc = await transaction.get(dividaRef);
+
+                if (
+                    !dividaDoc.exists ||
+                    dividaDoc.data().apartamento !== apartamento
                 ) {
                     throw new Error("DADOS_PAGAMENTO_INVALIDOS");
                 }
@@ -1077,6 +1117,7 @@ router.post(
     async (req, res) => {
         try {
             const apartamento = texto(req.body?.apartamento, 20);
+            const dividaId = texto(req.body?.dividaId, 150);
             const valor = req.body?.valor;
             const referenciaPagamento = texto(req.body?.referencia, 100)
                 .replace(/\s+/g, " ")
@@ -1102,7 +1143,16 @@ router.post(
                 );
             }
 
-            const dividaRef = dividasRef.doc(apartamento);
+            if (
+                !dividaId ||
+                dividaId.includes("/") ||
+                dividaId === "." ||
+                dividaId === ".."
+            ) {
+                return respostaErro(res, 400, "Identificador da dívida inválido.");
+            }
+
+            const dividaRef = dividasRef.doc(dividaId);
             const pagamentoRef = pagamentosRef.doc();
             const referenciaId = crypto
                 .createHash("sha256")
@@ -1123,6 +1173,10 @@ router.post(
 
                 if (!dividaDoc.exists) {
                     throw new Error("DIVIDA_NAO_ENCONTRADA");
+                }
+
+                if (dividaDoc.data().apartamento !== apartamento) {
+                    throw new Error("DIVIDA_NAO_PERTENCE_APARTAMENTO");
                 }
 
                 if (reservaDoc.exists || !referencias.empty) {
@@ -1146,8 +1200,10 @@ router.post(
                     throw new Error("SALDO_DIVIDA_INVALIDO");
                 }
 
-                if (valor > saldo) {
-                    throw new Error("VALOR_SUPERIOR_SALDO");
+                if (valor !== saldo) {
+
+                    throw new Error("PAGAMENTO_NAO_INTEGRAL");
+
                 }
 
                 const novoValorPago = valorPago + valor;
@@ -1185,7 +1241,7 @@ router.post(
                 });
                 transaction.set(pagamentoRef, {
                     apartamento,
-                    dividaId: apartamento,
+                    dividaId,
                     moradorUid: null,
                     nome: req.utilizadorAuth?.displayName || "Administrador",
                     valor,
@@ -1232,7 +1288,7 @@ router.post(
                 DIVIDA_NAO_ENCONTRADA: [404, "Não existe dívida anterior para este apartamento."],
                 REFERENCIA_DUPLICADA: [409, "Esta referência já foi utilizada."],
                 SALDO_DIVIDA_INVALIDO: [409, "O saldo da dívida apresenta inconsistências."],
-                VALOR_SUPERIOR_SALDO: [409, "O valor indicado é superior ao saldo em dívida."],
+                PAGAMENTO_NAO_INTEGRAL: [409, "O pagamento deve corresponder ao saldo total da dívida."],
                 CALCULO_DIVIDA_INVALIDO: [400, "Não foi possível calcular o novo saldo."]
             };
 

@@ -43,22 +43,32 @@ function esconderErro() {
    COMUNICAÇÃO COM O BACKEND
 ===================================================== */
 
-async function api(caminho) {
+async function api(caminho, opcoes = {}) {
     if (!auth.currentUser) {
         throw new Error("A sessão terminou. Inicia sessão novamente.");
     }
 
     const token = await auth.currentUser.getIdToken(true);
 
+    const metodo = String(opcoes.method || "GET").toUpperCase();
+    const headers = {
+        Authorization: `Bearer ${token}`,
+        ...(opcoes.headers || {})
+    };
+
+    const corpo = opcoes.body;
+
+    if (corpo && !(corpo instanceof FormData)) {
+        headers["Content-Type"] = "application/json";
+    }
+
     let resposta;
 
     try {
         resposta = await fetch(`${API_URL}${caminho}`, {
-            method: "GET",
-            headers: {
-                Authorization: `Bearer ${token}`,
-                "Content-Type": "application/json"
-            }
+            ...opcoes,
+            method: metodo,
+            headers
         });
     } catch (erro) {
         console.error("Erro de ligação:", erro);
@@ -511,6 +521,418 @@ async function carregarInformacoesCondominio() {
     ]);
 }
 
+
+/* =====================================================
+   DIVIDAS ANTERIORES DO MORADOR
+===================================================== */
+
+function formatarValorDivida(valor) {
+    return new Intl.NumberFormat("pt-AO", {
+        maximumFractionDigits: 0
+    }).format(Number(valor) || 0) + " Kz";
+}
+
+function escaparTextoDivida(valor) {
+    return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[caractere]);
+}
+
+async function carregarDividaAnterior() {
+    const contentor = $("listaDividaAnterior");
+    if (!contentor) return;
+
+    contentor.innerHTML = `
+        <div class="divida-estado-carregamento">
+            A consultar dívidas e pagamentos...
+        </div>
+    `;
+
+    try {
+        const [respostaDividas, respostaPagamentos] = await Promise.all([
+            api("/dividas-anteriores"),
+            api("/dividas-anteriores/pagamentos")
+        ]);
+
+        const dividas = Array.isArray(respostaDividas.dividas)
+            ? respostaDividas.dividas
+            : [];
+
+        const pagamentos = Array.isArray(respostaPagamentos.pagamentos)
+            ? respostaPagamentos.pagamentos
+            : [];
+
+        const pagamentoPendente = pagamentos.find(
+            pagamento => pagamento.estado === "em_validacao"
+        );
+
+        if (dividas.length === 0) {
+            contentor.innerHTML = `
+                <div class="divida-estado-vazio">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <strong>Não tens dívida anterior registada.</strong>
+                    <p>Se precisares de esclarecimentos, contacta a Administração.</p>
+                </div>
+                ${renderizarHistoricoDividas(pagamentos)}
+            `;
+            return;
+        }
+
+        contentor.innerHTML = dividas.map(divida => {
+            const original = Number(divida.valorOriginal) || 0;
+            const pago = Number(divida.valorPago) || 0;
+            const saldo = Number(divida.saldo) || 0;
+
+            const estados = {
+                em_aberto: "Em aberto",
+                parcialmente_paga: "Parcialmente paga",
+                paga: "Paga"
+            };
+
+            const estado = estados[divida.estado] || "Por confirmar";
+            const meses = Array.isArray(divida.meses) ? divida.meses : [];
+
+            const listaMeses = meses.length ? `
+                <div class="divida-meses">
+                    <strong>Períodos registados</strong>
+                    <ul>
+                        ${meses.map(mes => `
+                            <li>
+                                <span>${escaparTextoDivida(mes.periodo || "")}</span>
+                                <strong>${formatarValorDivida(mes.valor)}</strong>
+                            </li>
+                        `).join("")}
+                    </ul>
+                </div>
+            ` : "";
+
+            const pagamentoDestaDivida = pagamentos.find(
+                pagamento => pagamento.dividaId === divida.id
+            );
+
+            let areaPagamento = "";
+
+            if (saldo <= 0 || divida.estado === "paga") {
+                areaPagamento = `
+                    <div class="divida-pagamento-concluido">
+                        <i class="fa-solid fa-circle-check"></i>
+                        Esta dívida não tem saldo em aberto.
+                    </div>
+                `;
+            } else if (
+                pagamentoDestaDivida &&
+                pagamentoDestaDivida.estado === "em_validacao"
+            ) {
+                const temComprovativo = Boolean(
+                    pagamentoDestaDivida.comprovativo?.key
+                );
+
+                areaPagamento = `
+                    <div class="divida-pagamento-pendente">
+                        <strong>Pagamento em validação</strong>
+                        <p>
+                            Valor submetido:
+                            ${formatarValorDivida(pagamentoDestaDivida.valor)}
+                        </p>
+                        <p>
+                            Referência:
+                            ${escaparTextoDivida(pagamentoDestaDivida.referencia)}
+                        </p>
+                        <p>
+                            ${temComprovativo
+                                ? "Comprovativo enviado. Aguarda a validação da Administração."
+                                : "O pagamento foi registado, mas falta enviar o comprovativo."}
+                        </p>
+                        ${!temComprovativo ? `
+                            <form class="form-comprovativo-divida"
+                                  data-pagamento-id="${escaparTextoDivida(pagamentoDestaDivida.id)}">
+                                <label>
+                                    Seleccionar comprovativo
+                                    <input
+                                        type="file"
+                                        name="comprovativo"
+                                        accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+                                        required
+                                    >
+                                </label>
+                                <button type="submit">Enviar comprovativo</button>
+                            </form>
+                        ` : ""}
+                    </div>
+                `;
+            } else if (pagamentoPendente) {
+                areaPagamento = `
+                    <div class="divida-pagamento-pendente">
+                        <strong>Já existe um pagamento em validação.</strong>
+                        <p>
+                            Aguarda a análise da Administração antes de submeter
+                            outro pagamento.
+                        </p>
+                    </div>
+                `;
+            } else {
+                areaPagamento = `
+                    <form class="form-pagamento-divida"
+                          data-divida-id="${escaparTextoDivida(divida.id)}"
+                          data-saldo="${saldo}">
+                        <h5>Regularizar esta dívida</h5>
+
+                        <div class="divida-campo-valor">
+                            <span>Valor total a pagar</span>
+                            <strong>${formatarValorDivida(saldo)}</strong>
+                        </div>
+
+                        <label>
+                            Referência da transferência
+                            <input
+                                type="text"
+                                name="referencia"
+                                minlength="3"
+                                maxlength="100"
+                                placeholder="Introduz a referência bancária"
+                                required
+                            >
+                        </label>
+
+                        <label>
+                            Comprovativo de pagamento
+                            <input
+                                type="file"
+                                name="comprovativo"
+                                accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+                                required
+                            >
+                        </label>
+
+                        <p class="divida-aviso-integral">
+                            O pagamento deve corresponder ao saldo total da dívida.
+                        </p>
+
+                        <button type="submit">
+                            Submeter pagamento
+                        </button>
+                    </form>
+                `;
+            }
+
+            return `
+                <div class="divida-anterior-detalhe">
+                    <div class="divida-anterior-topo">
+                        <div>
+                            <span class="divida-anterior-etiqueta">
+                                SITUAÇÃO DA DÍVIDA
+                            </span>
+                            <h4>${escaparTextoDivida(divida.descricao || "Dívida anterior")}</h4>
+                        </div>
+                        <span class="divida-estado-badge ${escaparTextoDivida(divida.estado || "")}">
+                            ${estado}
+                        </span>
+                    </div>
+
+                    <div class="divida-valores-grid">
+                        <div class="divida-valor-item">
+                            <span>Valor original</span>
+                            <strong>${formatarValorDivida(original)}</strong>
+                        </div>
+                        <div class="divida-valor-item">
+                            <span>Total pago</span>
+                            <strong>${formatarValorDivida(pago)}</strong>
+                        </div>
+                        <div class="divida-valor-item divida-saldo">
+                            <span>Saldo em falta</span>
+                            <strong>${formatarValorDivida(saldo)}</strong>
+                        </div>
+                    </div>
+
+                    ${listaMeses}
+                    ${areaPagamento}
+                </div>
+            `;
+        }).join("");
+
+        ligarFormulariosDividas();
+        contentor.insertAdjacentHTML(
+            "beforeend",
+            renderizarHistoricoDividas(pagamentos)
+        );
+
+    } catch (erro) {
+        console.error("Erro ao consultar dívida anterior:", erro);
+
+        contentor.innerHTML = `
+            <div class="divida-estado-erro">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <strong>Não foi possível consultar as tuas dívidas.</strong>
+                <p>${escaparTextoDivida(erro.message || "Tenta novamente mais tarde.")}</p>
+                <button type="button" id="tentarDividaNovamente">
+                    Tentar novamente
+                </button>
+            </div>
+        `;
+
+        $("tentarDividaNovamente")?.addEventListener(
+            "click",
+            carregarDividaAnterior
+        );
+    }
+}
+
+function renderizarHistoricoDividas(pagamentos) {
+    if (!pagamentos.length) return "";
+
+    const estados = {
+        em_validacao: "Em validação",
+        aprovado: "Aprovado",
+        rejeitado: "Rejeitado"
+    };
+
+    return `
+        <div class="divida-historico">
+            <h4>Histórico de pagamentos</h4>
+            ${pagamentos.map(pagamento => `
+                <div class="divida-historico-item">
+                    <div>
+                        <strong>${formatarValorDivida(pagamento.valor)}</strong>
+                        <span>
+                            Referência:
+                            ${escaparTextoDivida(pagamento.referencia || "—")}
+                        </span>
+                    </div>
+                    <span class="divida-historico-estado">
+                        ${estados[pagamento.estado] || "Por confirmar"}
+                    </span>
+                    ${pagamento.estado === "rejeitado" && pagamento.justificativa ? `
+                        <p>
+                            Motivo:
+                            ${escaparTextoDivida(pagamento.justificativa)}
+                        </p>
+                    ` : ""}
+                </div>
+            `).join("")}
+        </div>
+    `;
+}
+
+function ligarFormulariosDividas() {
+    document.querySelectorAll(".form-pagamento-divida").forEach(formulario => {
+        formulario.addEventListener("submit", async evento => {
+            evento.preventDefault();
+
+            const botao = formulario.querySelector('button[type="submit"]');
+            const ficheiro = formulario.querySelector('input[type="file"]')?.files?.[0];
+            const referencia = formulario.querySelector('[name="referencia"]')?.value?.trim();
+            const dividaId = formulario.dataset.dividaId;
+            const saldo = Number(formulario.dataset.saldo);
+
+            if (!ficheiro || !referencia || !dividaId || !Number.isSafeInteger(saldo) || saldo <= 0) {
+                alert("Verifica a referência, o valor e o comprovativo.");
+                return;
+            }
+
+            if (ficheiro.size > 5 * 1024 * 1024) {
+                alert("O comprovativo não pode ultrapassar 5 MB.");
+                return;
+            }
+
+            botao.disabled = true;
+            botao.textContent = "A submeter...";
+
+            try {
+                const resultado = await api("/dividas-anteriores/pagamentos", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        dividaId,
+                        valor: saldo,
+                        referencia
+                    })
+                });
+
+                const pagamentoId = resultado.pagamento?.id;
+
+                if (!pagamentoId) {
+                    throw new Error(
+                        "O pagamento foi registado, mas não foi devolvido o identificador. Contacta a Administração."
+                    );
+                }
+
+                const dados = new FormData();
+                dados.append("comprovativo", ficheiro);
+
+                await api(
+                    `/dividas-anteriores/pagamentos/${encodeURIComponent(pagamentoId)}/comprovativo`,
+                    {
+                        method: "POST",
+                        body: dados
+                    }
+                );
+
+                alert("Pagamento submetido e comprovativo enviado. Aguarda a validação da Administração.");
+                await carregarDividaAnterior();
+
+            } catch (erro) {
+                alert(
+                    erro.message ||
+                    "Não foi possível concluir a submissão."
+                );
+
+                await carregarDividaAnterior();
+            } finally {
+                if (botao.isConnected) {
+                    botao.disabled = false;
+                    botao.textContent = "Submeter pagamento";
+                }
+            }
+        });
+    });
+
+    document.querySelectorAll(".form-comprovativo-divida").forEach(formulario => {
+        formulario.addEventListener("submit", async evento => {
+            evento.preventDefault();
+
+            const botao = formulario.querySelector('button[type="submit"]');
+            const ficheiro = formulario.querySelector('input[type="file"]')?.files?.[0];
+            const pagamentoId = formulario.dataset.pagamentoId;
+
+            if (!ficheiro || !pagamentoId) {
+                alert("Selecciona o comprovativo.");
+                return;
+            }
+
+            if (ficheiro.size > 5 * 1024 * 1024) {
+                alert("O comprovativo não pode ultrapassar 5 MB.");
+                return;
+            }
+
+            botao.disabled = true;
+            botao.textContent = "A enviar...";
+
+            try {
+                const dados = new FormData();
+                dados.append("comprovativo", ficheiro);
+
+                await api(
+                    `/dividas-anteriores/pagamentos/${encodeURIComponent(pagamentoId)}/comprovativo`,
+                    {
+                        method: "POST",
+                        body: dados
+                    }
+                );
+
+                alert("Comprovativo enviado com sucesso.");
+                await carregarDividaAnterior();
+
+            } catch (erro) {
+                alert(erro.message || "Não foi possível enviar o comprovativo.");
+                botao.disabled = false;
+                botao.textContent = "Enviar comprovativo";
+            }
+        });
+    });
+}
 /* =====================================================
    CARREGAR PAINEL
 ===================================================== */
@@ -555,6 +977,9 @@ async function carregarPainel(user) {
     }
 
     apresentarPerfil(perfil);
+
+    // Consultar apenas a dívida do apartamento desta conta.
+    void carregarDividaAnterior();
 
     // Consultar comunicados e ocorrências em modo de leitura.
     void carregarInformacoesCondominio();
@@ -683,4 +1108,5 @@ function inicializar() {
 }
 
 inicializar();
+
 
